@@ -12,8 +12,7 @@ class Admin::GameLookupsController < Admin::BaseController
   end
 
   def show
-    game = GameMetadata.find(params.expect(:id))
-    render json: { source: game.source, url: game.url, attributes: game.title_attributes }
+    @game = GameMetadata.find(params.expect(:id))
   rescue GameMetadata::NotFound
     render json: { error: "That game couldn't be found." }, status: :not_found
   rescue GameMetadata::Error

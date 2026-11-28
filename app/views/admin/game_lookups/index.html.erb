@@ -5,7 +5,7 @@
 <% else %>
   <% @games.each do |game| %>
     <li id="<%= "title-lookup-#{game.id}" %>" class="title-lookup__option" role="option" aria-selected="false"
-        data-title-lookup-target="option" data-name="<%= game.name %>" data-url="<%= admin_game_lookup_path(game.id) %>"
+        data-title-lookup-target="option" data-name="<%= game.name %>" data-url="<%= admin_game_lookup_path(game.id, format: :json) %>"
         data-action="mousedown->title-lookup#keepFocus click->title-lookup#pick">
       <span class="title-lookup__name"><%= game.name %></span>
       <% if game.release_year %><span class="title-lookup__year"><%= game.release_year %></span><% end %>

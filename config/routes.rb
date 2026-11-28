@@ -1,14 +1,15 @@
 Rails.application.routes.draw do
   root "home#show"
 
-  resource :session
-  resources :passwords, param: :token
+  resource :session, only: %i[ new create destroy ]
+  resources :passwords, param: :token, only: %i[ new create edit update ]
   resource :registration, only: %i[ new create ]
 
-  resources :titles, only: %i[ index show ]
+  resources :titles, only: %i[ index show ] do
+    resource :collection_item, only: %i[ create update destroy ], module: :titles
+  end
   # The collectors directory (index) is hidden for now; add :index back to restore it.
   resources :collectors, only: :show, param: :username
-  resources :collection_items, only: %i[ create update destroy ]
 
   namespace :admin do
     root "dashboard#show"

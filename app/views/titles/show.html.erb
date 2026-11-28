@@ -50,15 +50,14 @@
     <section class="collection-controls">
       <% if @collection_item %>
         <p>In your collection: <%= render ConditionBadgeComponent.new(condition: @collection_item.condition) %></p>
-        <%= form_with model: @collection_item do |form| %>
+        <%= form_with model: @collection_item, url: title_collection_item_path(@title) do |form| %>
           <%= form.label :condition %>
           <%= form.select :condition, ConditionBadgeComponent.options %>
           <%= form.submit "Update" %>
         <% end %>
-        <%= button_to "Remove from my collection", @collection_item, method: :delete, class: "button-link" %>
+        <%= button_to "Remove from my collection", title_collection_item_path(@title), method: :delete, class: "button-link" %>
       <% else %>
-        <%= form_with model: CollectionItem.new(title: @title) do |form| %>
-          <%= form.hidden_field :title_id %>
+        <%= form_with model: CollectionItem.new, url: title_collection_item_path(@title) do |form| %>
           <%= form.label :condition %>
           <%= form.select :condition, ConditionBadgeComponent.options, selected: "complete" %>
           <%= form.submit "Add to my collection" %>

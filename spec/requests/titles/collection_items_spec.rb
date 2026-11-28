@@ -1,0 +1,51 @@
+require "rails_helper"
+
+RSpec.describe "Collection items", type: :request do
+  let(:user) { create(:user) }
+  let(:title) { create(:title) }
+
+  it "requires signing in" do
+    post title_collection_item_path(title), params: { collection_item: { condition: "complete" } }
+    expect(response).to redirect_to(new_session_path)
+  end
+
+  context "when signed in" do
+    before { sign_in_as user }
+
+    it "adds a title to the collection" do
+      expect {
+        post title_collection_item_path(title), params: { collection_item: { condition: "sealed" } }
+      }.to change { user.collection_items.count }.by(1)
+      expect(user.collection_items.last).to be_sealed
+      expect(user.collection_items.last.title).to eq(title)
+      expect(response).to redirect_to(title_path(title))
+    end
+
+    it "won't add the same title twice" do
+      create(:collection_item, user: user, title: title)
+      expect {
+        post title_collection_item_path(title), params: { collection_item: { condition: "sealed" } }
+      }.not_to change(CollectionItem, :count)
+      expect(response).to redirect_to(title_path(title))
+    end
+
+    it "updates the condition" do
+      item = create(:collection_item, user: user, title: title)
+      patch title_collection_item_path(title), params: { collection_item: { condition: "box_only" } }
+      expect(item.reload).to be_box_only
+    end
+
+    it "removes a title" do
+      create(:collection_item, user: user, title: title)
+      expect { delete title_collection_item_path(title) }.to change(CollectionItem, :count).by(-1)
+      expect(response).to redirect_to(title_path(title))
+    end
+
+    it "can't change someone else's collection" do
+      other_item = create(:collection_item, title: title)
+      delete title_collection_item_path(title)
+      expect(response).to have_http_status(:not_found)
+      expect(CollectionItem.exists?(other_item.id)).to be(true)
+    end
+  end
+end
