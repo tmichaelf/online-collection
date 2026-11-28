@@ -30,13 +30,16 @@ RSpec.describe GameMetadata::Wikidata do
           "P123" => [ wikidata_claim("Q10"), wikidata_claim("Q11", rank: "preferred") ],
           "P178" => [ wikidata_claim("Q12") ],
           "P400" => [ wikidata_claim("Q13"), wikidata_claim("Q14") ],
-          "P136" => [ wikidata_claim("Q15", rank: "deprecated"), wikidata_claim("Q16") ]
+          "P136" => [ wikidata_claim("Q15", rank: "deprecated"), wikidata_claim("Q16") ],
+          "P179" => [ wikidata_claim("Q17") ],
+          "P5794" => [ wikidata_string("doom--1") ]
         }
       }
     })
-    stub_wikidata({ action: "wbgetentities", ids: "Q11|Q10|Q12|Q13|Q14|Q16", props: "labels" }, entities: {
+    stub_wikidata({ action: "wbgetentities", ids: "Q11|Q10|Q12|Q13|Q14|Q16|Q17", props: "labels" }, entities: {
       "Q10" => wikidata_label("GT Interactive"), "Q11" => wikidata_label("id Software"), "Q12" => wikidata_label("id Software"),
-      "Q13" => wikidata_label("Microsoft Windows"), "Q14" => wikidata_label("MS-DOS"), "Q16" => wikidata_label("first-person shooter video game")
+      "Q13" => wikidata_label("Microsoft Windows"), "Q14" => wikidata_label("MS-DOS"), "Q16" => wikidata_label("first-person shooter video game"),
+      "Q17" => wikidata_label("Doom")
     })
     stub_request(:get, "#{described_class::WIKIPEDIA_SUMMARY_URL}/Doom_%281993_video_game%29")
       .to_return_json(body: { extract: "Doom is a 1993 first-person shooter." })
@@ -44,10 +47,20 @@ RSpec.describe GameMetadata::Wikidata do
     game = described_class.find("Q513867")
 
     expect(game.title_attributes).to eq(
-      name: "Doom", publisher: "id Software", developer: "id Software", release_year: 1993,
-      genre: "First-person shooter", platform: "MS-DOS", description: "Doom is a 1993 first-person shooter."
+      name: "Doom", publisher: "id Software", developer: "id Software", release_year: 1993, released_on: "1993-12-10",
+      series: "Doom", genre: "First-person shooter", platform: "MS-DOS", description: "Doom is a 1993 first-person shooter.",
+      wikidata_id: "Q513867", wikipedia_url: "https://en.wikipedia.org/wiki/Doom_%281993_video_game%29",
+      igdb_url: "https://www.igdb.com/games/doom--1"
     )
     expect(game.url).to eq("https://en.wikipedia.org/wiki/Doom_%281993_video_game%29")
+  end
+
+  it "leaves the release date out when Wikidata only knows the year" do
+    stub_wikidata({ action: "wbgetentities", ids: "Q8" }, entities: {
+      "Q8" => { **wikidata_label("Loom"), "claims" => { "P577" => [ wikidata_date("+1990-00-00T00:00:00Z", precision: 9) ] } }
+    })
+
+    expect(described_class.find("Q8")).to have_attributes(release_year: 1990, released_on: nil, wikidata_id: "Q8", wikipedia_url: nil)
   end
 
   it "falls back to the Wikidata description when Wikipedia doesn't answer" do

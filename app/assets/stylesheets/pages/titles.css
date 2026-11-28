@@ -1,4 +1,8 @@
-/* Title page: the 3D viewer on the left, the catalogue entry on the right. */
+/* Title page: the 3D viewer on the left, the catalogue entry on the right, the archive's notes below. */
+.title-detail__header { margin-bottom: 1.5rem; }
+.title-detail__header h1 { margin-bottom: 0.75rem; }
+.title-detail__byline { margin: 0; color: var(--color-muted); letter-spacing: 0.02em; }
+
 .title-detail__layout { display: grid; gap: 2rem; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
 @media (max-width: 760px) { .title-detail__layout { grid-template-columns: minmax(0, 1fr); } }
 
@@ -11,6 +15,14 @@
   box-shadow: var(--shadow-panel);
 }
 .title-detail__info > :last-child { margin-bottom: 0; }
+
+.title-detail__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+@media (max-width: 760px) { .title-detail__sections { grid-template-columns: minmax(0, 1fr); } }
 
 /* Collectors */
 .collector-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 0.75rem; padding: 0; list-style: none; }

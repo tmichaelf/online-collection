@@ -1,0 +1,4 @@
+/* TitleFactsComponent: the catalogue entry. Filter links stay quiet until hovered. */
+.title-facts dd a { color: inherit; text-decoration: underline dotted var(--color-border-bronze); text-underline-offset: 0.2em; }
+.title-facts dd a:hover, .title-facts dd a:focus-visible { color: var(--holo-200); text-decoration-color: var(--holo-300); }
+.title-facts code { font-size: 0.9em; letter-spacing: 0.04em; }

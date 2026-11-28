@@ -34,6 +34,15 @@
       <%= form.number_field :release_year, min: 1970, max: 2100 %>
     </div>
     <div class="field">
+      <%= form.label :released_on, "Release date" %>
+      <%= form.date_field :released_on, min: "1970-01-01", max: "2100-12-31" %>
+      <p class="field__hint">If known to the day. Sets the year too.</p>
+    </div>
+    <div class="field">
+      <%= form.label :series %>
+      <%= form.text_field :series, placeholder: "Wing Commander" %>
+    </div>
+    <div class="field">
       <%= form.label :genre %>
       <%= form.text_field :genre %>
     </div>
@@ -44,6 +53,50 @@
     <div class="field field--wide">
       <%= form.label :description %>
       <%= form.text_area :description, rows: 4 %>
+    </div>
+  </fieldset>
+
+  <fieldset class="title-form__details">
+    <legend>This copy</legend>
+    <p class="field__hint">What this particular box is and what came in it.</p>
+
+    <div class="field">
+      <%= form.label :edition %>
+      <%= form.text_field :edition, placeholder: "First edition, Collector's edition" %>
+    </div>
+    <div class="field">
+      <%= form.label :product_code, "Product code" %>
+      <%= form.text_field :product_code, placeholder: "Catalogue number, SKU or barcode" %>
+    </div>
+    <div class="field field--wide">
+      <%= form.label :media %>
+      <%= form.text_field :media, placeholder: "4 x 3.5\" high density floppy disks" %>
+    </div>
+    <div class="field field--wide">
+      <%= form.label :box_contents, "In the box" %>
+      <%= form.text_area :box_contents, rows: 4, placeholder: "One item per line: manual, reference card, cloth map, feelies" %>
+    </div>
+    <div class="field field--wide">
+      <%= form.label :system_requirements, "System requirements" %>
+      <%= form.text_area :system_requirements, rows: 4, placeholder: "As printed on the box, one per line" %>
+    </div>
+  </fieldset>
+
+  <fieldset class="title-form__details">
+    <legend>References</legend>
+    <p class="field__hint">Filled in by the game lookup when it finds them.</p>
+
+    <div class="field field--wide">
+      <%= form.label :wikipedia_url, "Wikipedia link" %>
+      <%= form.url_field :wikipedia_url, placeholder: "https://en.wikipedia.org/wiki/…" %>
+    </div>
+    <div class="field">
+      <%= form.label :igdb_url, "IGDB link" %>
+      <%= form.url_field :igdb_url, placeholder: "https://www.igdb.com/games/…" %>
+    </div>
+    <div class="field">
+      <%= form.label :wikidata_id, "Wikidata item" %>
+      <%= form.text_field :wikidata_id, placeholder: "Q12345", pattern: "Q[0-9]+" %>
     </div>
   </fieldset>
 

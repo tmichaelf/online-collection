@@ -5,7 +5,8 @@ module GameMetadata::Wikidata
   API_URL = "https://www.wikidata.org/w/api.php"
   WIKIPEDIA_SUMMARY_URL = "https://en.wikipedia.org/api/rest_v1/page/summary"
 
-  INSTANCE_OF, PUBLICATION_DATE, PUBLISHER, DEVELOPER, PLATFORM, GENRE = %w[ P31 P577 P123 P178 P400 P136 ]
+  INSTANCE_OF, PUBLICATION_DATE, PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES, IGDB_ID = %w[ P31 P577 P123 P178 P400 P136 P179 P5794 ]
+  DAY_PRECISION = 11
 
   # Video game, expansion pack, and free or open-source video game.
   GAME_CLASSES = %w[ Q7889 Q209163 Q21125433 ].freeze
@@ -37,6 +38,7 @@ module GameMetadata::Wikidata
       raise GameMetadata::NotFound, "Wikidata has no item #{qid}" if entity.nil? || entity.key?("missing")
 
       article = entity.dig("sitelinks", "enwiki", "title")
+      wikipedia_url = "https://en.wikipedia.org/wiki/#{ERB::Util.url_encode(article.tr(" ", "_"))}" if article
       labels = labels_for(entity)
 
       GameMetadata::Game.new(
@@ -46,7 +48,12 @@ module GameMetadata::Wikidata
         genre: labels.values_at(*values(entity, GENRE)).compact.first&.sub(/ (video )?game\z/, "")&.upcase_first,
         platform: GameMetadata::Platforms.pick(labels.values_at(*values(entity, PLATFORM))),
         description: (wikipedia_extract(article) if article) || entity.dig("descriptions", "en", "value")&.upcase_first,
-        url: article ? "https://en.wikipedia.org/wiki/#{ERB::Util.url_encode(article.tr(" ", "_"))}" : "https://www.wikidata.org/wiki/#{qid}"
+        url: wikipedia_url || "https://www.wikidata.org/wiki/#{qid}",
+        released_on: release_date(entity),
+        series: labels.values_at(*values(entity, SERIES)).compact.first,
+        wikidata_id: qid,
+        wikipedia_url: wikipedia_url,
+        igdb_url: strings(entity, IGDB_ID).first&.then { |slug| "https://www.igdb.com/games/#{ERB::Util.url_encode(slug)}" }
       )
     end
 
@@ -68,12 +75,21 @@ module GameMetadata::Wikidata
         (values(entity, INSTANCE_OF) & GAME_CLASSES).any? || description.to_s.match?(GAME_DESCRIPTION)
       end
 
-      # Ids of the items a property points at, best ranked first, skipping deprecated statements.
+      # Ids of the items a property points at, best ranked first.
       def values(entity, property)
+        ranked_values(entity, property).filter_map { |value| value["id"] if value.is_a?(Hash) }
+      end
+
+      # Plain string values of a property, such as external ids, best ranked first.
+      def strings(entity, property)
+        ranked_values(entity, property).grep(String)
+      end
+
+      def ranked_values(entity, property)
         entity.dig("claims", property).to_a
           .reject { |claim| claim["rank"] == "deprecated" }
           .sort_by { |claim| claim["rank"] == "preferred" ? 0 : 1 }
-          .filter_map { |claim| claim.dig("mainsnak", "datavalue", "value", "id") }
+          .filter_map { |claim| claim.dig("mainsnak", "datavalue", "value") }
       end
 
       def label_of(entity)
@@ -82,13 +98,24 @@ module GameMetadata::Wikidata
 
       # English labels for the publisher, developer, platform and genre items, in one request.
       def labels_for(entity)
-        ids = [ PUBLISHER, DEVELOPER, PLATFORM, GENRE ].flat_map { |property| values(entity, property).first(10) }
+        ids = [ PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES ].flat_map { |property| values(entity, property).first(10) }
         entities(ids, props: "labels").transform_values { |linked| label_of(linked) }
       end
 
       def release_year(entity)
         entity.dig("claims", PUBLICATION_DATE).to_a
           .filter_map { |claim| claim.dig("mainsnak", "datavalue", "value", "time")&.then { |time| time[/\A[+-]?(\d{4})/, 1]&.to_i } }
+          .min
+      end
+
+      # The earliest release known to the day; dates only known to the month or year are left to release_year.
+      def release_date(entity)
+        entity.dig("claims", PUBLICATION_DATE).to_a
+          .filter_map { |claim| claim.dig("mainsnak", "datavalue", "value") }
+          .select { |value| value["precision"].to_i >= DAY_PRECISION }
+          .filter_map { |value| value["time"].to_s.match(/\A\+?(\d{4})-(\d{2})-(\d{2})/)&.captures&.map(&:to_i) }
+          .select { |parts| Date.valid_date?(*parts) }
+          .map { |parts| Date.new(*parts) }
           .min
       end
 

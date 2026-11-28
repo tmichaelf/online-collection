@@ -16,8 +16,8 @@ module GameMetadata::Igdb
   PLATFORM_IDS = [ 13, 6, 14, 3, 16, 15, 63 ].freeze
 
   SEARCH_FIELDS = "name, first_release_date, platforms.name, involved_companies.company.name, involved_companies.publisher"
-  DETAIL_FIELDS = "name, summary, url, first_release_date, genres.name, platforms.name, " \
-    "involved_companies.company.name, involved_companies.developer, involved_companies.publisher"
+  DETAIL_FIELDS = "name, summary, url, first_release_date, genres.name, platforms.name, collections.name, franchises.name, " \
+    "websites.url, involved_companies.company.name, involved_companies.developer, involved_companies.publisher"
 
   class << self
     def key = "igdb"
@@ -50,7 +50,11 @@ module GameMetadata::Igdb
         genre: game.fetch("genres", []).first&.fetch("name")&.sub(/\s*\(.*\)\z/, ""),
         platform: GameMetadata::Platforms.pick(platform_names(game)),
         description: game["summary"],
-        url: game["url"]
+        url: game["url"],
+        igdb_url: game["url"],
+        released_on: (Time.at(game["first_release_date"]).utc.to_date if game["first_release_date"]),
+        series: [ *game["collections"], *game["franchises"] ].filter_map { |group| group["name"] }.first,
+        wikipedia_url: game.fetch("websites", []).filter_map { |site| site["url"] }.find { |url| url.match?(%r{\Ahttps://en\.wikipedia\.org/wiki/}) }
     end
 
     def reset_access_token

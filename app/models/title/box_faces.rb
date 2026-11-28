@@ -24,6 +24,11 @@ module Title::BoxFaces
               saver: { quality: 90, interlace: true, optimize_coding: true, strip: true } }
   }.freeze
 
+  # What the archive knows about one face's scan, for the title page's scan record.
+  # Pixel sizes are known once Active Storage has analysed the upload, and the
+  # resolution only when the box has been measured.
+  Scan = Data.define(:face, :label, :filename, :content_type, :byte_size, :width, :height, :dpi)
+
   # Typical big box proportions, used until there are photos or measurements to go on.
   DEFAULT_DIMENSIONS = { width: 230, height: 290, depth: 60 }.freeze
 
@@ -61,6 +66,23 @@ module Title::BoxFaces
     FACES - attached_faces
   end
 
+  def face_scans
+    attached_faces.map do |face|
+      blob = face_image(face).blob
+      size = image_size(face_image(face))
+      Scan.new(face: face, label: self.class.face_label(face), filename: blob.filename.to_s, content_type: blob.content_type,
+        byte_size: blob.byte_size, width: size&.dig(:width), height: size&.dig(:height), dpi: scan_resolution(face, size))
+    end
+  end
+
+  # Where box_dimensions came from: :measured, :photographed or :typical.
+  def box_dimensions_source
+    if measured_dimensions then :measured
+    elsif photographed_dimensions then :photographed
+    else :typical
+    end
+  end
+
   # Box size in millimetres when measured, otherwise proportions derived from the
   # front and side photos, otherwise typical big box proportions.
   def box_dimensions
@@ -82,6 +104,15 @@ module Title::BoxFaces
       depth = side ? (side[:width] * front[:height].to_f / side[:height]).round : (front[:height] * DEFAULT_DIMENSIONS[:depth].to_f / DEFAULT_DIMENSIONS[:height]).round
 
       { width: front[:width], height: front[:height], depth: depth }
+    end
+
+    # Pixels per inch along the scan's long edge, measured against the box's real size.
+    def scan_resolution(face, size)
+      box = measured_dimensions
+      return unless box && size
+
+      long_edge_mm = face.in?(%w[ top bottom ]) ? [ box[:width], box[:depth] ].max : [ box[:height], face.in?(%w[ left right ]) ? box[:depth] : box[:width] ].max
+      ([ size[:width], size[:height] ].max * 25.4 / long_edge_mm).round
     end
 
     def image_size(image)

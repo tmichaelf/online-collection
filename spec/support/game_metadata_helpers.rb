@@ -25,8 +25,12 @@ module GameMetadataHelpers
     { "rank" => rank, "mainsnak" => { "datavalue" => { "value" => { "id" => id } } } }
   end
 
-  def wikidata_date(time)
-    { "rank" => "normal", "mainsnak" => { "datavalue" => { "value" => { "time" => time } } } }
+  def wikidata_date(time, precision: 11)
+    { "rank" => "normal", "mainsnak" => { "datavalue" => { "value" => { "time" => time, "precision" => precision } } } }
+  end
+
+  def wikidata_string(value)
+    { "rank" => "normal", "mainsnak" => { "datavalue" => { "value" => value } } }
   end
 
   def wikidata_label(text)

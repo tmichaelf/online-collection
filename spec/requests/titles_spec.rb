@@ -37,4 +37,28 @@ RSpec.describe "Titles", type: :request do
     get title_path(title)
     expect(response.body).to include('data-controller="box-viewer"')
   end
+
+  it "shows the full archive record on a title's page" do
+    title = create(:title, name: "Wing Commander", series: "Wing Commander", released_on: Date.new(1990, 9, 26), edition: "First edition",
+      description: "Fly for the Terran Confederation.", box_contents: "Manual\nClaw Marks magazine", system_requirements: "640K RAM",
+      wikipedia_url: "https://en.wikipedia.org/wiki/Wing_Commander_(video_game)",
+      front_image: fixture_file_upload("front.png", "image/png"))
+    create(:title, name: "Wing Commander II", series: "Wing Commander")
+    create(:collection_item, title: title, user: create(:user, username: "michael"))
+
+    get title_path(title)
+
+    expect(response.body).to include("Record No. #{title.record_number}")
+    expect(response.body).to include("September 26, 1990", "First edition", "Fly for the Terran Confederation.")
+    expect(response.body).to include("<li>Claw Marks magazine</li>", "<li>640K RAM</li>")
+    expect(response.body).to include("Scan record", "Held in collections", "/collectors/michael")
+    expect(response.body).to include("Related titles", "Wing Commander II")
+    expect(response.body).to include('href="https://en.wikipedia.org/wiki/Wing_Commander_(video_game)"')
+  end
+
+  it "leaves out sections a title has nothing for" do
+    title = create(:title, publisher: "Solo", developer: nil)
+    get title_path(title)
+    expect(response.body).not_to include("In the box", "System requirements", "Scan record", "Related titles")
+  end
 end

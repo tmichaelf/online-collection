@@ -76,6 +76,28 @@ RSpec.describe Title::BoxFaces, type: :model do
     end
   end
 
+  describe "#face_scans" do
+    it "records each scan's size, file and resolution against the measured box" do
+      title = create(:title, box_width_mm: 235, box_height_mm: 290, box_depth_mm: 70,
+        front_image: image_upload("front.png"), left_image: image_upload("side.png"))
+      title.front_image.analyze
+      title.left_image.analyze
+
+      front, left = title.face_scans
+      expect(front).to have_attributes(face: "front", label: "Front", content_type: "image/png", width: 460, height: 580, dpi: 51)
+      expect(front.byte_size).to be_positive
+      expect(left).to have_attributes(label: "Left side", width: 120, height: 580, dpi: 51)
+      expect(title.box_dimensions_source).to eq(:measured)
+    end
+
+    it "leaves the resolution out until the box is measured" do
+      title = create(:title, front_image: image_upload("front.png"))
+      title.front_image.analyze
+      expect(title.face_scans.sole).to have_attributes(width: 460, dpi: nil)
+      expect(title.box_dimensions_source).to eq(:photographed)
+    end
+  end
+
   describe "#box_dimensions" do
     it "uses measurements when all three are entered" do
       title = build(:title, box_width_mm: 235, box_height_mm: 290, box_depth_mm: 70)

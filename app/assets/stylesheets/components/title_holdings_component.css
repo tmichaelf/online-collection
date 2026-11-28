@@ -1,0 +1,5 @@
+/* TitleHoldingsComponent: who holds the title, each with the condition of their copy. */
+.title-holdings { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.title-holdings__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border); }
+.title-holdings__item:last-child { padding-bottom: 0; border-bottom: 0; }
+.title-holdings__item a { font-family: var(--font-engraved); font-weight: 600; letter-spacing: 0.06em; }

@@ -1,16 +1,44 @@
 class Title < ApplicationRecord
-  include BoxFaces, Searchable
+  include BoxFaces, Searchable, Related
 
   has_many :collection_items, dependent: :restrict_with_error
   has_many :collectors, through: :collection_items, source: :user
 
+  normalizes :wikidata_id, with: ->(id) { id.strip.upcase.presence }
+  normalizes :igdb_url, :wikipedia_url, with: ->(url) { url.strip.presence }
+
+  before_validation :take_release_year_from_release_date
+
   validates :name, presence: true
   validates :release_year, numericality: { only_integer: true, in: 1970..2100 }, allow_nil: true
   validates :box_width_mm, :box_height_mm, :box_depth_mm, numericality: { only_integer: true, in: 10..1000 }, allow_nil: true
+  validates :wikidata_id, format: { with: /\AQ\d+\z/, message: "must look like Q12345" }, allow_nil: true
+  validates :igdb_url, format: { with: %r{\Ahttps://(www\.)?igdb\.com/games/[^/\s]+\z}, message: "must be an igdb.com/games/ link" }, allow_nil: true
+  validates :wikipedia_url, format: { with: %r{\Ahttps://[a-z-]+\.(m\.)?wikipedia\.org/wiki/\S+\z}, message: "must be a wikipedia.org/wiki/ link" }, allow_nil: true
 
   scope :alphabetical, -> { order(:name) }
 
   def to_param
     [ id, name.parameterize ].join("-")
   end
+
+  # The archive's catalogue number, as printed on title cards and the title page.
+  def record_number
+    format("%04d", id)
+  end
+
+  def wikidata_url
+    "https://www.wikidata.org/wiki/#{wikidata_id}" if wikidata_id
+  end
+
+  # Where to read more about the game, as [ label, url ] pairs.
+  def reference_links
+    { "Wikipedia" => wikipedia_url, "IGDB" => igdb_url, "Wikidata" => wikidata_url }.compact.to_a
+  end
+
+  private
+    # A full release date is the more precise record, so the year (used for filters and sorting) follows it.
+    def take_release_year_from_release_date
+      self.release_year = released_on.year if released_on
+    end
 end

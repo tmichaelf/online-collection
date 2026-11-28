@@ -1,0 +1,14 @@
+/* RelatedTitlesComponent: a shelf of nearby records, each noting why it is here. */
+.related-titles { margin-top: 1rem; }
+.related-titles__grid { margin: 0; padding: 0; list-style: none; }
+.related-titles__item { display: flex; flex-direction: column; }
+.related-titles__item .title-card { flex: 1; }
+.related-titles__reason {
+  margin: 1rem 0 0;
+  font-family: var(--font-engraved);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-muted);
+}

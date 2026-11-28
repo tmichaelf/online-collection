@@ -11,6 +11,51 @@ RSpec.describe Title, type: :model do
     expect(title.to_param).to eq("#{title.id}-ultima-vii-the-black-gate")
   end
 
+  it "takes the release year from a full release date" do
+    title = create(:title, release_year: nil, released_on: Date.new(1990, 9, 26))
+    expect(title.release_year).to eq(1990)
+  end
+
+  it "shows a zero-padded record number" do
+    expect(build_stubbed(:title, id: 7).record_number).to eq("0007")
+  end
+
+  it "links to the game's Wikipedia, IGDB and Wikidata entries" do
+    title = build(:title, wikipedia_url: "https://en.wikipedia.org/wiki/Loom_(video_game)", igdb_url: " https://www.igdb.com/games/loom ", wikidata_id: "q1062178")
+    expect(title).to be_valid
+    expect(title.reference_links).to eq([
+      [ "Wikipedia", "https://en.wikipedia.org/wiki/Loom_(video_game)" ],
+      [ "IGDB", "https://www.igdb.com/games/loom" ],
+      [ "Wikidata", "https://www.wikidata.org/wiki/Q1062178" ]
+    ])
+  end
+
+  it "only links to the sites it names" do
+    title = build(:title, wikipedia_url: "javascript:alert(1)", igdb_url: "https://example.com/games/loom", wikidata_id: "loom")
+    expect(title).not_to be_valid
+    expect(title.errors.attribute_names).to contain_exactly(:wikipedia_url, :igdb_url, :wikidata_id)
+  end
+
+  describe "#related_titles" do
+    it "lists the series first, then the developer, then the publisher, without repeats" do
+      title = create(:title, name: "Wing Commander II", series: "Wing Commander", developer: "Origin Systems", publisher: "Origin Systems")
+      sequel = create(:title, name: "Wing Commander III", series: "Wing Commander", release_year: 1994)
+      original = create(:title, name: "Wing Commander", series: "Wing Commander", release_year: 1990)
+      ultima = create(:title, name: "Ultima VII", series: "Ultima", developer: "Origin Systems", publisher: "EA")
+      strike = create(:title, name: "Strike Commander", series: nil, developer: "Looking Glass", publisher: "Origin Systems")
+      create(:title, name: "SimCity", series: nil, developer: "Maxis", publisher: "Maxis")
+
+      expect(title.related_titles).to eq([
+        [ original, "Same series" ], [ sequel, "Same series" ], [ ultima, "Same developer" ], [ strike, "Same publisher" ]
+      ])
+      expect(title.related_titles(limit: 2).map(&:first)).to eq([ original, sequel ])
+    end
+
+    it "finds nothing for a title with no credits" do
+      expect(create(:title, series: nil, developer: nil, publisher: nil).related_titles).to eq([])
+    end
+  end
+
   it "can't be deleted while it is in a collection" do
     item = create(:collection_item)
     expect(item.title.destroy).to be(false)
