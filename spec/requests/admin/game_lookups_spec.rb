@@ -22,7 +22,7 @@ RSpec.describe "Admin game lookups", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("<html")
-      expect(response.body).to include(%(role="option"), "Doom", "1993 video game", %(data-url="#{admin_game_lookup_path("wikidata-Q513867")}"), "From Wikidata")
+      expect(response.body).to include(%(role="option"), "Doom", "1993 video game", %(data-url="#{admin_game_lookup_path("wikidata-Q513867", format: :json)}"), "From Wikidata")
     end
 
     it "says when nothing matches" do
@@ -41,7 +41,7 @@ RSpec.describe "Admin game lookups", type: :request do
     it "returns a game's details as title attributes" do
       allow(GameMetadata).to receive(:find).with("wikidata-Q513867").and_return(doom)
 
-      get admin_game_lookup_path("wikidata-Q513867")
+      get admin_game_lookup_path("wikidata-Q513867"), as: :json
 
       expect(response.parsed_body).to eq(
         "source" => "Wikidata", "url" => "https://en.wikipedia.org/wiki/Doom",
@@ -51,11 +51,11 @@ RSpec.describe "Admin game lookups", type: :request do
 
     it "explains when a game can't be loaded" do
       allow(GameMetadata).to receive(:find).and_raise(GameMetadata::NotFound)
-      get admin_game_lookup_path("igdb-1")
+      get admin_game_lookup_path("igdb-1"), as: :json
       expect(response).to have_http_status(:not_found)
 
       allow(GameMetadata).to receive(:find).and_raise(GameMetadata::Error)
-      get admin_game_lookup_path("igdb-1")
+      get admin_game_lookup_path("igdb-1"), as: :json
       expect(response).to have_http_status(:bad_gateway)
       expect(response.parsed_body["error"]).to include("fill in the details by hand")
     end
