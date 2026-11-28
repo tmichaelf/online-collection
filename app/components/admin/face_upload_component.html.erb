@@ -1,7 +1,8 @@
 <div class="face-upload<%= " face-upload--invalid" if errors.any? %>"
      data-controller="face-upload"
      data-face-upload-max-bytes-value="<%= Title::MAX_FILE_SIZE %>"
-     data-face-upload-types-value="<%= accept %>"
+     data-face-upload-types-value="<%= Title::CONTENT_TYPES.join(",") %>"
+     data-face-upload-extensions-value="<%= Title::FILE_EXTENSIONS.join(",") %>"
      data-action="dragover->face-upload#dragOver dragleave->face-upload#dragLeave drop->face-upload#drop">
   <%= form.label attribute, label, class: "face-upload__label" %>
 
@@ -10,8 +11,8 @@
       <%= image_tag image.variant(:thumb), alt: "#{label} of the box", data: { face_upload_target: "image" } %>
     <% else %>
       <img alt="" hidden data-face-upload-target="image">
-      <span class="face-upload__hint" data-face-upload-target="hint">Drop a photo here or choose a file</span>
     <% end %>
+    <span class="face-upload__hint" data-face-upload-target="hint" <%= "hidden" if saved_image? %>>Drop a photo here or choose a file</span>
   </div>
 
   <%= form.file_field attribute, accept: accept, direct_upload: true, class: "face-upload__input",

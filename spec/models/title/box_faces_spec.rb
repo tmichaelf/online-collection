@@ -28,10 +28,14 @@ RSpec.describe Title::BoxFaces, type: :model do
       expect(build(:title, front_image: image_upload("front.png"))).to be_valid
     end
 
+    it "accepts TIFF scans" do
+      expect(build(:title, front_image: image_upload("scan-16bit.tif", content_type: "image/tiff"))).to be_valid
+    end
+
     it "rejects files that aren't images" do
       title = build(:title, back_image: image_upload("notes.txt", content_type: "text/plain"))
       expect(title).not_to be_valid
-      expect(title.errors[:back_image]).to include("must be a JPEG, PNG or WebP image")
+      expect(title.errors[:back_image]).to include("must be a JPEG, PNG, WebP or TIFF image")
     end
 
     it "rejects files over the size limit" do
@@ -39,6 +43,36 @@ RSpec.describe Title::BoxFaces, type: :model do
       title = build(:title, front_image: image_upload("front.png"))
       expect(title).not_to be_valid
       expect(title.errors[:front_image]).to include("must be smaller than 0 MB")
+    end
+  end
+
+  describe "TIFF scans" do
+    let(:title) { create(:title, front_image: image_upload("scan-16bit.tif", content_type: "image/tiff")) }
+
+    it "keeps the uploaded scan untouched as the archival master" do
+      blob = title.front_image.blob
+      expect(blob.content_type).to eq("image/tiff")
+      expect(blob.download).to eq(file_fixture("scan-16bit.tif").binread)
+    end
+
+    it "serves a large 8-bit sRGB JPEG made from the 16-bit scan" do
+      variant = title.front_image.variant(:detail).processed
+      expect(variant.image.blob.content_type).to eq("image/jpeg")
+
+      image = variant.image.blob.open { |file| Vips::Image.new_from_file(file.path) }
+      expect(image.format).to eq(:uchar)
+      expect(image.interpretation).to eq(:srgb)
+      expect([ image.width, image.height ]).to eq([ 46, 58 ])
+    end
+
+    it "makes web thumbnails rather than serving the TIFF" do
+      %i[ thumb display ].each do |name|
+        expect(title.front_image.variant(name).processed.image.blob.content_type).to eq("image/webp")
+      end
+    end
+
+    it "limits the detail JPEG to a 4096px long edge" do
+      expect(Title::VARIANTS[:detail]).to include(format: :jpeg, resize_to_limit: [ 4096, 4096, { export_profile: "srgb" } ])
     end
   end
 

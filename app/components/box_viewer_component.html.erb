@@ -1,6 +1,7 @@
 <section class="box-viewer" aria-label="3D view of the <%= title.name %> box"
          data-controller="box-viewer"
          data-box-viewer-textures-value="<%= textures.to_json %>"
+         data-box-viewer-detail-textures-value="<%= detail_textures.to_json %>"
          data-box-viewer-dimensions-value="<%= dimensions.to_json %>"
          data-action="fullscreenchange->box-viewer#fullscreenChanged keydown->box-viewer#keydown">
   <div class="box-viewer__stage" data-box-viewer-target="stage" tabindex="0"
