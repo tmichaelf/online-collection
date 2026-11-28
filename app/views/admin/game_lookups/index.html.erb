@@ -1,0 +1,16 @@
+<% if @failed %>
+  <li class="title-lookup__message" role="presentation">Couldn't reach the game databases. You can still fill in the details by hand.</li>
+<% elsif @games.empty? %>
+  <li class="title-lookup__message" role="presentation">No games found for “<%= @query %>”.</li>
+<% else %>
+  <% @games.each do |game| %>
+    <li id="<%= "title-lookup-#{game.id}" %>" class="title-lookup__option" role="option" aria-selected="false"
+        data-title-lookup-target="option" data-name="<%= game.name %>" data-url="<%= admin_game_lookup_path(game.id) %>"
+        data-action="mousedown->title-lookup#keepFocus click->title-lookup#pick">
+      <span class="title-lookup__name"><%= game.name %></span>
+      <% if game.release_year %><span class="title-lookup__year"><%= game.release_year %></span><% end %>
+      <% if game.hint %><span class="title-lookup__hint"><%= game.hint %></span><% end %>
+    </li>
+  <% end %>
+  <li class="title-lookup__source" role="presentation">From <%= @games.first.source %></li>
+<% end %>

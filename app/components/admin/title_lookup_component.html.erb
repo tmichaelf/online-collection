@@ -1,0 +1,17 @@
+<div class="field field--wide title-lookup" data-controller="title-lookup"
+     data-title-lookup-url-value="<%= helpers.admin_game_lookups_path %>"
+     data-action="keydown->title-lookup#navigate focusout->title-lookup#closeOnBlur">
+  <%= form.label :name %>
+  <div class="title-lookup__control">
+    <%= form.text_field :name, required: true, autocomplete: "off", spellcheck: false, role: "combobox",
+          aria: { autocomplete: "list", expanded: "false", controls: "title-lookup-results", describedby: "title-lookup-hint" },
+          data: { title_lookup_target: "input", action: "input->title-lookup#search" } %>
+    <ul id="title-lookup-results" class="title-lookup__results" role="listbox" aria-label="Matching games" hidden
+        data-title-lookup-target="results"></ul>
+  </div>
+  <p id="title-lookup-hint" class="field__hint">
+    Start typing to search <%= sources %>, then pick a game to fill in the rest of the form.
+    <% if igdb_missing? %>Add IGDB keys for fuller details (see the README).<% end %>
+  </p>
+  <p class="title-lookup__status" role="status" data-title-lookup-target="status"></p>
+</div>

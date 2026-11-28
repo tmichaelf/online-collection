@@ -1,0 +1,111 @@
+# IGDB (igdb.com, run by Twitch) has the most complete data for old PC games: separate publisher
+# and developer credits, genres, platforms and a summary. It needs a free Twitch developer app:
+#
+#   bin/rails credentials:edit   # then add:
+#   igdb:
+#     client_id: ...
+#     client_secret: ...
+#
+# or set IGDB_CLIENT_ID and IGDB_CLIENT_SECRET in the environment.
+module GameMetadata::Igdb
+  API_URL = "https://api.igdb.com/v4"
+  TOKEN_URL = "https://id.twitch.tv/oauth2/token"
+
+  # Computer platforms only, so console ports don't crowd out the boxed PC release:
+  # DOS, Windows, Mac, Linux, Amiga, Commodore 64 and Atari ST.
+  PLATFORM_IDS = [ 13, 6, 14, 3, 16, 15, 63 ].freeze
+
+  SEARCH_FIELDS = "name, first_release_date, platforms.name, involved_companies.company.name, involved_companies.publisher"
+  DETAIL_FIELDS = "name, summary, url, first_release_date, genres.name, platforms.name, " \
+    "involved_companies.company.name, involved_companies.developer, involved_companies.publisher"
+
+  class << self
+    def key = "igdb"
+    def label = "IGDB"
+
+    def available?
+      client_id.present? && client_secret.present?
+    end
+
+    def search(query)
+      games = request("games", <<~APICALYPSE)
+        search "#{query.delete('"\\')}";
+        fields #{SEARCH_FIELDS};
+        where platforms = (#{PLATFORM_IDS.join(",")});
+        limit 10;
+      APICALYPSE
+
+      games.map { |game| build(game, hint: hint_for(game)) }
+    end
+
+    def find(id)
+      raise GameMetadata::NotFound, "Not an IGDB id: #{id.inspect}" unless id.to_s.match?(/\A\d+\z/)
+
+      game = request("games", "fields #{DETAIL_FIELDS}; where id = #{id};").first
+      raise GameMetadata::NotFound, "IGDB has no game #{id}" unless game
+
+      build game,
+        publisher: companies(game, "publisher").first,
+        developer: companies(game, "developer").first,
+        genre: game.fetch("genres", []).first&.fetch("name")&.sub(/\s*\(.*\)\z/, ""),
+        platform: GameMetadata::Platforms.pick(platform_names(game)),
+        description: game["summary"],
+        url: game["url"]
+    end
+
+    def reset_access_token
+      @access_token = nil
+    end
+
+    private
+      def client_id
+        Rails.application.credentials.dig(:igdb, :client_id) || ENV["IGDB_CLIENT_ID"]
+      end
+
+      def client_secret
+        Rails.application.credentials.dig(:igdb, :client_secret) || ENV["IGDB_CLIENT_SECRET"]
+      end
+
+      def request(endpoint, body, retried: false)
+        connection.post "#{API_URL}/#{endpoint}", body:, headers: { "Client-ID" => client_id, "Authorization" => "Bearer #{access_token}" }
+      rescue GameMetadata::Connection::Unauthorized
+        raise if retried
+        reset_access_token
+        request(endpoint, body, retried: true)
+      end
+
+      # App access tokens last about two months, so one is kept in memory until it nears expiry.
+      def access_token
+        @access_token = nil if @access_token && @access_token[:expires_at].past?
+        @access_token ||= begin
+          response = connection.post(TOKEN_URL, form: { client_id:, client_secret:, grant_type: "client_credentials" })
+          { value: response.fetch("access_token"), expires_at: (response.fetch("expires_in").to_i - 300).seconds.from_now }
+        end
+        @access_token[:value]
+      end
+
+      def connection
+        GameMetadata::Connection.new
+      end
+
+      def build(game, **details)
+        GameMetadata::Game.new(id: "#{key}-#{game.fetch("id")}", source: label, name: game.fetch("name"), release_year: release_year(game), **details)
+      end
+
+      def release_year(game)
+        Time.at(game["first_release_date"]).utc.year if game["first_release_date"]
+      end
+
+      def companies(game, role)
+        game.fetch("involved_companies", []).select { |credit| credit[role] }.filter_map { |credit| credit.dig("company", "name") }
+      end
+
+      def platform_names(game)
+        game.fetch("platforms", []).filter_map { |platform| platform["name"] }
+      end
+
+      def hint_for(game)
+        [ companies(game, "publisher").first, GameMetadata::Platforms.pick(platform_names(game)) ].compact.join(" · ").presence
+      end
+  end
+end

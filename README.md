@@ -33,6 +33,27 @@ bin/rails "users:revoke_admin[michael]"        # to take it away again
 
 After that, admins can promote other users from **Admin → Users**.
 
+## Game metadata lookup
+
+On **Admin → Titles → New title**, typing in the Name field searches game databases. Pick a game from the list and the form fills in its publisher, developer, release year, genre, platform and description, ready for you to check before saving.
+
+- **Wikidata** works out of the box with no account or keys.
+- **IGDB** has fuller details for old PC games (separate publisher and developer credits, cleaner genres, longer summaries) and is searched first once its keys are set. It's free:
+  1. Sign in at [dev.twitch.tv/console](https://dev.twitch.tv/console) (turn on two-factor authentication if it asks).
+  2. Register an application: any name, OAuth redirect URL `http://localhost`, category **Application Integration**, client type **Confidential**.
+  3. Open the app, copy the **Client ID**, and press **New Secret** to get a client secret.
+  4. Run `bin/rails credentials:edit` and add:
+
+     ```yaml
+     igdb:
+       client_id: your-client-id
+       client_secret: your-client-secret
+     ```
+
+     or set `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` in the environment instead. Restart `bin/dev` afterwards.
+
+If a source is slow or unreachable the app falls back to the next one, and if none answer you can still type the details in by hand. Wikimedia asks API clients to identify themselves, so you can set `GAME_METADATA_USER_AGENT` to something like `BigBoxArchive/1.0 (you@example.com)`.
+
 ## Tests
 
 ```sh

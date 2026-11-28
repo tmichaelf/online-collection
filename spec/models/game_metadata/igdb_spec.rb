@@ -1,0 +1,72 @@
+require "rails_helper"
+
+RSpec.describe GameMetadata::Igdb do
+  it "is only available once its keys are set" do
+    expect(described_class).not_to be_available
+
+    with_igdb_keys
+    expect(described_class).to be_available
+  end
+
+  context "with keys" do
+    before do
+      with_igdb_keys
+      stub_igdb_token
+    end
+
+    it "searches computer releases and summarises each match" do
+      search = stub_igdb_games body_including: 'search "Day of the Tentacle";', games: [
+        { id: 1043, name: "Day of the Tentacle", first_release_date: 740_966_400,
+          platforms: [ { id: 6, name: "PC (Microsoft Windows)" }, { id: 13, name: "DOS" } ],
+          involved_companies: [ { company: { name: "LucasArts" }, publisher: true }, { company: { name: "Double Fine" }, publisher: false } ] }
+      ]
+
+      matches = described_class.search(%(Day of the "Tentacle"))
+
+      expect(search).to have_been_requested
+      expect(WebMock).to have_requested(:post, "#{described_class::API_URL}/games").with { |request| request.body.include?("where platforms = (13,6,14,3,16,15,63);") }
+      expect(matches.sole).to have_attributes(id: "igdb-1043", source: "IGDB", name: "Day of the Tentacle", release_year: 1993, hint: "LucasArts · MS-DOS")
+    end
+
+    it "finds a game's details as title attributes" do
+      stub_igdb_games body_including: "where id = 1043;", games: [
+        { id: 1043, name: "Day of the Tentacle", first_release_date: 740_966_400, url: "https://www.igdb.com/games/day-of-the-tentacle",
+          summary: "Bernard and friends travel through time.", genres: [ { name: "Point-and-click" }, { name: "Adventure" } ],
+          platforms: [ { name: "Mac" }, { name: "DOS" } ],
+          involved_companies: [
+            { company: { name: "LucasArts" }, developer: true, publisher: false },
+            { company: { name: "LucasArts Entertainment" }, developer: false, publisher: true }
+          ] }
+      ]
+
+      game = described_class.find("1043")
+
+      expect(game.title_attributes).to eq(
+        name: "Day of the Tentacle", publisher: "LucasArts Entertainment", developer: "LucasArts",
+        release_year: 1993, genre: "Point-and-click", platform: "MS-DOS", description: "Bernard and friends travel through time."
+      )
+      expect(game.url).to eq("https://www.igdb.com/games/day-of-the-tentacle")
+    end
+
+    it "tidies IGDB's genre abbreviations" do
+      stub_igdb_games body_including: "where id = 7;", games: [ { id: 7, name: "Ultima VII", genres: [ { name: "Role-playing (RPG)" } ] } ]
+      expect(described_class.find("7").genre).to eq("Role-playing")
+    end
+
+    it "fetches a new token once when the old one is refused" do
+      stub_request(:post, "#{described_class::API_URL}/games").to_return({ status: 401 }, { status: 200, body: "[]" })
+
+      expect(described_class.search("Doom")).to eq([])
+      expect(WebMock).to have_requested(:post, described_class::TOKEN_URL).twice
+    end
+
+    it "rejects ids that aren't IGDB's" do
+      expect { described_class.find("1; fields *") }.to raise_error(GameMetadata::NotFound)
+    end
+
+    it "raises when IGDB can't be reached" do
+      stub_request(:post, "#{described_class::API_URL}/games").to_timeout
+      expect { described_class.search("Doom") }.to raise_error(GameMetadata::Error)
+    end
+  end
+end
