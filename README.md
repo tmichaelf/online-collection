@@ -70,6 +70,18 @@ On **Admin → Titles → New title**, typing in the Name field searches game da
 
 If a source is slow or unreachable the app falls back to the next one, and if none answer you can still type the details in by hand. Wikimedia asks API clients to identify themselves, so you can set `GAME_METADATA_USER_AGENT` to something like `BigBoxArchive/1.0 (you@example.com)`.
 
+### Refreshing existing titles
+
+Each title has a **Refresh metadata** button (on its edit page, and as **Refresh** in the titles list). It finds the game by the title's IGDB link or Wikidata item, or else by searching for its name and year, and asks you to pick when that isn't certain. It then shows each field that would change, with the current and new values side by side; untick any you want to keep and press **Update ticked fields**. The name and your copy's own details (edition, media, box contents, system requirements, dimensions, photos) are never touched.
+
+To fill in only the blank fields on every title at once:
+
+```sh
+bin/rails titles:refresh_metadata
+```
+
+It never overwrites anything, and lists the titles it couldn't match for certain so you can refresh those by hand.
+
 ## Tests
 
 ```sh

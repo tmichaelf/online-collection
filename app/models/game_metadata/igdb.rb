@@ -43,28 +43,16 @@ module GameMetadata::Igdb
     def find(id)
       raise GameMetadata::NotFound, "Not an IGDB id: #{id.inspect}" unless id.to_s.match?(/\A\d+\z/)
 
-      game = request("games", "fields #{DETAIL_FIELDS}; where id = #{id};").first
-      raise GameMetadata::NotFound, "IGDB has no game #{id}" unless game
+      details request("games", "fields #{DETAIL_FIELDS}; where id = #{id};").first || raise(GameMetadata::NotFound, "IGDB has no game #{id}")
+    end
 
-      build game,
-        publisher: companies(game, "publisher").first,
-        developer: companies(game, "developer").first,
-        genre: game.fetch("genres", []).first&.fetch("name")&.sub(/\s*\(.*\)\z/, ""),
-        platform: GameMetadata::Platforms.pick(platform_names(game)),
-        description: game["summary"],
-        url: game["url"],
-        igdb_url: game["url"],
-        released_on: (Time.at(game["first_release_date"]).utc.to_date if game["first_release_date"]),
-        series: [ *game["collections"], *game["franchises"] ].filter_map { |group| group["name"] }.first,
-        storyline: game["storyline"],
-        alternative_names: names(game, "alternative_names"),
-        themes: names(game, "themes"),
-        game_modes: names(game, "game_modes"),
-        player_perspectives: names(game, "player_perspectives"),
-        engine: names(game, "game_engines").first,
-        critic_score: game["aggregated_rating"]&.round,
-        critic_review_count: game["aggregated_rating_count"],
-        wikipedia_url: game.fetch("websites", []).filter_map { |site| site["url"] }.find { |url| url.match?(%r{\Ahttps://en\.wikipedia\.org/wiki/}) }
+    # Full details for the game at an igdb.com/games/<slug> link, as stored on a title.
+    def find_by_url(url)
+      slug = url.to_s[%r{igdb\.com/games/([^/?#\s]+)}, 1]
+      raise GameMetadata::NotFound, "Not an IGDB link: #{url.inspect}" if slug.blank?
+
+      slug = CGI.unescape(slug).delete('"\\')
+      details request("games", %(fields #{DETAIL_FIELDS}; where slug = "#{slug}";)).first || raise(GameMetadata::NotFound, "IGDB has no game #{slug}")
     end
 
     def reset_access_token
@@ -72,6 +60,28 @@ module GameMetadata::Igdb
     end
 
     private
+      def details(game)
+        build game,
+          publisher: companies(game, "publisher").first,
+          developer: companies(game, "developer").first,
+          genre: game.fetch("genres", []).first&.fetch("name")&.sub(/\s*\(.*\)\z/, ""),
+          platform: GameMetadata::Platforms.pick(platform_names(game)),
+          description: game["summary"],
+          url: game["url"],
+          igdb_url: game["url"],
+          released_on: (Time.at(game["first_release_date"]).utc.to_date if game["first_release_date"]),
+          series: [ *game["collections"], *game["franchises"] ].filter_map { |group| group["name"] }.first,
+          storyline: game["storyline"],
+          alternative_names: names(game, "alternative_names"),
+          themes: names(game, "themes"),
+          game_modes: names(game, "game_modes"),
+          player_perspectives: names(game, "player_perspectives"),
+          engine: names(game, "game_engines").first,
+          critic_score: game["aggregated_rating"]&.round,
+          critic_review_count: game["aggregated_rating_count"],
+          wikipedia_url: game.fetch("websites", []).filter_map { |site| site["url"] }.find { |url| url.match?(%r{\Ahttps://en\.wikipedia\.org/wiki/}) }
+      end
+
       def client_id
         Rails.application.credentials.dig(:igdb, :client_id) || ENV["IGDB_CLIENT_ID"]
       end

@@ -27,6 +27,7 @@
           <td><%= title.attached_faces.size %> of <%= Title::FACES.size %></td>
           <td class="admin-table__actions">
             <%= link_to "Edit", edit_admin_title_path(title) %>
+            <%= link_to "Refresh", new_admin_title_metadata_refresh_path(title), title: "Refresh metadata" %>
             <%= link_to "View", title %>
             <%= button_to "Delete", admin_title_path(title), method: :delete, class: "button-link",
                   form: { data: { turbo_confirm: "Delete #{title.name} and all its photos?" } } %>

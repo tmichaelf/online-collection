@@ -29,3 +29,15 @@
 
 en:
   hello: "Hello world"
+
+  activerecord:
+    attributes:
+      title:
+        released_on: "Release date"
+        storyline: "Story"
+        player_perspectives: "Perspectives"
+        critic_score: "Critic score"
+        critic_review_count: "Critic reviews"
+        wikidata_id: "Wikidata item"
+        igdb_url: "IGDB link"
+        wikipedia_url: "Wikipedia link"
