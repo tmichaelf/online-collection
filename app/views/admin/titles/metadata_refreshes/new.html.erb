@@ -1,0 +1,44 @@
+<% content_for :title, "Refresh metadata for #{@title.name}" %>
+
+<div class="page-header">
+  <h1>Refresh metadata</h1>
+  <%= link_to "Back to #{@title.name}", edit_admin_title_path(@title) %>
+</div>
+
+<% if @failed %>
+  <p>Couldn't reach the game databases just now. <%= link_to "Try again", new_admin_title_metadata_refresh_path(@title) %>.</p>
+<% else %>
+  <% if (game = @refresh.game) %>
+    <p class="metadata-refresh__match">
+      Matched <strong><%= game.name %></strong><%= " (#{game.release_year})" if game.release_year %>
+      on <%= game.url ? link_to(game.source, game.url, target: "_blank", rel: "noopener") : game.source %>.
+      <% unless @picking %><%= link_to "Wrong game?", new_admin_title_metadata_refresh_path(@title, pick: 1) %><% end %>
+    </p>
+
+    <% if @refresh.changes.any? %>
+      <%= render Admin::MetadataChangesComponent.new(refresh: @refresh) %>
+    <% else %>
+      <p>Everything already matches <%= game.source %>. The name, edition, box contents and the rest of your copy's details are never changed.</p>
+    <% end %>
+  <% end %>
+
+  <% if @picking %>
+    <section class="metadata-refresh__candidates">
+      <% if @refresh.candidates.any? %>
+        <h2><%= @refresh.game ? "Pick a different game" : "Which game is this?" %></h2>
+        <p>Searching for “<%= @title.name %>” found more than one possible game, or none that matched for certain.</p>
+        <ul>
+          <% @refresh.candidates.each do |candidate| %>
+            <li>
+              <%= link_to candidate.name, new_admin_title_metadata_refresh_path(@title, game_id: candidate.id) %>
+              <% if candidate.release_year %><span class="metadata-refresh__year"><%= candidate.release_year %></span><% end %>
+              <% if candidate.hint %><span class="metadata-refresh__hint"><%= candidate.hint %></span><% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p>No games were found for “<%= @title.name %>”. Check the name, or paste the game's IGDB link into the title's reference links, then try again.</p>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>

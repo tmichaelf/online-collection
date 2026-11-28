@@ -16,6 +16,7 @@ Rails.application.routes.draw do
 
     resources :titles, except: :show do
       resources :faces, only: :destroy, module: :titles, param: :face
+      resource :metadata_refresh, only: %i[ new create ], module: :titles
     end
     resources :users, only: %i[ index edit update destroy ]
     resources :game_lookups, only: %i[ index show ]

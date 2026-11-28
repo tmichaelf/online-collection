@@ -51,3 +51,8 @@
 }
 .stat-list dt { font-family: var(--font-engraved); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bronze-300); }
 .stat-list dd { margin: 0.25rem 0 0; font-family: var(--font-engraved); font-size: 2rem; font-weight: 600; color: var(--holo-200); text-shadow: 0 0 16px var(--holo-glow); }
+
+.metadata-refresh__match { margin-bottom: 1.5rem; }
+.metadata-refresh__candidates { margin-top: 2rem; }
+.metadata-refresh__candidates ul { display: grid; gap: 0.5rem; padding-left: 1.25rem; }
+.metadata-refresh__year, .metadata-refresh__hint { margin-left: 0.5rem; color: var(--color-muted); font-size: 0.9rem; }

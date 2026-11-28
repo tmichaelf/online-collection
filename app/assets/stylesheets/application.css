@@ -383,6 +383,7 @@ label, legend {
 
 .page-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
 .page-header h1 { margin-bottom: 1rem; }
+.page-header__actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 
 .empty { color: var(--color-muted); font-style: italic; }
 .muted { color: var(--color-muted); }

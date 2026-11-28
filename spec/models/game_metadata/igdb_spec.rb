@@ -28,6 +28,17 @@ RSpec.describe GameMetadata::Igdb do
       expect(matches.sole).to have_attributes(id: "igdb-1043", source: "IGDB", name: "Day of the Tentacle", release_year: 1993, hint: "LucasArts · MS-DOS")
     end
 
+    it "finds a game by its igdb.com link" do
+      stub_igdb_games body_including: 'where slug = "day-of-the-tentacle";', games: [
+        { id: 1043, name: "Day of the Tentacle", url: "https://www.igdb.com/games/day-of-the-tentacle" }
+      ]
+
+      game = described_class.find_by_url("https://www.igdb.com/games/day-of-the-tentacle")
+
+      expect(game).to have_attributes(id: "igdb-1043", name: "Day of the Tentacle", igdb_url: "https://www.igdb.com/games/day-of-the-tentacle")
+      expect { described_class.find_by_url("https://example.com/doom") }.to raise_error(GameMetadata::NotFound)
+    end
+
     it "finds a game's details as title attributes" do
       stub_igdb_games body_including: "where id = 1043;", games: [
         { id: 1043, name: "Day of the Tentacle", first_release_date: 740_966_400, url: "https://www.igdb.com/games/day-of-the-tentacle",

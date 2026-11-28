@@ -1,0 +1,12 @@
+/* The refresh metadata form: current and new values side by side. */
+.metadata-changes { display: grid; gap: 1rem; }
+.metadata-changes input[type="submit"] { justify-self: start; }
+.metadata-changes__table th[scope="row"] { font-family: inherit; font-size: 0.95rem; letter-spacing: 0; text-transform: none; color: var(--color-text); background: transparent; white-space: nowrap; }
+.metadata-changes__table th[scope="row"] label { cursor: pointer; }
+.metadata-changes__table td { vertical-align: top; }
+.metadata-changes__pick { width: 2.5rem; }
+.metadata-changes__pick input { width: 1.1rem; height: 1.1rem; accent-color: var(--holo-400); }
+.metadata-changes__from { width: 30%; min-width: 10rem; color: var(--color-muted); }
+.metadata-changes__to { color: var(--holo-200); }
+.metadata-changes__blank { font-style: italic; color: var(--color-muted); opacity: 0.7; }
+.metadata-changes__hint { margin: 0; color: var(--color-muted); font-size: 0.9rem; }

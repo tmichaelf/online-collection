@@ -1,0 +1,32 @@
+<%= form_with url: helpers.admin_title_metadata_refresh_path(title), class: "metadata-changes" do |form| %>
+  <%= form.hidden_field :game_id, value: game.id %>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table metadata-changes__table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Update</span></th>
+          <th scope="col">Field</th>
+          <th scope="col">Now</th>
+          <th scope="col">From <%= game.source %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% changes.each do |change| %>
+          <tr class="<%= "metadata-changes__row--fill" if change.fill? %>">
+            <td class="metadata-changes__pick">
+              <%= check_box_tag "fields[]", change.attribute, true, id: "field_#{change.attribute}",
+                    aria: { label: "Update #{label(change).downcase}" } %>
+            </td>
+            <th scope="row"><label for="<%= "field_#{change.attribute}" %>"><%= label(change) %></label></th>
+            <td class="metadata-changes__from"><%= display(change.from) %></td>
+            <td class="metadata-changes__to"><%= display(change.to) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="metadata-changes__hint">Untick anything you entered by hand and want to keep.</p>
+  <%= form.submit "Update ticked fields" %>
+<% end %>
