@@ -23,11 +23,28 @@ const RIM_LIGHT_COLOR = 0x7cc4ff
 // How close the camera gets, relative to the home view, before the sharper photos are fetched.
 const DETAIL_ZOOM = 0.75
 
+// How far an arrow key strafes, as a share of the camera's distance, so steps stay fine when zoomed in.
+const STRAFE_STEP = 0.06
+
+// How far past the box's edges the view can drift, as a share of its size, so the box can't be lost off screen.
+const STRAFE_MARGIN = 0.1
+
+const STRAFE_KEYS = {
+  ArrowLeft:  [ -1, 0 ],
+  ArrowRight: [ 1, 0 ],
+  ArrowUp:    [ 0, 1 ],
+  ArrowDown:  [ 0, -1 ]
+}
+
 // Renders a title's box in 3D with three.js. Three is only loaded on pages that have a viewer.
 // It starts with quick-loading photos and swaps in the large detail scans once someone
 // zooms in or goes full screen, so a casual look doesn't download every full-size face.
+//
+// Strafing slides the camera sideways or up and down without turning it, so a zoomed-in
+// view can travel across a face. The Strafe button makes a plain drag strafe; right-drag,
+// shift-drag, a two-finger drag and the arrow keys strafe at any time.
 export default class extends Controller {
-  static targets = [ "stage", "status", "toolbar", "spinButton", "fullscreenButton" ]
+  static targets = [ "stage", "status", "toolbar", "spinButton", "strafeButton", "fullscreenButton" ]
   static values = { textures: Object, detailTextures: Object, dimensions: Object }
 
   async connect() {
@@ -71,6 +88,10 @@ export default class extends Controller {
     this.#setSpin(!this.controls?.autoRotate)
   }
 
+  toggleStrafe() {
+    if (this.controls) this.#setStrafe(this.controls.mouseButtons.LEFT !== this.THREE.MOUSE.PAN)
+  }
+
   toggleFullscreen() {
     if (document.fullscreenElement) {
       document.exitFullscreen()
@@ -89,10 +110,17 @@ export default class extends Controller {
   keydown(event) {
     if (!this.controls || event.target.closest("input, textarea, select")) return
 
+    if (STRAFE_KEYS[event.key]) {
+      this.#strafe(...STRAFE_KEYS[event.key])
+      event.preventDefault()
+      return
+    }
+
     switch (event.key) {
       case "+": case "=": this.zoomIn(); break
       case "-": case "_": this.zoomOut(); break
       case "r": case "R": this.reset(); break
+      case "s": case "S": this.toggleStrafe(); break
       case "f": case "F": this.toggleFullscreen(); break
       default: return
     }
@@ -125,6 +153,9 @@ export default class extends Controller {
     this.geometry = new THREE.BoxGeometry(size.x, size.y, size.z)
     this.box = new THREE.Mesh(this.geometry, this.materials)
     this.scene.add(this.box)
+
+    const reach = size.clone().multiplyScalar(0.5 + STRAFE_MARGIN)
+    this.strafeBounds = new THREE.Box3(reach.clone().negate(), reach)
 
     const radius = size.length() / 2
     this.homeDistance = radius * 3.2
@@ -189,6 +220,7 @@ export default class extends Controller {
   #render() {
     if (this.animation) this.#stepAnimation()
     this.controls.update()
+    this.#keepInBounds()
     this.renderer.render(this.scene, this.camera)
   }
 
@@ -250,6 +282,40 @@ export default class extends Controller {
     const offset = this.camera.position.clone().sub(this.controls.target)
     const distance = Math.min(Math.max(offset.length() * factor, this.controls.minDistance), this.controls.maxDistance)
     this.camera.position.copy(this.controls.target).add(offset.setLength(distance))
+  }
+
+  #strafe(right, up) {
+    if (!this.camera) return
+
+    this.animation = null
+    const step = this.camera.position.distanceTo(this.controls.target) * STRAFE_STEP
+    const offset = new this.THREE.Vector3()
+      .addScaledVector(new this.THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0), right * step)
+      .addScaledVector(new this.THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 1), up * step)
+
+    this.camera.position.add(offset)
+    this.controls.target.add(offset)
+  }
+
+  // Slides the camera and its target back together, so hitting the edge never turns the view.
+  #keepInBounds() {
+    const target = this.controls.target
+    const correction = this.strafeBounds.clampPoint(target, new this.THREE.Vector3()).sub(target)
+    if (correction.lengthSq() === 0) return
+
+    this.camera.position.add(correction)
+    target.add(correction)
+  }
+
+  #setStrafe(strafing) {
+    if (!this.controls) return
+
+    const { MOUSE, TOUCH } = this.THREE
+    this.controls.mouseButtons.LEFT = strafing ? MOUSE.PAN : MOUSE.ROTATE
+    this.controls.mouseButtons.RIGHT = strafing ? MOUSE.ROTATE : MOUSE.PAN
+    this.controls.touches.ONE = strafing ? TOUCH.PAN : TOUCH.ROTATE
+    this.strafeButtonTarget.setAttribute("aria-pressed", String(strafing))
+    this.stageTarget.classList.toggle("box-viewer__stage--strafing", strafing)
   }
 
   #setSpin(spinning) {

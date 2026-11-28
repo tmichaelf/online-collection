@@ -5,7 +5,7 @@
          data-box-viewer-dimensions-value="<%= dimensions.to_json %>"
          data-action="fullscreenchange->box-viewer#fullscreenChanged keydown->box-viewer#keydown">
   <div class="box-viewer__stage" data-box-viewer-target="stage" tabindex="0"
-       aria-label="Drag to rotate, scroll or pinch to zoom, right-drag or two-finger drag to pan">
+       aria-label="Drag to rotate, scroll or pinch to zoom. Right-drag, shift-drag, two-finger drag or the arrow keys strafe.">
     <%= render BoxCoverComponent.new(title: title, variant: :display) %>
     <p class="box-viewer__status" data-box-viewer-target="status" hidden></p>
   </div>
@@ -22,6 +22,8 @@
       <% end %>
     </div>
     <div class="box-viewer__group">
+      <button type="button" data-action="box-viewer#toggleStrafe" data-box-viewer-target="strafeButton" aria-pressed="false"
+              title="Drag to slide the view across the box without turning it (S, or the arrow keys)">Strafe</button>
       <button type="button" data-action="box-viewer#toggleSpin" data-box-viewer-target="spinButton" aria-pressed="false">Spin</button>
       <button type="button" data-action="box-viewer#toggleFullscreen" data-box-viewer-target="fullscreenButton">Full screen</button>
     </div>
