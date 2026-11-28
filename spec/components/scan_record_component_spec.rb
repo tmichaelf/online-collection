@@ -14,6 +14,8 @@ RSpec.describe ScanRecordComponent, type: :component do
     expect(page).to have_css("td", text: "460 × 580")
     expect(page).to have_css("td", text: "51 ppi")
     expect(page).to have_css("td", text: /PNG, [\d.]+ (Bytes|KB)/)
+    expect(page).to have_css("a.scan-record__download[download='front.png'][href*='disposition=attachment']", count: 1)
+    expect(page).to have_css("a[aria-label^='Download front master file (PNG']")
     expect(page).to have_text("Not scanned yet: back, top, bottom, left side, and right side.")
   end
 

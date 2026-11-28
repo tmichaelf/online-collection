@@ -21,7 +21,15 @@
             <th scope="row"><%= scan.label %></th>
             <td><%= pixels(scan) %></td>
             <td><%= resolution(scan) %></td>
-            <td><%= file_format(scan) %>, <%= number_to_human_size scan.byte_size %></td>
+            <td>
+              <span class="scan-record__file">
+              <%= file_format(scan) %>, <%= number_to_human_size scan.byte_size %>
+              <%= link_to download_path(scan), class: "scan-record__download", download: scan.filename,
+                    title: "Download the #{scan.label.downcase} master file", aria: { label: "Download #{scan.label.downcase} master file (#{file_format(scan)}, #{number_to_human_size scan.byte_size})" } do %>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <% end %>
+              </span>
+            </td>
           </tr>
         <% end %>
       </tbody>

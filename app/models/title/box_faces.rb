@@ -27,7 +27,7 @@ module Title::BoxFaces
   # What the archive knows about one face's scan, for the title page's scan record.
   # Pixel sizes are known once Active Storage has analysed the upload, and the
   # resolution only when the box has been measured.
-  Scan = Data.define(:face, :label, :filename, :content_type, :byte_size, :width, :height, :dpi)
+  Scan = Data.define(:face, :label, :blob, :filename, :content_type, :byte_size, :width, :height, :dpi)
 
   # Typical big box proportions, used until there are photos or measurements to go on.
   DEFAULT_DIMENSIONS = { width: 230, height: 290, depth: 60 }.freeze
@@ -70,7 +70,7 @@ module Title::BoxFaces
     attached_faces.map do |face|
       blob = face_image(face).blob
       size = image_size(face_image(face))
-      Scan.new(face: face, label: self.class.face_label(face), filename: blob.filename.to_s, content_type: blob.content_type,
+      Scan.new(face: face, label: self.class.face_label(face), blob: blob, filename: blob.filename.to_s, content_type: blob.content_type,
         byte_size: blob.byte_size, width: size&.dig(:width), height: size&.dig(:height), dpi: scan_resolution(face, size))
     end
   end

@@ -31,6 +31,11 @@ class ScanRecordComponent < ApplicationComponent
       scan.dpi ? "#{number_with_delimiter scan.dpi} ppi" : "Needs box size"
     end
 
+    # The untouched master as uploaded, sent as an attachment rather than shown in the browser.
+    def download_path(scan)
+      helpers.rails_blob_path(scan.blob, disposition: "attachment")
+    end
+
     def file_format(scan)
       FORMATS.fetch(scan.content_type, scan.content_type)
     end
