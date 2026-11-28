@@ -16,6 +16,11 @@ RSpec.describe TitleFactsComponent, type: :component do
     expect(page).to have_css("dd code", text: "WC-1001")
   end
 
+  it "shows the critic score and how many reviews it comes from" do
+    render_inline(described_class.new(title: build_stubbed(:title, critic_score: 86, critic_review_count: 12)))
+    expect(page).to have_css("dd", text: "86 / 100 from 12 reviews")
+  end
+
   it "links a year without a full date to its decade and skips what is unknown" do
     render_inline(described_class.new(title: build_stubbed(:title, release_year: 1993, developer: nil, genre: nil)))
 

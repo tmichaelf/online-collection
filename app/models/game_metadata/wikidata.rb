@@ -6,6 +6,8 @@ module GameMetadata::Wikidata
   WIKIPEDIA_SUMMARY_URL = "https://en.wikipedia.org/api/rest_v1/page/summary"
 
   INSTANCE_OF, PUBLICATION_DATE, PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES, IGDB_ID = %w[ P31 P577 P123 P178 P400 P136 P179 P5794 ]
+  GAME_MODE, ENGINE, DESIGNER, COMPOSER = %w[ P404 P408 P287 P86 ]
+  LINKED_PROPERTIES = [ PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES, GAME_MODE, ENGINE, DESIGNER, COMPOSER ].freeze
   DAY_PRECISION = 11
 
   # Video game, expansion pack, and free or open-source video game.
@@ -34,7 +36,7 @@ module GameMetadata::Wikidata
     def find(qid)
       raise GameMetadata::NotFound, "Not a Wikidata id: #{qid.inspect}" unless qid.to_s.match?(/\AQ\d+\z/)
 
-      entity = entities([ qid ], props: "claims|labels|descriptions|sitelinks", sitefilter: "enwiki")[qid]
+      entity = entities([ qid ], props: "claims|labels|aliases|descriptions|sitelinks", sitefilter: "enwiki")[qid]
       raise GameMetadata::NotFound, "Wikidata has no item #{qid}" if entity.nil? || entity.key?("missing")
 
       article = entity.dig("sitelinks", "enwiki", "title")
@@ -51,6 +53,11 @@ module GameMetadata::Wikidata
         url: wikipedia_url || "https://www.wikidata.org/wiki/#{qid}",
         released_on: release_date(entity),
         series: labels.values_at(*values(entity, SERIES)).compact.first,
+        alternative_names: entity.dig("aliases", "en").to_a.filter_map { |alias_name| alias_name["value"] },
+        game_modes: labels.values_at(*values(entity, GAME_MODE)).compact.map { |mode| mode.sub(/ (video )?game\z/, "").upcase_first },
+        engine: labels.values_at(*values(entity, ENGINE)).compact.first,
+        designers: labels.values_at(*values(entity, DESIGNER)).compact,
+        composers: labels.values_at(*values(entity, COMPOSER)).compact,
         wikidata_id: qid,
         wikipedia_url: wikipedia_url,
         igdb_url: strings(entity, IGDB_ID).first&.then { |slug| "https://www.igdb.com/games/#{ERB::Util.url_encode(slug)}" }
@@ -96,9 +103,10 @@ module GameMetadata::Wikidata
         entity.dig("labels", "en", "value")
       end
 
-      # English labels for the publisher, developer, platform and genre items, in one request.
+      # English labels for the linked items (publisher, developer, platforms and so on), in one request.
+      # wbgetentities takes at most 50 ids.
       def labels_for(entity)
-        ids = [ PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES ].flat_map { |property| values(entity, property).first(10) }
+        ids = LINKED_PROPERTIES.flat_map { |property| values(entity, property).first(5) }.uniq.first(50)
         entities(ids, props: "labels").transform_values { |linked| label_of(linked) }
       end
 

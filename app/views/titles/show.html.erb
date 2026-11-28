@@ -22,7 +22,17 @@
   <div class="title-detail__sections">
     <%= render ArchiveSectionComponent.new(heading: "About the game", modifier: "wide") do %>
       <%= simple_format @title.description if @title.description.present? %>
+      <% if @title.storyline.present? %>
+        <h3 class="archive-section__subheading">Story</h3>
+        <%= simple_format @title.storyline %>
+      <% end %>
+      <% if @title.alternative_names.present? %>
+        <h3 class="archive-section__subheading">Also known as</h3>
+        <p><%= @title.alternative_names.lines.map(&:strip).compact_blank.join(" · ") %></p>
+      <% end %>
     <% end %>
+
+    <%= render GameDetailsComponent.new(title: @title) %>
 
     <%= render ArchiveSectionComponent.new(heading: "In the box", lines: @title.box_contents) %>
     <%= render ArchiveSectionComponent.new(heading: "System requirements", lines: @title.system_requirements) %>

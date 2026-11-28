@@ -19,6 +19,15 @@
   color: var(--bronze-400);
 }
 
+.archive-section__subheading {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.archive-section .facts:last-child { margin-bottom: 0; }
+
 .archive-section__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
 .archive-section__list li { position: relative; padding-left: 1.1rem; }
 .archive-section__list li::before {

@@ -6,9 +6,7 @@ class TitleFactsComponent < ApplicationComponent
   end
 
   def call
-    tag.dl class: "facts title-facts" do
-      safe_join(facts.map { |label, value| safe_join([ tag.dt(label), tag.dd(value) ]) })
-    end
+    render FactsComponent.new(facts, class_name: "title-facts")
   end
 
   private
@@ -24,8 +22,16 @@ class TitleFactsComponent < ApplicationComponent
         "Platform" => filter_link(title.platform, platform: title.platform),
         "Edition" => title.edition,
         "Media" => title.media,
-        "Product code" => (tag.code(title.product_code) if title.product_code.present?)
-      }.compact_blank
+        "Product code" => (tag.code(title.product_code) if title.product_code.present?),
+        "Critic score" => critic_score
+      }
+    end
+
+    def critic_score
+      return unless title.critic_score
+
+      reviews = " from #{pluralize title.critic_review_count, 'review'}" if title.critic_review_count.to_i.positive?
+      safe_join([ tag.strong(title.critic_score), " / 100", reviews.to_s ])
     end
 
     def released

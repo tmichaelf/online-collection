@@ -12,6 +12,8 @@ class Title < ApplicationRecord
   validates :name, presence: true
   validates :release_year, numericality: { only_integer: true, in: 1970..2100 }, allow_nil: true
   validates :box_width_mm, :box_height_mm, :box_depth_mm, numericality: { only_integer: true, in: 10..1000 }, allow_nil: true
+  validates :critic_score, numericality: { only_integer: true, in: 0..100 }, allow_nil: true
+  validates :critic_review_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :wikidata_id, format: { with: /\AQ\d+\z/, message: "must look like Q12345" }, allow_nil: true
   validates :igdb_url, format: { with: %r{\Ahttps://(www\.)?igdb\.com/games/[^/\s]+\z}, message: "must be an igdb.com/games/ link" }, allow_nil: true
   validates :wikipedia_url, format: { with: %r{\Ahttps://[a-z-]+\.(m\.)?wikipedia\.org/wiki/\S+\z}, message: "must be a wikipedia.org/wiki/ link" }, allow_nil: true

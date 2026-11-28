@@ -57,6 +57,52 @@
   </fieldset>
 
   <fieldset class="title-form__details">
+    <legend>About the game</legend>
+    <p class="field__hint">Filled in by the game lookup where IGDB or Wikidata know them. Separate several values with commas.</p>
+
+    <div class="field">
+      <%= form.label :themes %>
+      <%= form.text_field :themes, placeholder: "Science fiction, Warfare" %>
+    </div>
+    <div class="field">
+      <%= form.label :game_modes, "Modes" %>
+      <%= form.text_field :game_modes, placeholder: "Single player" %>
+    </div>
+    <div class="field">
+      <%= form.label :player_perspectives, "Perspective" %>
+      <%= form.text_field :player_perspectives, placeholder: "First person" %>
+    </div>
+    <div class="field">
+      <%= form.label :engine %>
+      <%= form.text_field :engine %>
+    </div>
+    <div class="field">
+      <%= form.label :designers, "Design" %>
+      <%= form.text_field :designers, placeholder: "Chris Roberts" %>
+    </div>
+    <div class="field">
+      <%= form.label :composers, "Music" %>
+      <%= form.text_field :composers, placeholder: "George Sanger" %>
+    </div>
+    <div class="field">
+      <%= form.label :critic_score, "Critic score (out of 100)" %>
+      <%= form.number_field :critic_score, min: 0, max: 100 %>
+    </div>
+    <div class="field">
+      <%= form.label :critic_review_count, "Critic reviews" %>
+      <%= form.number_field :critic_review_count, min: 0 %>
+    </div>
+    <div class="field field--wide">
+      <%= form.label :storyline, "Story" %>
+      <%= form.text_area :storyline, rows: 3 %>
+    </div>
+    <div class="field field--wide">
+      <%= form.label :alternative_names, "Also known as" %>
+      <%= form.text_area :alternative_names, rows: 2, placeholder: "One name per line" %>
+    </div>
+  </fieldset>
+
+  <fieldset class="title-form__details">
     <legend>This copy</legend>
     <p class="field__hint">What this particular box is and what came in it.</p>
 

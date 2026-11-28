@@ -47,6 +47,8 @@ class Admin::TitlesController < Admin::BaseController
       params.expect(title: [
         :name, :publisher, :developer, :release_year, :released_on, :series, :genre, :platform, :description,
         :edition, :product_code, :media, :box_contents, :system_requirements,
+        :storyline, :alternative_names, :themes, :game_modes, :player_perspectives, :engine, :designers, :composers,
+        :critic_score, :critic_review_count,
         :wikidata_id, :igdb_url, :wikipedia_url,
         :box_width_mm, :box_height_mm, :box_depth_mm,
         *Title::FACES.map { |face| Title.face_attribute(face) }

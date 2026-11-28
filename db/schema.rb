@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_221900) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_224500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -88,6 +88,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_221900) do
     t.string "wikidata_id"
     t.string "igdb_url"
     t.string "wikipedia_url"
+    t.text "storyline"
+    t.text "alternative_names"
+    t.string "themes"
+    t.string "game_modes"
+    t.string "player_perspectives"
+    t.string "engine"
+    t.string "designers"
+    t.string "composers"
+    t.integer "critic_score"
+    t.integer "critic_review_count"
     t.index ["genre"], name: "index_titles_on_genre"
     t.index ["name"], name: "index_titles_on_name"
     t.index ["platform"], name: "index_titles_on_platform"

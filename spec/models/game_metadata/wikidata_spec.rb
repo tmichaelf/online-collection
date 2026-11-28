@@ -23,6 +23,7 @@ RSpec.describe GameMetadata::Wikidata do
     stub_wikidata({ action: "wbgetentities", ids: "Q513867" }, entities: {
       "Q513867" => {
         **wikidata_label("Doom"),
+        "aliases" => { "en" => [ { "value" => "Doom 1" } ] },
         "descriptions" => { "en" => { "value" => "1993 video game" } },
         "sitelinks" => { "enwiki" => { "title" => "Doom (1993 video game)" } },
         "claims" => {
@@ -32,14 +33,20 @@ RSpec.describe GameMetadata::Wikidata do
           "P400" => [ wikidata_claim("Q13"), wikidata_claim("Q14") ],
           "P136" => [ wikidata_claim("Q15", rank: "deprecated"), wikidata_claim("Q16") ],
           "P179" => [ wikidata_claim("Q17") ],
-          "P5794" => [ wikidata_string("doom--1") ]
+          "P5794" => [ wikidata_string("doom--1") ],
+          "P404" => [ wikidata_claim("Q18"), wikidata_claim("Q19") ],
+          "P408" => [ wikidata_claim("Q20") ],
+          "P287" => [ wikidata_claim("Q21"), wikidata_claim("Q22") ],
+          "P86" => [ wikidata_claim("Q23") ]
         }
       }
     })
-    stub_wikidata({ action: "wbgetentities", ids: "Q11|Q10|Q12|Q13|Q14|Q16|Q17", props: "labels" }, entities: {
+    stub_wikidata({ action: "wbgetentities", ids: "Q11|Q10|Q12|Q13|Q14|Q16|Q17|Q18|Q19|Q20|Q21|Q22|Q23", props: "labels" }, entities: {
       "Q10" => wikidata_label("GT Interactive"), "Q11" => wikidata_label("id Software"), "Q12" => wikidata_label("id Software"),
       "Q13" => wikidata_label("Microsoft Windows"), "Q14" => wikidata_label("MS-DOS"), "Q16" => wikidata_label("first-person shooter video game"),
-      "Q17" => wikidata_label("Doom")
+      "Q17" => wikidata_label("Doom"), "Q18" => wikidata_label("single-player video game"), "Q19" => wikidata_label("multiplayer video game"),
+      "Q20" => wikidata_label("Doom engine"), "Q21" => wikidata_label("John Romero"), "Q22" => wikidata_label("Sandy Petersen"),
+      "Q23" => wikidata_label("Bobby Prince")
     })
     stub_request(:get, "#{described_class::WIKIPEDIA_SUMMARY_URL}/Doom_%281993_video_game%29")
       .to_return_json(body: { extract: "Doom is a 1993 first-person shooter." })
@@ -48,7 +55,8 @@ RSpec.describe GameMetadata::Wikidata do
 
     expect(game.title_attributes).to eq(
       name: "Doom", publisher: "id Software", developer: "id Software", release_year: 1993, released_on: "1993-12-10",
-      series: "Doom", genre: "First-person shooter", platform: "MS-DOS", description: "Doom is a 1993 first-person shooter.",
+      series: "Doom", alternative_names: "Doom 1", game_modes: "Single-player, Multiplayer", engine: "Doom engine",
+      designers: "John Romero, Sandy Petersen", composers: "Bobby Prince", genre: "First-person shooter", platform: "MS-DOS", description: "Doom is a 1993 first-person shooter.",
       wikidata_id: "Q513867", wikipedia_url: "https://en.wikipedia.org/wiki/Doom_%281993_video_game%29",
       igdb_url: "https://www.igdb.com/games/doom--1"
     )
