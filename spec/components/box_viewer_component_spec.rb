@@ -29,9 +29,15 @@ RSpec.describe BoxViewerComponent, type: :component do
   it "offers a button for each side" do
     title = create(:title, front_image: upload("front.png"))
     render_inline(described_class.new(title: title))
-    %w[ Front Back Left\ side Right\ side Top Bottom Reset Spin Full\ screen ].each do |label|
+    %w[ Front Back Left\ side Right\ side Top Bottom Reset Strafe Spin Full\ screen ].each do |label|
       expect(page).to have_button(label, visible: :all)
     end
+  end
+
+  it "offers a strafe toggle that starts off" do
+    title = create(:title, front_image: upload("front.png"))
+    render_inline(described_class.new(title: title))
+    expect(page).to have_css("button[data-action='box-viewer#toggleStrafe'][aria-pressed='false']", text: "Strafe", visible: :all)
   end
 
   it "renders nothing without a front photo" do
