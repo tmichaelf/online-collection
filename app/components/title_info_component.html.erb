@@ -1,0 +1,26 @@
+<div class="title-info" data-controller="tabs" data-action="hashchange@window->tabs#showFromHash">
+  <% if tabs.many? %>
+    <nav class="title-info__tabs" role="tablist" aria-label="About this title">
+      <% tabs.each_with_index do |(id, label), index| %>
+        <a href="#<%= id %>" id="<%= id %>-tab" class="title-info__tab" role="tab" aria-controls="<%= id %>"
+           aria-selected="<%= index.zero? %>" tabindex="<%= index.zero? ? 0 : -1 %>"
+           data-tabs-target="tab" data-action="tabs#show keydown->tabs#navigate">
+          <%= label %>
+          <% if id == "box-photos" %><span class="title-info__count"><%= title.attached_faces.size %></span><% end %>
+        </a>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <section id="details" class="title-info__panel" role="tabpanel" aria-labelledby="details-tab" data-tabs-target="panel">
+    <%= render TitleFactsComponent.new(title: title) %>
+    <%= render TitleReferencesComponent.new(title: title) %>
+    <%= render GameDetailsComponent.new(title: title) %>
+  </section>
+
+  <% if box_photos? %>
+    <section id="box-photos" class="title-info__panel" role="tabpanel" aria-labelledby="box-photos-tab" data-tabs-target="panel">
+      <%= render BoxFacesComponent.new(title: title) %>
+    </section>
+  <% end %>
+</div>

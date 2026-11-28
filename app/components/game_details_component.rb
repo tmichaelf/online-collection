@@ -1,4 +1,4 @@
-# How the game plays and who designed and scored it, for the title page's archive notes.
+# How the game plays and who designed and scored it, under the catalogue entry on the title page.
 # Genre, developer and publisher already sit in the catalogue entry beside the viewer.
 class GameDetailsComponent < ApplicationComponent
   def initialize(title:)
@@ -10,10 +10,11 @@ class GameDetailsComponent < ApplicationComponent
   end
 
   def call
-    safe_join([
-      render(ArchiveSectionComponent.new(heading: "Gameplay")) { render FactsComponent.new(gameplay) },
-      render(ArchiveSectionComponent.new(heading: "Credits")) { render FactsComponent.new(credits) }
-    ])
+    safe_join({ "Gameplay" => gameplay, "Credits" => credits }.filter_map do |heading, facts|
+      next if facts.compact_blank.empty?
+
+      safe_join([ tag.h3(heading, class: "game-details__heading"), render(FactsComponent.new(facts)) ])
+    end)
   end
 
   private
