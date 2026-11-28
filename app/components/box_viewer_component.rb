@@ -12,8 +12,18 @@ class BoxViewerComponent < ApplicationComponent
   private
     attr_reader :title
 
+    # Quick-loading textures for the first view.
     def textures
-      title.attached_faces.index_with { |face| helpers.url_for(title.face_image(face).variant(:display)) }
+      face_urls(:display)
+    end
+
+    # Sharper textures swapped in once someone zooms in or goes full screen.
+    def detail_textures
+      face_urls(:detail)
+    end
+
+    def face_urls(variant)
+      title.attached_faces.index_with { |face| helpers.url_for(title.face_image(face).variant(variant)) }
     end
 
     def dimensions

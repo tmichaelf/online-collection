@@ -13,6 +13,9 @@ RSpec.describe BoxViewerComponent, type: :component do
     textures = JSON.parse(viewer["data-box-viewer-textures-value"])
     expect(textures.keys).to eq(%w[ front left ])
     expect(textures.values).to all(include("/rails/active_storage/representations/"))
+    detail_textures = JSON.parse(viewer["data-box-viewer-detail-textures-value"])
+    expect(detail_textures.keys).to eq(%w[ front left ])
+    expect(detail_textures.values).not_to include(*textures.values)
     expect(JSON.parse(viewer["data-box-viewer-dimensions-value"])).to eq("width" => 230, "height" => 290, "depth" => 60)
   end
 

@@ -44,7 +44,7 @@ RSpec.describe "Admin titles", type: :request do
       post admin_titles_path, params: { title: { name: "", back_image: fixture_file_upload("notes.txt", "text/plain") } }
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("Name can&#39;t be blank")
-      expect(response.body).to include("must be a JPEG, PNG or WebP image")
+      expect(response.body).to include("must be a JPEG, PNG, WebP or TIFF image")
     end
 
     it "updates details and adds photos without removing existing ones" do

@@ -13,7 +13,7 @@ RSpec.describe Admin::FaceUploadComponent, type: :component do
     render_for(build(:title), "left")
     expect(page).to have_css("[data-controller='face-upload']")
     expect(page).to have_field("Left side", type: "file")
-    expect(page).to have_css("input[type=file][data-direct-upload-url][accept='image/jpeg,image/png,image/webp']")
+    expect(page).to have_css("input[type=file][data-direct-upload-url][accept='image/jpeg,image/png,image/webp,image/tiff,.jpg,.jpeg,.png,.webp,.tif,.tiff']")
     expect(page).not_to have_link("Remove photo")
   end
 
@@ -26,9 +26,9 @@ RSpec.describe Admin::FaceUploadComponent, type: :component do
 
   it "shows validation errors for the face" do
     title = build(:title)
-    title.errors.add(:top_image, "must be a JPEG, PNG or WebP image")
+    title.errors.add(:top_image, "must be a JPEG, PNG, WebP or TIFF image")
     render_for(title, "top")
     expect(page).to have_css(".face-upload--invalid")
-    expect(page).to have_text("Top image must be a JPEG, PNG or WebP image")
+    expect(page).to have_text("Top image must be a JPEG, PNG, WebP or TIFF image")
   end
 end

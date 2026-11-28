@@ -20,10 +20,15 @@ const BLANK_FACE_COLOR = 0x1c2733
 // A cool backlight that gives the box the archive's holographic edge without tinting the photos head-on.
 const RIM_LIGHT_COLOR = 0x7cc4ff
 
+// How close the camera gets, relative to the home view, before the sharper photos are fetched.
+const DETAIL_ZOOM = 0.75
+
 // Renders a title's box in 3D with three.js. Three is only loaded on pages that have a viewer.
+// It starts with quick-loading photos and swaps in the large detail scans once someone
+// zooms in or goes full screen, so a casual look doesn't download every full-size face.
 export default class extends Controller {
   static targets = [ "stage", "status", "toolbar", "spinButton", "fullscreenButton" ]
-  static values = { textures: Object, dimensions: Object }
+  static values = { textures: Object, detailTextures: Object, dimensions: Object }
 
   async connect() {
     try {
@@ -33,7 +38,7 @@ export default class extends Controller {
 
       this.#buildScene(OrbitControls)
       this.toolbarTarget.hidden = false
-      await this.#applyTextures()
+      await this.#applyTextures(this.texturesValue)
     } catch (error) {
       console.error("Box viewer could not start", error)
       this.#teardown()
@@ -78,6 +83,7 @@ export default class extends Controller {
     const fullscreen = document.fullscreenElement === this.element
     this.fullscreenButtonTarget.textContent = fullscreen ? "Exit full screen" : "Full screen"
     this.#resize()
+    if (fullscreen) this.#loadDetail()
   }
 
   keydown(event) {
@@ -130,6 +136,9 @@ export default class extends Controller {
     this.controls.maxDistance = radius * 8
     this.controls.autoRotateSpeed = 1.5
     this.controls.addEventListener("start", () => this.#setSpin(false))
+    this.controls.addEventListener("change", () => {
+      if (this.camera.position.distanceTo(this.controls.target) < this.homeDistance * DETAIL_ZOOM) this.#loadDetail()
+    })
     this.#placeCamera(HOME_DIRECTION, this.homeDistance)
 
     this.stageTarget.querySelector(".box-cover")?.setAttribute("hidden", "")
@@ -143,13 +152,22 @@ export default class extends Controller {
     this.renderer.setAnimationLoop(() => this.#render())
   }
 
-  async #applyTextures() {
+  #loadDetail() {
+    if (this.detailRequested || !this.renderer) return
+    this.detailRequested = true
+
+    // GPUs that can't hold a 4096px texture would only shrink the download again.
+    if (this.renderer.capabilities.maxTextureSize < 4096) return
+    this.#applyTextures(this.detailTexturesValue)
+  }
+
+  async #applyTextures(urls) {
     const THREE = this.THREE
     const loader = new THREE.TextureLoader()
     const anisotropy = this.renderer.capabilities.getMaxAnisotropy()
 
     await Promise.all(FACE_ORDER.map(async (face, index) => {
-      const url = this.texturesValue[face]
+      const url = urls[face]
       if (!url) return
 
       try {
@@ -158,6 +176,7 @@ export default class extends Controller {
 
         texture.colorSpace = THREE.SRGBColorSpace
         texture.anisotropy = anisotropy
+        this.materials[index].map?.dispose()
         this.materials[index].map = texture
         this.materials[index].color.set(0xffffff)
         this.materials[index].needsUpdate = true
@@ -259,5 +278,6 @@ export default class extends Controller {
     this.stageTarget.querySelector(".box-cover")?.removeAttribute("hidden")
     if (this.hasToolbarTarget) this.toolbarTarget.hidden = true
     this.renderer = this.controls = this.materials = this.geometry = this.camera = this.scene = null
+    this.detailRequested = false
   }
 }

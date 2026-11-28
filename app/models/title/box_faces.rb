@@ -3,8 +3,26 @@ module Title::BoxFaces
   extend ActiveSupport::Concern
 
   FACES = %w[ front back top bottom left right ].freeze
-  CONTENT_TYPES = %w[ image/jpeg image/png image/webp ].freeze
-  MAX_FILE_SIZE = 40.megabytes
+  CONTENT_TYPES = %w[ image/jpeg image/png image/webp image/tiff ].freeze
+  FILE_EXTENSIONS = %w[ .jpg .jpeg .png .webp .tif .tiff ].freeze
+
+  # Room for a 600 DPI, 48-bit flatbed scan of a whole box face (around 230 MB
+  # uncompressed for a 9 x 11.5 inch front) with headroom for bigger boxes.
+  MAX_FILE_SIZE = 500.megabytes
+
+  # The uploaded file is kept untouched as the archival master; the site only
+  # ever serves these variants. Each is converted from the scan's embedded colour
+  # profile (Adobe RGB, 16-bit and so on) to 8-bit sRGB so browsers show true colour.
+  #
+  # :detail is the zoomable copy for the 3D viewer and full-size view. A 4096px
+  # long edge is the largest texture every WebGL GPU, phones included, is
+  # guaranteed to accept, and still holds about 350 DPI of a big box front.
+  VARIANTS = {
+    thumb: { resize_to_limit: [ 320, 320, { export_profile: "srgb" } ], format: :webp },
+    display: { resize_to_limit: [ 1600, 1600, { export_profile: "srgb" } ], format: :webp },
+    detail: { resize_to_limit: [ 4096, 4096, { export_profile: "srgb" } ], format: :jpeg,
+              saver: { quality: 90, interlace: true, optimize_coding: true, strip: true } }
+  }.freeze
 
   # Typical big box proportions, used until there are photos or measurements to go on.
   DEFAULT_DIMENSIONS = { width: 230, height: 290, depth: 60 }.freeze
@@ -12,8 +30,7 @@ module Title::BoxFaces
   included do
     FACES.each do |face|
       has_one_attached :"#{face}_image" do |attachable|
-        attachable.variant :thumb, resize_to_limit: [ 320, 320 ], format: :webp, preprocessed: true
-        attachable.variant :display, resize_to_limit: [ 1600, 1600 ], format: :webp, preprocessed: true
+        VARIANTS.each { |name, transformations| attachable.variant name, **transformations, preprocessed: true }
       end
     end
 
@@ -80,7 +97,7 @@ module Title::BoxFaces
         image = face_image(face)
         next unless image.attached? && attachment_changes.key?(attribute.to_s)
 
-        errors.add(attribute, "must be a JPEG, PNG or WebP image") unless image.blob.content_type.in?(CONTENT_TYPES)
+        errors.add(attribute, "must be a JPEG, PNG, WebP or TIFF image") unless image.blob.content_type.in?(CONTENT_TYPES)
         errors.add(attribute, "must be smaller than #{MAX_FILE_SIZE / 1.megabyte} MB") if image.blob.byte_size > MAX_FILE_SIZE
       end
     end

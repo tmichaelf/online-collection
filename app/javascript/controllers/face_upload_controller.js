@@ -2,9 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 
 // Drag-and-drop upload for one side of a box: previews the chosen photo,
 // checks its type and size before upload, and shows direct upload progress.
+// Most browsers can't draw TIFF scans, so those show their file name instead.
 export default class extends Controller {
   static targets = [ "input", "image", "hint", "error", "progress" ]
-  static values = { maxBytes: Number, types: String }
+  static values = { maxBytes: Number, types: String, extensions: String }
 
   connect() {
     this.element.addEventListener("direct-upload:progress", this.#showProgress)
@@ -53,15 +54,26 @@ export default class extends Controller {
     this.#showError(null)
     this.#revokePreview()
     this.previewUrl = URL.createObjectURL(file)
+    this.imageTarget.onerror = () => this.#showFileName(file)
     this.imageTarget.src = this.previewUrl
     this.imageTarget.alt = `Preview of ${file.name}`
     this.imageTarget.hidden = false
     if (this.hasHintTarget) this.hintTarget.hidden = true
   }
 
+  #showFileName(file) {
+    this.imageTarget.hidden = true
+    if (!this.hasHintTarget) return
+
+    this.hintTarget.textContent = `${file.name} (${Math.round(file.size / 1048576)} MB) will be uploaded. A preview appears once it's saved.`
+    this.hintTarget.hidden = false
+  }
+
   #problemWith(file) {
     const types = this.typesValue.split(",")
-    if (!types.includes(file.type)) return "Choose a JPEG, PNG or WebP image."
+    const extensions = this.extensionsValue.split(",")
+    const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase()
+    if (!types.includes(file.type) && !extensions.includes(extension)) return "Choose a JPEG, PNG, WebP or TIFF image."
     if (file.size > this.maxBytesValue) return `Choose a file smaller than ${Math.round(this.maxBytesValue / 1048576)} MB.`
     return null
   }

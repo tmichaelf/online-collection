@@ -32,6 +32,6 @@ class Admin::FaceUploadComponent < ApplicationComponent
     end
 
     def accept
-      Title::CONTENT_TYPES.join(",")
+      (Title::CONTENT_TYPES + Title::FILE_EXTENSIONS).join(",")
     end
 end

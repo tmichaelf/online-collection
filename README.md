@@ -1,6 +1,6 @@
 # Big Box Archive
 
-A Rails 8 app for cataloguing big box PC games: a public archive of titles, each collector's own collection, and (coming soon) a 3D viewer built from scans of every side of the box.
+A Rails 8 app for cataloguing big box PC games: a public archive of titles, each collector's own collection, and a 3D viewer built from scans of every side of the box.
 
 ## Stack
 
@@ -32,6 +32,22 @@ bin/rails "users:revoke_admin[michael]"        # to take it away again
 ```
 
 After that, admins can promote other users from **Admin → Users**.
+
+## Box scans
+
+Each title has six box faces (front, back, top, bottom, left and right). Upload JPEG, PNG, WebP or TIFF files up to 500 MB each, so 600 DPI, 48-bit flatbed scans go straight in.
+
+The file you upload is kept untouched as the archival master and is never served to visitors. The site shows copies made from it, each converted from the scan's colour profile to 8-bit sRGB:
+
+| Variant   | Size (long edge) | Format | Used for |
+|-----------|------------------|--------|----------|
+| `thumb`   | 320px            | WebP   | Cards, admin previews |
+| `display` | 1600px           | WebP   | First load of the 3D viewer |
+| `detail`  | 4096px           | JPEG (quality 90, progressive) | 3D viewer once you zoom in or go full screen, and the full-size view |
+
+4096px is the largest texture every WebGL GPU, phones included, is guaranteed to accept, and still gives about 350 DPI across a big box front.
+
+Image processing uses libvips. On macOS, `brew install vips` brings in TIFF and colour profile (Little CMS) support; check with `vips -l | grep -E "tiffload|icc_transform"`.
 
 ## Game metadata lookup
 

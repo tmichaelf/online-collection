@@ -49,7 +49,7 @@
 
   <fieldset class="title-form__faces">
     <legend>Box photos</legend>
-    <p class="field__hint">Add a photo of each side of the box. JPEG, PNG or WebP, up to <%= Title::MAX_FILE_SIZE / 1.megabyte %> MB each.</p>
+    <p class="field__hint">Add a photo or scan of each side of the box. JPEG, PNG, WebP or TIFF, up to <%= Title::MAX_FILE_SIZE / 1.megabyte %> MB each. The file you upload is kept untouched as the archive copy, and the site shows a large sRGB JPEG made from it.</p>
 
     <div class="face-grid">
       <% Title::FACES.each do |face| %>
