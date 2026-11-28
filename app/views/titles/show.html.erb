@@ -13,9 +13,7 @@
     <%= render BoxViewerComponent.new(title: @title) %>
 
     <div class="title-detail__info">
-      <%= render TitleFactsComponent.new(title: @title) %>
-      <%= render TitleReferencesComponent.new(title: @title) %>
-      <%= render BoxFacesComponent.new(title: @title) %>
+      <%= render TitleInfoComponent.new(title: @title) %>
     </div>
   </div>
 
@@ -31,8 +29,6 @@
         <p><%= @title.alternative_names.lines.map(&:strip).compact_blank.join(" · ") %></p>
       <% end %>
     <% end %>
-
-    <%= render GameDetailsComponent.new(title: @title) %>
 
     <%= render ArchiveSectionComponent.new(heading: "In the box", lines: @title.box_contents) %>
     <%= render ArchiveSectionComponent.new(heading: "System requirements", lines: @title.system_requirements) %>

@@ -1,0 +1,45 @@
+/* TitleInfoComponent: engraved tabs along the top of the panel beside the viewer. */
+.title-info__tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: -0.25rem 0 1.25rem;
+  border-bottom: 1px solid var(--color-border-bronze);
+}
+.title-info__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  font-family: var(--font-engraved);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-muted);
+  transition: color 0.2s, box-shadow 0.2s;
+}
+.title-info__tab:hover, .title-info__tab:focus-visible { color: var(--holo-200); }
+.title-info__tab[aria-selected="true"] {
+  color: var(--bronze-200);
+  border-color: var(--color-border-bronze);
+  background: var(--stone-850);
+  box-shadow: inset 0 2px 0 var(--holo-300), 0 -6px 16px -10px var(--holo-glow);
+}
+.title-info__count {
+  min-width: 1.4rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--stone-600);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  text-align: center;
+}
+.title-info__panel > :first-child { margin-top: 0; }
+.title-info__panel > :last-child { margin-bottom: 0; }
+.title-info__panel[hidden] { display: none; }
