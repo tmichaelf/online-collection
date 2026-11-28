@@ -33,6 +33,11 @@ RSpec.describe GameMetadata::Igdb do
         { id: 1043, name: "Day of the Tentacle", first_release_date: 740_966_400, url: "https://www.igdb.com/games/day-of-the-tentacle",
           summary: "Bernard and friends travel through time.", genres: [ { name: "Point-and-click" }, { name: "Adventure" } ],
           platforms: [ { name: "Mac" }, { name: "DOS" } ],
+          storyline: "Purple Tentacle wants to take over the world.", alternative_names: [ { name: "DOTT" }, { name: "Maniac Mansion II" } ],
+          themes: [ { name: "Comedy" } ], game_modes: [ { name: "Single player" } ], player_perspectives: [ { name: "Third person" } ],
+          game_engines: [ { name: "SCUMM" } ], aggregated_rating: 91.4, aggregated_rating_count: 7,
+          collections: [ { name: "Maniac Mansion" } ], franchises: [ { name: "LucasArts adventures" } ],
+          websites: [ { url: "https://www.lucasarts.com" }, { url: "https://en.wikipedia.org/wiki/Day_of_the_Tentacle" } ],
           involved_companies: [
             { company: { name: "LucasArts" }, developer: true, publisher: false },
             { company: { name: "LucasArts Entertainment" }, developer: false, publisher: true }
@@ -43,7 +48,12 @@ RSpec.describe GameMetadata::Igdb do
 
       expect(game.title_attributes).to eq(
         name: "Day of the Tentacle", publisher: "LucasArts Entertainment", developer: "LucasArts",
-        release_year: 1993, genre: "Point-and-click", platform: "MS-DOS", description: "Bernard and friends travel through time."
+        release_year: 1993, released_on: "1993-06-25", series: "Maniac Mansion",
+        genre: "Point-and-click", platform: "MS-DOS", description: "Bernard and friends travel through time.",
+        storyline: "Purple Tentacle wants to take over the world.", alternative_names: "DOTT\nManiac Mansion II",
+        themes: "Comedy", game_modes: "Single player", player_perspectives: "Third person", engine: "SCUMM",
+        critic_score: 91, critic_review_count: 7,
+        igdb_url: "https://www.igdb.com/games/day-of-the-tentacle", wikipedia_url: "https://en.wikipedia.org/wiki/Day_of_the_Tentacle"
       )
       expect(game.url).to eq("https://www.igdb.com/games/day-of-the-tentacle")
     end

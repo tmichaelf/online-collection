@@ -1,25 +1,49 @@
 <% content_for :title, @title.name %>
 
 <article class="title-detail">
-  <h1><%= @title.name %></h1>
+  <header class="title-detail__header">
+    <p class="eyebrow">Record No. <%= @title.record_number %></p>
+    <h1><%= @title.name %></h1>
+    <% if (byline = [ @title.developer.presence && "by #{@title.developer}", @title.release_year, @title.platform ].compact_blank).any? %>
+      <p class="title-detail__byline"><%= byline.join(" · ") %></p>
+    <% end %>
+  </header>
 
   <div class="title-detail__layout">
     <%= render BoxViewerComponent.new(title: @title) %>
 
     <div class="title-detail__info">
-      <dl class="facts">
-        <% { "Publisher" => @title.publisher, "Developer" => @title.developer, "Year" => @title.release_year, "Genre" => @title.genre, "Platform" => @title.platform }.compact_blank.each do |label, value| %>
-          <dt><%= label %></dt>
-          <dd><%= value %></dd>
-        <% end %>
-      </dl>
-
-      <% if @title.description.present? %>
-        <%= simple_format @title.description %>
-      <% end %>
-
+      <%= render TitleFactsComponent.new(title: @title) %>
+      <%= render TitleReferencesComponent.new(title: @title) %>
       <%= render BoxFacesComponent.new(title: @title) %>
     </div>
+  </div>
+
+  <div class="title-detail__sections">
+    <%= render ArchiveSectionComponent.new(heading: "About the game", modifier: "wide") do %>
+      <%= simple_format @title.description if @title.description.present? %>
+      <% if @title.storyline.present? %>
+        <h3 class="archive-section__subheading">Story</h3>
+        <%= simple_format @title.storyline %>
+      <% end %>
+      <% if @title.alternative_names.present? %>
+        <h3 class="archive-section__subheading">Also known as</h3>
+        <p><%= @title.alternative_names.lines.map(&:strip).compact_blank.join(" · ") %></p>
+      <% end %>
+    <% end %>
+
+    <%= render GameDetailsComponent.new(title: @title) %>
+
+    <%= render ArchiveSectionComponent.new(heading: "In the box", lines: @title.box_contents) %>
+    <%= render ArchiveSectionComponent.new(heading: "System requirements", lines: @title.system_requirements) %>
+
+    <%= render ArchiveSectionComponent.new(heading: "Scan record", modifier: "wide") do %>
+      <%= render ScanRecordComponent.new(title: @title) %>
+    <% end %>
+
+    <%= render ArchiveSectionComponent.new(heading: "Held in collections") do %>
+      <%= render TitleHoldingsComponent.new(title: @title) %>
+    <% end %>
   </div>
 
   <% if authenticated? %>
@@ -42,4 +66,6 @@
       <% end %>
     </section>
   <% end %>
+
+  <%= render RelatedTitlesComponent.new(title: @title) %>
 </article>

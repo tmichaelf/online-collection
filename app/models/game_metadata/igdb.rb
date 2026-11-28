@@ -16,8 +16,10 @@ module GameMetadata::Igdb
   PLATFORM_IDS = [ 13, 6, 14, 3, 16, 15, 63 ].freeze
 
   SEARCH_FIELDS = "name, first_release_date, platforms.name, involved_companies.company.name, involved_companies.publisher"
-  DETAIL_FIELDS = "name, summary, url, first_release_date, genres.name, platforms.name, " \
-    "involved_companies.company.name, involved_companies.developer, involved_companies.publisher"
+  DETAIL_FIELDS = "name, summary, url, first_release_date, genres.name, platforms.name, collections.name, franchises.name, " \
+    "websites.url, involved_companies.company.name, involved_companies.developer, involved_companies.publisher, " \
+    "storyline, alternative_names.name, themes.name, game_modes.name, player_perspectives.name, game_engines.name, " \
+    "aggregated_rating, aggregated_rating_count"
 
   class << self
     def key = "igdb"
@@ -50,7 +52,19 @@ module GameMetadata::Igdb
         genre: game.fetch("genres", []).first&.fetch("name")&.sub(/\s*\(.*\)\z/, ""),
         platform: GameMetadata::Platforms.pick(platform_names(game)),
         description: game["summary"],
-        url: game["url"]
+        url: game["url"],
+        igdb_url: game["url"],
+        released_on: (Time.at(game["first_release_date"]).utc.to_date if game["first_release_date"]),
+        series: [ *game["collections"], *game["franchises"] ].filter_map { |group| group["name"] }.first,
+        storyline: game["storyline"],
+        alternative_names: names(game, "alternative_names"),
+        themes: names(game, "themes"),
+        game_modes: names(game, "game_modes"),
+        player_perspectives: names(game, "player_perspectives"),
+        engine: names(game, "game_engines").first,
+        critic_score: game["aggregated_rating"]&.round,
+        critic_review_count: game["aggregated_rating_count"],
+        wikipedia_url: game.fetch("websites", []).filter_map { |site| site["url"] }.find { |url| url.match?(%r{\Ahttps://en\.wikipedia\.org/wiki/}) }
     end
 
     def reset_access_token
@@ -98,6 +112,10 @@ module GameMetadata::Igdb
 
       def companies(game, role)
         game.fetch("involved_companies", []).select { |credit| credit[role] }.filter_map { |credit| credit.dig("company", "name") }
+      end
+
+      def names(game, field)
+        game.fetch(field, []).filter_map { |item| item["name"] }
       end
 
       def platform_names(game)

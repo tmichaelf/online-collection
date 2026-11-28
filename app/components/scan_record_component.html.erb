@@ -1,0 +1,42 @@
+<div class="scan-record">
+  <p class="scan-record__box">
+    <span class="scan-record__label">Box size</span>
+    <%= box_size %>
+  </p>
+
+  <div class="scan-record__table-wrap">
+    <table class="scan-record__table">
+      <caption class="visually-hidden">Scans of each side of the box</caption>
+      <thead>
+        <tr>
+          <th scope="col">Side</th>
+          <th scope="col">Pixels</th>
+          <th scope="col"><abbr title="Pixels per inch of the real box">Resolution</abbr></th>
+          <th scope="col">Master file</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% scans.each do |scan| %>
+          <tr>
+            <th scope="row"><%= scan.label %></th>
+            <td><%= pixels(scan) %></td>
+            <td><%= resolution(scan) %></td>
+            <td>
+              <span class="scan-record__file">
+              <%= file_format(scan) %>, <%= number_to_human_size scan.byte_size %>
+              <%= link_to download_path(scan), class: "scan-record__download", download: scan.filename,
+                    title: "Download the #{scan.label.downcase} master file", aria: { label: "Download #{scan.label.downcase} master file (#{file_format(scan)}, #{number_to_human_size scan.byte_size})" } do %>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <% end %>
+              </span>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if title.missing_faces.any? %>
+    <p class="scan-record__missing muted">Not scanned yet: <%= title.missing_faces.map { |face| Title.face_label(face).downcase }.to_sentence %>.</p>
+  <% end %>
+</div>
