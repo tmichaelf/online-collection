@@ -13,10 +13,14 @@
   <fieldset class="title-form__details">
     <legend>Details</legend>
 
-    <div class="field field--wide">
-      <%= form.label :name %>
-      <%= form.text_field :name, required: true %>
-    </div>
+    <% if title.new_record? %>
+      <%= render Admin::TitleLookupComponent.new(form: form) %>
+    <% else %>
+      <div class="field field--wide">
+        <%= form.label :name %>
+        <%= form.text_field :name, required: true %>
+      </div>
+    <% end %>
     <div class="field">
       <%= form.label :publisher %>
       <%= form.text_field :publisher %>
