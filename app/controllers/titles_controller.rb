@@ -4,7 +4,7 @@ class TitlesController < ApplicationController
   def index
     @filters = filter_params
     @filter_options = Title.filter_options
-    @pagination = Pagination.new(Title.search(**search_arguments), page: params[:page])
+    @pagination = Pagination.new(shelved_titles, page: params[:page])
     @titles = @pagination.records.with_attached_front_image
   end
 
@@ -16,6 +16,10 @@ class TitlesController < ApplicationController
   private
     def filter_params
       params.permit(:q, :publisher, :genre, :platform, :decade, :sort).compact_blank.to_h
+    end
+
+    def shelved_titles
+      Title.search(**search_arguments).shelved_by_year(newest_first: @filters["sort"] == "newest")
     end
 
     def search_arguments

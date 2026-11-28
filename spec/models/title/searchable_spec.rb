@@ -48,6 +48,19 @@ RSpec.describe Title::Searchable, type: :model do
     end
   end
 
+  describe ".shelved_by_year" do
+    let!(:undated) { create(:title, name: "Archon", release_year: nil) }
+
+    it "orders by year, oldest first, keeping the order within each year and putting undated titles last" do
+      expect(Title.search.shelved_by_year.map(&:name)).to eq([ "Loom", "Wing Commander", "Ultima VII: The Black Gate", "SimCity 2000", "Archon" ])
+      expect(Title.search(sort: "recent").shelved_by_year.first(2)).to eq([ loom, wing ])
+    end
+
+    it "puts the newest year first when asked, still with undated titles last" do
+      expect(Title.search.shelved_by_year(newest_first: true).map(&:name)).to eq([ "SimCity 2000", "Ultima VII: The Black Gate", "Loom", "Wing Commander", "Archon" ])
+    end
+  end
+
   describe ".filter_options" do
     it "lists the publishers, genres, platforms and decades in the archive" do
       options = Title.filter_options

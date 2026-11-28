@@ -35,6 +35,12 @@ module Title::Searchable
       else all
       end
     }
+
+    # Groups the results into year shelves for the title index: oldest year first (newest first when
+    # sorting by newest release), titles with no year last, keeping the current order within each year.
+    scope :shelved_by_year, ->(newest_first: false) {
+      reorder(Arel.sql("titles.release_year #{newest_first ? "DESC" : "ASC"} NULLS LAST"), *order_values)
+    }
   end
 
   class_methods do

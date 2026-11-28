@@ -7,9 +7,9 @@
 <%= turbo_frame_tag "titles", target: "_top" do %>
   <p class="result-count" aria-live="polite"><%= pluralize @pagination.total_count, "title" %></p>
 
-  <div class="title-grid">
-    <%= render TitleCardComponent.with_collection(@titles) %>
-  </div>
+  <% @titles.group_by(&:release_year).each do |year, titles| %>
+    <%= render TitleShelfComponent.new(year: year, titles: titles) %>
+  <% end %>
 
   <% if @titles.empty? %>
     <p class="empty"><%= @filters.any? ? "No titles match those filters." : "No titles yet." %></p>
