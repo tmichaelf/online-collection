@@ -1,0 +1,30 @@
+# One shelf of the title index: the titles released in a year, under a bronze plaque naming the year.
+# Titles with no known year share a final "Undated" shelf.
+class TitleShelfComponent < ApplicationComponent
+  def initialize(year:, titles:)
+    @year = year
+    @titles = titles
+  end
+
+  def render?
+    @titles.any?
+  end
+
+  def call
+    tag.section class: "title-shelf", aria: { labelledby: heading_id } do
+      safe_join([
+        tag.h2(label, id: heading_id, class: "title-shelf__label"),
+        tag.div(class: "title-grid title-shelf__titles") { render TitleCardComponent.with_collection(@titles) }
+      ])
+    end
+  end
+
+  private
+    def label
+      @year&.to_s || "Undated"
+    end
+
+    def heading_id
+      "shelf-#{label.downcase}"
+    end
+end

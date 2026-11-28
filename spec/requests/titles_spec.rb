@@ -20,6 +20,29 @@ RSpec.describe "Titles", type: :request do
     expect(response.body).to include('<option selected="selected" value="Maxis">Maxis</option>')
   end
 
+  it "shelves the titles by year, showing only years that have titles" do
+    create(:title, name: "Loom", release_year: 1990)
+    create(:title, name: "Archon", release_year: nil)
+
+    get titles_path
+
+    expect(response.body.scan(/<h2 id="shelf-([^"]+)"/).flatten).to eq(%w[ 1990 1992 undated ])
+    expect(response.body).not_to include("shelf-1991")
+
+    get titles_path, params: { sort: "newest" }
+    expect(response.body.scan(/<h2 id="shelf-([^"]+)"/).flatten).to eq(%w[ 1992 1990 undated ])
+  end
+
+  it "regroups the shelves over the search results" do
+    create(:title, name: "Ultima Underworld", release_year: 1993)
+    create(:title, name: "Doom", release_year: 1994)
+
+    get titles_path, params: { q: "ultima" }
+
+    expect(response.body.scan(/<h2 id="shelf-([^"]+)"/).flatten).to eq(%w[ 1992 1993 ])
+    expect(response.body).not_to include("Doom")
+  end
+
   it "says when nothing matches" do
     get titles_path, params: { q: "zork" }
     expect(response.body).to include("No titles match those filters.")

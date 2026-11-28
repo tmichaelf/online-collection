@@ -1,0 +1,42 @@
+/*
+ * TitleShelfComponent: one year of the archive, set into a stone alcove under a bronze plaque.
+ * The cards keep their own bronze ledges, so each row of records stands on the shelf.
+ */
+.title-shelf {
+  position: relative;
+  margin: 0 0 2.5rem;
+  padding: 2.25rem 1.25rem 2rem;
+  border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-bronze);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--holo-glow-soft), transparent 70%),
+    linear-gradient(180deg, var(--stone-950), var(--stone-900) 30%, var(--stone-850));
+  box-shadow: inset 0 12px 24px -12px rgb(0 0 0 / 0.9), var(--shadow-panel);
+}
+
+/* The bronze plaque bearing the year, fixed to the top edge of the alcove. */
+.title-shelf__label {
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0.15rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--stone-950);
+  border: 1px solid var(--bronze-200);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--bronze-300), var(--bronze-400) 45%, var(--bronze-500));
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 6px 14px -6px rgb(0 0 0 / 0.9), 0 0 16px -6px rgb(201 163 106 / 0.5);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.title-shelf:first-of-type { margin-top: 1.75rem; }
+
+@media (max-width: 480px) {
+  .title-shelf { padding: 2rem 0.75rem 1.5rem; }
+  .title-shelf__label { left: 0.75rem; }
+}
