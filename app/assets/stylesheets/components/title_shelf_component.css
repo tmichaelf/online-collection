@@ -1,31 +1,26 @@
 /*
- * TitleShelfComponent: one year of the archive, set into a stone alcove under a bronze plaque.
- * The cards keep their own bronze ledges, so each row of records stands on the shelf.
+ * TitleShelfComponent: one year of the archive as a real shelf. The boxes stand freely on a
+ * continuous bronze plank that runs the full width of every row, with their labels small beneath,
+ * and the year is a bronze plaque fixed to the rail above.
+ *
+ * Each box draws its own stretch of plank, far wider than itself, and the shelf clips them all to
+ * its edges. Boxes in a row share a column width and a 3:4 cover, so their planks line up into one.
  */
-.title-shelf {
-  position: relative;
-  margin: 0 0 2.5rem;
-  padding: 2.25rem 1.25rem 2rem;
-  border: 1px solid var(--color-border);
-  border-top-color: var(--color-border-bronze);
-  border-radius: var(--radius);
-  background:
-    radial-gradient(120% 60% at 50% 0%, var(--holo-glow-soft), transparent 70%),
-    linear-gradient(180deg, var(--stone-950), var(--stone-900) 30%, var(--stone-850));
-  box-shadow: inset 0 12px 24px -12px rgb(0 0 0 / 0.9), var(--shadow-panel);
-}
+.title-shelf { margin: 0 0 3rem; }
 
-/* The bronze plaque bearing the year, fixed to the top edge of the alcove. */
+/* The rail carrying the year plaque. */
 .title-shelf__label {
-  position: absolute;
-  top: 0;
-  left: 1.25rem;
-  transform: translateY(-50%);
-  margin: 0;
-  padding: 0.15rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 1.25rem;
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.24em;
+}
+.title-shelf__plaque {
+  flex: none;
+  padding: 0.15rem 1rem;
   color: var(--stone-950);
   border: 1px solid var(--bronze-200);
   border-radius: 2px;
@@ -33,10 +28,72 @@
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 6px 14px -6px rgb(0 0 0 / 0.9), 0 0 16px -6px rgb(201 163 106 / 0.5);
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.25);
 }
+.title-shelf__label::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--bronze-500), rgb(168 132 79 / 0.15));
+}
 
-.title-shelf:first-of-type { margin-top: 1.75rem; }
+.title-shelf__titles {
+  padding: 0 1rem;
+  overflow-x: clip;
+  row-gap: 1.75rem;
+  column-gap: 1.75rem;
+}
+
+/* Free-standing boxes: no card frame, no card background. */
+.title-shelf .title-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.title-shelf .title-card::after { content: none; }
+.title-shelf .title-card:hover, .title-shelf .title-card:focus-within { transform: none; box-shadow: none; }
+.title-shelf .title-card:focus-within:has(.title-card__link:focus-visible) { box-shadow: none; }
+.title-shelf .title-card__link:focus-visible .box-cover { box-shadow: var(--focus-ring); }
+
+.title-shelf .title-card__cover { overflow: visible; }
+.title-shelf .box-cover {
+  position: relative;
+  z-index: 1;
+  object-position: 50% 100%;
+  background: none;
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.75));
+  transition: transform 0.3s ease, filter 0.3s;
+}
+.title-shelf .box-cover--placeholder { background-color: var(--stone-900); }
+/* Hovering lifts the box a little off the plank and lights it. */
+.title-shelf .title-card:hover .box-cover, .title-shelf .title-card:focus-within .box-cover {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 16px 12px rgb(0 0 0 / 0.8)) drop-shadow(0 0 18px var(--holo-glow));
+}
+.title-shelf .title-card__cover::after { z-index: 2; }
+
+/* The plank: a bronze top edge, a darker front face and a shadow cast below. */
+.title-shelf .title-card__cover::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -100vw;
+  right: -100vw;
+  height: 14px;
+  background:
+    linear-gradient(180deg, var(--bronze-200) 0, var(--bronze-300) 2px, var(--bronze-400) 5px, var(--bronze-500) 6px, var(--bronze-700) 7px, #3d2d18 100%);
+  box-shadow: 0 14px 18px -8px rgb(0 0 0 / 0.95), 0 -2px 16px -4px rgb(201 163 106 / 0.25);
+}
+
+.title-shelf .title-card__record { margin-top: calc(14px + 0.7rem); font-size: 0.58rem; }
+.title-shelf .title-card__name { font-size: 0.85rem; }
+.title-shelf .title-card__byline { font-size: 0.75rem; }
 
 @media (max-width: 480px) {
-  .title-shelf { padding: 2rem 0.75rem 1.5rem; }
-  .title-shelf__label { left: 0.75rem; }
+  .title-shelf__titles { padding: 0 0.5rem; column-gap: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-shelf .box-cover { transition: none; }
+  .title-shelf .title-card:hover .box-cover, .title-shelf .title-card:focus-within .box-cover { transform: none; }
 }
