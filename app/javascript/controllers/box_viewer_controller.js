@@ -64,7 +64,7 @@ const STRAFE_KEYS = {
 // separate cover board carrying the front photo, hinged on the left edge. Opening it shows
 // inner_left on the back of the cover and inner_right on the panel behind.
 export default class extends Controller {
-  static targets = [ "stage", "status", "toolbar", "spinButton", "strafeButton", "fullscreenButton", "coverButton" ]
+  static targets = [ "stage", "status", "toolbar", "spinButton", "strafeButton", "fullscreenButton", "coverButton", "coverIcon" ]
   static values = { textures: Object, detailTextures: Object, dimensions: Object, flipCover: Boolean }
 
   async connect() {
@@ -75,6 +75,7 @@ export default class extends Controller {
 
       this.#buildScene(OrbitControls)
       this.toolbarTarget.hidden = false
+      if (this.coverHinge && this.hasCoverIconTarget) this.coverIconTarget.hidden = false
       await this.#applyTextures(this.texturesValue)
     } catch (error) {
       console.error("Box viewer could not start", error)
@@ -237,8 +238,14 @@ export default class extends Controller {
 
   #setCoverOpen(open) {
     this.coverOpen = open
+    const label = open ? "Close cover" : "Open cover"
     this.coverButtonTarget.setAttribute("aria-pressed", String(open))
-    this.coverButtonTarget.textContent = open ? "Close cover" : "Open cover"
+    this.coverButtonTarget.textContent = label
+    if (this.hasCoverIconTarget) {
+      this.coverIconTarget.setAttribute("aria-pressed", String(open))
+      this.coverIconTarget.setAttribute("aria-label", label)
+      this.coverIconTarget.title = `${label} (O)`
+    }
 
     const to = open ? -COVER_OPEN_ANGLE : 0
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -441,6 +448,12 @@ export default class extends Controller {
     if (this.hasCoverButtonTarget) {
       this.coverButtonTarget.setAttribute("aria-pressed", "false")
       this.coverButtonTarget.textContent = "Open cover"
+    }
+    if (this.hasCoverIconTarget) {
+      this.coverIconTarget.hidden = true
+      this.coverIconTarget.setAttribute("aria-pressed", "false")
+      this.coverIconTarget.setAttribute("aria-label", "Open cover")
+      this.coverIconTarget.title = "Open cover (O)"
     }
     this.renderer = this.controls = this.materials = this.geometry = this.camera = this.scene = null
     this.coverHinge = this.coverGeometry = this.coverEdgeMaterial = this.coverAnimation = this.animation = null

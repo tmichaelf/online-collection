@@ -9,6 +9,15 @@
        aria-label="Drag to rotate, scroll or pinch to zoom. Right-drag, shift-drag, two-finger drag or the arrow keys strafe.<%= " O opens the front cover." if flip_cover? %>">
     <%= render BoxCoverComponent.new(title: title, variant: :display) %>
     <p class="box-viewer__status" data-box-viewer-target="status" hidden></p>
+    <% if flip_cover? %>
+      <button type="button" class="box-viewer__cover-icon" data-action="box-viewer#toggleCover" data-box-viewer-target="coverIcon"
+              aria-pressed="false" aria-label="Open cover" title="Open cover (O)" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="M12 4h8v16h-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path class="box-viewer__cover-icon-flap" d="M12 4 5 6.5v15L12 20z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    <% end %>
   </div>
 
   <div class="box-viewer__toolbar" data-box-viewer-target="toolbar" hidden>

@@ -49,6 +49,7 @@ RSpec.describe BoxViewerComponent, type: :component do
     expect(JSON.parse(viewer["data-box-viewer-textures-value"]).keys).to eq(%w[ front inner_left inner_right ])
     expect(JSON.parse(viewer["data-box-viewer-detail-textures-value"]).keys).to eq(%w[ front inner_left inner_right ])
     expect(page).to have_css("button[data-action='box-viewer#toggleCover'][aria-pressed='false']", text: "Open cover", visible: :all)
+    expect(page).to have_css(".box-viewer__stage button.box-viewer__cover-icon[aria-label='Open cover'][hidden]", visible: :all)
   end
 
   it "has no cover button for boxes that don't open" do
@@ -57,6 +58,7 @@ RSpec.describe BoxViewerComponent, type: :component do
 
     expect(page.find("[data-controller='box-viewer']")["data-box-viewer-flip-cover-value"]).to eq("false")
     expect(page).not_to have_button("Open cover", visible: :all)
+    expect(page).not_to have_css(".box-viewer__cover-icon", visible: :all)
   end
 
   it "renders nothing without a front photo" do
