@@ -91,3 +91,36 @@
   color: var(--holo-200);
   box-shadow: 0 0 14px var(--holo-glow) inset, 0 0 14px var(--holo-glow);
 }
+
+/* A quick open/close control for boxes with a flip-open front cover, in the stage's top right corner. */
+.box-viewer__cover-icon {
+  position: absolute;
+  z-index: 3;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: rgb(6 8 11 / 0.7);
+  color: var(--bronze-200);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.box-viewer__cover-icon[hidden] { display: none; }
+.box-viewer__cover-icon:hover, .box-viewer__cover-icon:focus-visible { border-color: var(--holo-300); color: var(--holo-200); box-shadow: 0 0 14px var(--holo-glow); }
+.box-viewer__cover-icon[aria-pressed="true"] {
+  border-color: var(--holo-300);
+  background: rgb(59 154 224 / 0.22);
+  color: var(--holo-200);
+  box-shadow: 0 0 14px var(--holo-glow) inset, 0 0 14px var(--holo-glow);
+}
+.box-viewer__cover-icon-flap { transform-origin: 12px 12px; transition: transform 0.3s ease; }
+.box-viewer__cover-icon[aria-pressed="true"] .box-viewer__cover-icon-flap { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .box-viewer__cover-icon-flap { transition: none; }
+}
