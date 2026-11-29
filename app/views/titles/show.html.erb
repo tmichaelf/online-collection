@@ -2,7 +2,12 @@
 
 <article class="title-detail">
   <header class="title-detail__header">
-    <p class="eyebrow">Record No. <%= @title.record_number %></p>
+    <div class="title-detail__record">
+      <p class="eyebrow">Record No. <%= @title.record_number %></p>
+      <% if authenticated? && Current.user.admin? %>
+        <%= link_to "Edit in admin", edit_admin_title_path(@title), class: "title-detail__admin-link" %>
+      <% end %>
+    </div>
     <h1><%= @title.name %></h1>
     <% if (byline = [ @title.developer.presence && "by #{@title.developer}", @title.release_year, @title.platform ].compact_blank).any? %>
       <p class="title-detail__byline"><%= byline.join(" · ") %></p>
