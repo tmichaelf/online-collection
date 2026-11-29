@@ -7,6 +7,7 @@ RSpec.describe GameMetadata::Wikidata do
       { id: "Q1", label: "Doom", description: "fate or destiny" },
       { id: "Q2", label: "Doom II", description: "sequel" }
     ])
+    stub_wikidata({ action: "query", list: "search" }, query: { search: [] })
     stub_wikidata({ action: "wbgetentities", ids: "Q513867|Q1|Q2" }, entities: {
       "Q513867" => { "claims" => { "P31" => [ wikidata_claim("Q7889") ], "P577" => [ wikidata_date("+1994-01-01T00:00:00Z"), wikidata_date("+1993-12-10T00:00:00Z") ] } },
       "Q1" => { "claims" => { "P31" => [ wikidata_claim("Q5") ] } },
@@ -17,6 +18,27 @@ RSpec.describe GameMetadata::Wikidata do
 
     expect(matches.map(&:id)).to eq(%w[ wikidata-Q513867 wikidata-Q2 ])
     expect(matches.first).to have_attributes(name: "Doom", release_year: 1993, hint: "1993 video game", source: "Wikidata")
+  end
+
+  it "adds games whose name contains every word searched for, including compilations" do
+    stub_wikidata({ action: "wbsearchentities", search: "Magic School Bus" }, search: [
+      { id: "Q1189204", label: "The Magic School Bus", description: "animated children's television series" }
+    ])
+    full_text = stub_wikidata({ action: "query", list: "search", srsearch: "Magic School Bus haswbstatement:P31=Q7889|P31=Q209163|P31=Q21125433|P31=Q16070115" },
+      query: { search: [ { title: "Q3475482" }, { title: "Q9" } ] })
+    stub_wikidata({ action: "wbgetentities", ids: "Q1189204|Q3475482|Q9" }, entities: {
+      "Q1189204" => { **wikidata_label("The Magic School Bus"), "claims" => { "P31" => [ wikidata_claim("Q5398426") ] } },
+      "Q3475482" => { **wikidata_label("Scholastic's The Magic School Bus: Space Exploration Game"),
+        "descriptions" => { "en" => { "value" => "1995 video game" } },
+        "claims" => { "P31" => [ wikidata_claim("Q7889") ], "P577" => [ wikidata_date("+1995-01-01T00:00:00Z", precision: 9) ] } },
+      "Q9" => { **wikidata_label("Magic School Bus Bonus Pack"), "claims" => { "P31" => [ wikidata_claim("Q16070115") ] } }
+    })
+
+    matches = described_class.search("Magic School Bus")
+
+    expect(full_text).to have_been_requested
+    expect(matches.map(&:name)).to eq([ "Scholastic's The Magic School Bus: Space Exploration Game", "Magic School Bus Bonus Pack" ])
+    expect(matches.first).to have_attributes(id: "wikidata-Q3475482", release_year: 1995, hint: "1995 video game")
   end
 
   it "finds a game's details, naming the linked items and using the Wikipedia summary" do

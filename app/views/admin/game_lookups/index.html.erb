@@ -1,7 +1,7 @@
 <% if @failed %>
   <li class="title-lookup__message" role="presentation">Couldn't reach the game databases. You can still fill in the details by hand.</li>
 <% elsif @games.empty? %>
-  <li class="title-lookup__message" role="presentation">No games found for “<%= @query %>”.</li>
+  <li class="title-lookup__message" role="presentation">No games found for “<%= @query %>”. Keep the name as typed and fill in the rest by hand.</li>
 <% else %>
   <% @games.each do |game| %>
     <li id="<%= "title-lookup-#{game.id}" %>" class="title-lookup__option" role="option" aria-selected="false"
@@ -12,5 +12,7 @@
       <% if game.hint %><span class="title-lookup__hint"><%= game.hint %></span><% end %>
     </li>
   <% end %>
-  <li class="title-lookup__source" role="presentation">From <%= @games.first.source %></li>
+  <li class="title-lookup__source" role="presentation">
+    From <%= @games.map(&:source).uniq.to_sentence %>. Not listed? Keep the name as typed and fill in the rest by hand.
+  </li>
 <% end %>

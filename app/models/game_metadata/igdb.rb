@@ -12,7 +12,8 @@ module GameMetadata::Igdb
   TOKEN_URL = "https://id.twitch.tv/oauth2/token"
 
   # Computer platforms only, so console ports don't crowd out the boxed PC release:
-  # DOS, Windows, Mac, Linux, Amiga, Commodore 64 and Atari ST.
+  # DOS, Windows, Mac, Linux, Amiga, Commodore 64 and Atari ST. Obscure entries often have
+  # no platforms listed at all, so those are kept too.
   PLATFORM_IDS = [ 13, 6, 14, 3, 16, 15, 63 ].freeze
 
   SEARCH_FIELDS = "name, first_release_date, platforms.name, involved_companies.company.name, involved_companies.publisher"
@@ -33,7 +34,7 @@ module GameMetadata::Igdb
       games = request("games", <<~APICALYPSE)
         search "#{query.delete('"\\')}";
         fields #{SEARCH_FIELDS};
-        where platforms = (#{PLATFORM_IDS.join(",")});
+        where platforms = (#{PLATFORM_IDS.join(",")}) | platforms = null;
         limit 10;
       APICALYPSE
 

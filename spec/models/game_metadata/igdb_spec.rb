@@ -24,7 +24,7 @@ RSpec.describe GameMetadata::Igdb do
       matches = described_class.search(%(Day of the "Tentacle"))
 
       expect(search).to have_been_requested
-      expect(WebMock).to have_requested(:post, "#{described_class::API_URL}/games").with { |request| request.body.include?("where platforms = (13,6,14,3,16,15,63);") }
+      expect(WebMock).to have_requested(:post, "#{described_class::API_URL}/games").with { |request| request.body.include?("where platforms = (13,6,14,3,16,15,63) | platforms = null;") }
       expect(matches.sole).to have_attributes(id: "igdb-1043", source: "IGDB", name: "Day of the Tentacle", release_year: 1993, hint: "LucasArts · MS-DOS")
     end
 
