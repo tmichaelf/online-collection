@@ -7,6 +7,6 @@ RSpec.describe Admin::TitleAddedComponent, type: :component do
 
     expect(page).to have_css(".title-added h2", text: "Ultima VII is in the archive")
     expect(page).to have_link("Add another title", href: "/admin/titles/new")
-    expect(page).to have_link("View public page", href: Rails.application.routes.url_helpers.title_path(title))
+    expect(page).to have_link("View public page", href: "/titles/#{title.id}/#{title.slug}")
   end
 end
