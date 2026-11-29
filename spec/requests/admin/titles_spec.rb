@@ -66,6 +66,31 @@ RSpec.describe "Admin titles", type: :request do
       expect(title.attached_faces).to eq(%w[ front back ])
     end
 
+    it "adds photos of the inside of the front cover" do
+      title = create(:title, front_image: front)
+      patch admin_title_path(title), params: { title: { inner_left_image: fixture_file_upload("front.png", "image/png"), inner_right_image: fixture_file_upload("front.png", "image/png") } }
+
+      expect(title.reload.attached_faces).to eq(%w[ front inner_left inner_right ])
+      get admin_titles_path
+      expect(response.body).to include("1 of 6")
+    end
+
+    it "offers uploads for the inside of the front cover" do
+      get edit_admin_title_path(create(:title))
+      expect(response.body).to include("Inside the front cover (optional)")
+      expect(response.body).to include('name="title[inner_left_image]"', 'name="title[inner_right_image]"')
+    end
+
+    it "removes a photo of the inside of the cover" do
+      title = create(:title, inner_left_image: front)
+      delete admin_title_face_path(title, "inner_left")
+
+      expect(response).to redirect_to(edit_admin_title_path(title))
+      expect(flash[:notice]).to eq("Removed the inner left photo.")
+      perform_enqueued_jobs
+      expect(title.reload.inner_left_image).not_to be_attached
+    end
+
     it "removes a single photo" do
       title = create(:title, front_image: front)
       delete admin_title_face_path(title, "front")

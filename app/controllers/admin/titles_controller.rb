@@ -51,7 +51,7 @@ class Admin::TitlesController < Admin::BaseController
         :critic_score, :critic_review_count,
         :wikidata_id, :igdb_url, :wikipedia_url,
         :box_width_mm, :box_height_mm, :box_depth_mm,
-        *Title::FACES.map { |face| Title.face_attribute(face) }
+        *Title::SCANNED_FACES.map { |face| Title.face_attribute(face) }
       ])
     end
 end
