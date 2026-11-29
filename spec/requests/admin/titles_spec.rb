@@ -24,6 +24,20 @@ RSpec.describe "Admin titles", type: :request do
       expect(response.body).to include(%(action="/admin/titles/#{Title.last.to_param}"))
     end
 
+    it "saves rich text admin notes and shows them in the list" do
+      title = create(:title, name: "Wing Commander")
+
+      patch admin_title_path(title), params: { title: { admin_notes: "<div><strong>Rescan bottom</strong>, this needs metadata</div>" } }
+      expect(response).to redirect_to(edit_admin_title_path(title))
+      expect(title.reload.admin_notes.body.to_html).to include("<strong>Rescan bottom</strong>")
+
+      get edit_admin_title_path(title)
+      expect(response.body).to include("Admin notes", "trix-editor")
+
+      get admin_titles_path
+      expect(response.body).to include("Rescan bottom, this needs metadata")
+    end
+
     it "creates a title with box photos" do
       expect {
         post admin_titles_path, params: { title: { name: "Ultima VII", release_year: 1992, front_image: front, left_image: fixture_file_upload("side.png", "image/png") } }

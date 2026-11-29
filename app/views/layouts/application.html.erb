@@ -21,6 +21,8 @@
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%# Modules only some pages need, such as the admin rich text editor. They come after the import map so it can resolve them. %>
+    <%= yield :modules %>
   </head>
 
   <body>

@@ -11,3 +11,7 @@ pin "@rails/activestorage", to: "activestorage.esm.js"
 pin "three", preload: false
 pin "three/core", to: "three.core.js", preload: false
 pin "three/addons/controls/OrbitControls.js", to: "three--orbit-controls.js", preload: false
+
+# Trix and Action Text, loaded only on admin pages, where notes are edited.
+pin "trix", preload: false
+pin "@rails/actiontext", to: "actiontext.esm.js", preload: false
