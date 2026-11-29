@@ -115,4 +115,19 @@ RSpec.describe "Titles", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  it "links admins, and only admins, from a title's page to its admin page" do
+    title = create(:title)
+
+    get polymorphic_path(title)
+    expect(response.body).not_to include(edit_admin_title_path(title))
+
+    sign_in_as create(:user)
+    get polymorphic_path(title)
+    expect(response.body).not_to include(edit_admin_title_path(title))
+
+    sign_in_as create(:user, :admin)
+    get polymorphic_path(title)
+    expect(response.body).to include(%(href="#{edit_admin_title_path(title)}"), "Edit in admin")
+  end
 end
