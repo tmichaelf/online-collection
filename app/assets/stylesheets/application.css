@@ -381,8 +381,8 @@ label, legend {
 
 /* Utilities */
 
-.page-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
-.page-header h1 { margin-bottom: 1rem; }
+.page-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+.page-header h1 { margin-bottom: 0; }
 .page-header__actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 
 .empty { color: var(--color-muted); font-style: italic; }
