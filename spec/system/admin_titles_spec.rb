@@ -13,8 +13,13 @@ RSpec.describe "Managing titles", type: :system do
     attach_file "Left side", file_fixture("side.png")
     click_on "Create Title"
 
-    expect(page).to have_text("Title created.")
+    expect(page).to have_text("Day of the Tentacle is in the archive")
     expect(page).to have_link("Remove photo", count: 2)
+
+    click_on "Add another title"
+    expect(page).to have_css("h1", text: "New title")
+    expect(page).to have_field("Name")
+    visit edit_admin_title_path(Title.find_by!(name: "Day of the Tentacle"))
 
     click_on "Sign out"
     visit titles_path

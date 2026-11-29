@@ -34,6 +34,16 @@ RSpec.describe "Admin titles", type: :request do
       expect(title.attached_faces).to eq(%w[ front left ])
     end
 
+    it "offers to add another title straight after one is created" do
+      post admin_titles_path, params: { title: { name: "Ultima VII" } }
+      follow_redirect!
+      expect(response.body).to include("Ultima VII is in the archive")
+      expect(response.body).to include(%(href="#{new_admin_title_path}"))
+
+      get edit_admin_title_path(Title.last)
+      expect(response.body).not_to include("is in the archive")
+    end
+
     it "queues the image variants for processing in the background" do
       expect {
         post admin_titles_path, params: { title: { name: "Ultima VII", front_image: front } }
