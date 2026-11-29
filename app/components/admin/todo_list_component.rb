@@ -12,7 +12,8 @@ class Admin::TodoListComponent < ApplicationComponent
       task("photos", "Photograph boxes", steps: Title::FACES),
       task("measurements", "Measure boxes"),
       task(nil, "Fill in details", steps: Title::DETAIL_FIELDS.map(&:to_s)),
-      task("references", "Add reference links")
+      task("references", "Add reference links"),
+      task("notes", "Follow up on admin notes")
     ].select { |task| task.count.positive? }
   end
 

@@ -44,6 +44,13 @@ RSpec.describe Title::Upkeep do
       expect(Title.needing("measurements")).not_to include(measured)
     end
 
+    it "finds titles with admin notes" do
+      noted = create(:title, admin_notes: "<div>Rescan the bottom</div>")
+      create(:title)
+
+      expect(Title.needing("notes")).to contain_exactly(noted)
+    end
+
     it "returns every title for an unknown need" do
       title = create(:title)
       expect(Title.needing("nonsense")).to contain_exactly(title)

@@ -14,6 +14,8 @@
     <% end %>
   </header>
 
+  <%= render AdminNotesComponent.new(title: @title, user: Current.user) %>
+
   <div class="title-detail__layout">
     <%= render BoxViewerComponent.new(title: @title) %>
 

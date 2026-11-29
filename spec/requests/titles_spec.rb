@@ -130,4 +130,19 @@ RSpec.describe "Titles", type: :request do
     get polymorphic_path(title)
     expect(response.body).to include(%(href="#{edit_admin_title_path(title)}"), "Edit in admin")
   end
+
+  it "shows admin notes to admins only" do
+    title = create(:title, name: "Ultima VII", admin_notes: "<div>Rescan bottom</div>")
+
+    get polymorphic_path(title)
+    expect(response.body).not_to include("Rescan bottom")
+
+    sign_in_as create(:user)
+    get polymorphic_path(title)
+    expect(response.body).not_to include("Rescan bottom")
+
+    sign_in_as create(:user, :admin)
+    get polymorphic_path(title)
+    expect(response.body).to include("Admin notes", "Rescan bottom", %(href="#{edit_admin_title_path(title, anchor: "admin-notes")}"))
+  end
 end

@@ -7,8 +7,9 @@ module Title::Upkeep
   MEASUREMENTS = %i[ box_width_mm box_height_mm box_depth_mm ].freeze
   REFERENCES = %i[ wikipedia_url igdb_url wikidata_id ].freeze
 
-  # Everything a title can still need, from photos of each side to the details on its record.
-  NEEDS = [ "photos", *Title::BoxFaces::FACES, *DETAIL_FIELDS.map(&:to_s), "measurements", "references" ].freeze
+  # Everything a title can still need, from photos of each side to the details on its record,
+  # plus admin notes, which are reminders of work left to do on a title.
+  NEEDS = [ "photos", *Title::BoxFaces::FACES, *DETAIL_FIELDS.map(&:to_s), "measurements", "references", "notes" ].freeze
 
   included do
     scope :needing, ->(need) {
@@ -18,6 +19,7 @@ module Title::Upkeep
       when *DETAIL_FIELDS.map(&:to_s) then where(need => [ nil, "" ])
       when "measurements" then where(MEASUREMENTS.map { |field| arel_table[field].eq(nil) }.inject(:or))
       when "references" then where(REFERENCES.index_with(nil))
+      when "notes" then where(id: ActionText::RichText.where(record_type: base_class.name, name: "admin_notes").where.not(body: [ nil, "" ]).select(:record_id))
       else all
       end
     }
@@ -31,6 +33,7 @@ module Title::Upkeep
       when *Title::BoxFaces::FACES then "No #{face_label(need).downcase} photo"
       when "measurements" then "Box not measured"
       when "references" then "No reference links"
+      when "notes" then "Admin notes"
       else "No #{human_attribute_name(need).downcase}"
       end
     end

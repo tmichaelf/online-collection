@@ -21,6 +21,7 @@
         <th scope="col">Publisher</th>
         <th scope="col">Year</th>
         <th scope="col">Photos</th>
+        <th scope="col">Notes</th>
         <th scope="col"><span class="visually-hidden">Actions</span></th>
       </tr>
     </thead>
@@ -37,6 +38,7 @@
               <span class="muted admin-table__missing">missing <%= title.missing_faces.map { |face| Title.face_label(face).downcase }.to_sentence %></span>
             <% end %>
           </td>
+          <td class="admin-table__notes"><%= truncate title.admin_notes.to_plain_text.squish, length: 80 %></td>
           <td class="admin-table__actions">
             <%= link_to "Edit", edit_admin_title_path(title) %>
             <%= link_to "Refresh", new_admin_title_metadata_refresh_path(title), title: "Refresh metadata" %>

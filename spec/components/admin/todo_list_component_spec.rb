@@ -18,6 +18,13 @@ RSpec.describe Admin::TodoListComponent, type: :component do
     expect(page).to have_text("5 gaps")
     expect(page).to have_link("Genre", href: "/admin/titles?needs=genre")
     expect(page).not_to have_text("Add reference links")
+    expect(page).not_to have_text("Follow up on admin notes")
+  end
+
+  it "links to titles with admin notes" do
+    render_inline(described_class.new(need_counts: counts(notes: 2)))
+    expect(page).to have_link("Follow up on admin notes", href: "/admin/titles?needs=notes")
+    expect(page).to have_text("2 titles")
   end
 
   it "says when there is nothing left to do" do

@@ -18,6 +18,7 @@
 .admin-table__cover .box-cover { width: 44px; font-size: 1rem; }
 .admin-table__actions { white-space: nowrap; }
 .admin-table__actions > * { display: inline; margin-right: 0.75rem; }
+.admin-table__notes { max-width: 18rem; color: var(--color-muted); font-size: 0.875rem; }
 
 .title-form { display: grid; gap: 1.5rem; }
 .title-form fieldset {
@@ -37,6 +38,8 @@
 .title-form .field__hint, .title-form .face-grid { grid-column: 1 / -1; }
 .title-form__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .title-form .form__errors { padding: 1rem; border: 1px solid rgb(255 138 115 / 0.5); border-radius: var(--radius); background: rgb(255 138 115 / 0.08); }
+/* Admin notes sit first on the form, marked in the holo-blue used for admin-only things. */
+.title-form fieldset.title-form__notes { border-left: 3px solid var(--holo-300); }
 
 .danger-zone { margin-top: 3rem; padding: 1.25rem; border: 1px solid rgb(255 138 115 / 0.4); border-radius: var(--radius); background: rgb(255 138 115 / 0.04); }
 .danger-zone h2 { margin-top: 0; color: var(--ember-400); }
