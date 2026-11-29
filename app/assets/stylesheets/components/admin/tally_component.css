@@ -1,0 +1,15 @@
+/* Counts drawn as bars on the admin dashboard. */
+.tally__heading { margin-top: 0; font-size: 1.05rem; }
+.tally__rows { display: grid; gap: 0.4rem; margin: 0; }
+.tally__row {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.3rem 0.6rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(59 154 224 / 0.18) var(--tally-share), transparent var(--tally-share)), var(--stone-850);
+  border: 1px solid var(--color-border);
+}
+.tally__label { min-width: 0; overflow-wrap: anywhere; }
+.tally__count { margin: 0; font-family: var(--font-engraved); color: var(--holo-200); }

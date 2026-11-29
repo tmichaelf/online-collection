@@ -1,0 +1,17 @@
+/* The admin dashboard's to-do list. */
+.todo-list {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow: var(--shadow-panel);
+}
+.todo-list__heading { margin-top: 0; }
+.todo-list__tasks { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.todo-list__task { padding-left: 0.9rem; border-left: 2px solid var(--color-border-bronze); }
+.todo-list__summary { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; justify-content: space-between; }
+.todo-list__label { font-family: var(--font-engraved); font-weight: 600; letter-spacing: 0.06em; }
+.todo-list__count { font-family: var(--font-engraved); color: var(--holo-200); text-shadow: 0 0 12px var(--holo-glow); }
+.todo-list__steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 0.25rem 1rem; margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.todo-list__steps .muted { margin-left: 0.35rem; }

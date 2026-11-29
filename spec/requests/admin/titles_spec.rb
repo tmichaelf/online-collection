@@ -24,6 +24,20 @@ RSpec.describe "Admin titles", type: :request do
       expect(response.body).to include(%(action="/admin/titles/#{Title.last.to_param}"))
     end
 
+    it "lists only the titles with a to-do item" do
+      create(:title, name: "Wing Commander", front_image: front)
+      create(:title, name: "Ultima VII", genre: nil)
+
+      get admin_titles_path(needs: "photos")
+      expect(response.body).to include("Missing box photos")
+      expect(response.body).to include("missing back, top, bottom, left side, and right side")
+
+      get admin_titles_path(needs: "genre")
+      expect(response.body).to include("Ultima VII")
+      expect(response.body).not_to include("Wing Commander")
+      expect(response.body).to include("Show all titles")
+    end
+
     it "saves rich text admin notes and shows them in the list" do
       title = create(:title, name: "Wing Commander")
 

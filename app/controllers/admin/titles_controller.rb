@@ -2,7 +2,8 @@ class Admin::TitlesController < Admin::BaseController
   before_action :set_title, only: %i[ edit update destroy ]
 
   def index
-    @titles = Title.alphabetical.with_attached_faces.with_rich_text_admin_notes
+    @need = params[:needs].presence_in(Title::NEEDS)
+    @titles = Title.alphabetical.needing(@need).with_attached_faces.with_rich_text_admin_notes
   end
 
   def new

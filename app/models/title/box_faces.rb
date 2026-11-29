@@ -51,6 +51,9 @@ module Title::BoxFaces
     validate :box_face_images_are_acceptable
 
     scope :with_attached_faces, -> { includes(SCANNED_FACES.map { |face| { "#{face}_image_attachment": :blob } }) }
+    scope :with_flip_cover, -> {
+      where(id: ActiveStorage::Attachment.where(record_type: name, name: COVER_FACES.map { |face| face_attribute(face).to_s }).select(:record_id))
+    }
   end
 
   class_methods do

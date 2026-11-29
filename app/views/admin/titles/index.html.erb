@@ -5,6 +5,13 @@
   <%= link_to "New title", new_admin_title_path, class: "button" %>
 </div>
 
+<% if @need %>
+  <p class="admin-filter" role="status">
+    <strong><%= Title.need_label(@need) %>:</strong> <%= pluralize(@titles.size, "title") %>.
+    <%= link_to "Show all titles", admin_titles_path %>
+  </p>
+<% end %>
+
 <div class="admin-table-wrap">
   <table class="admin-table">
     <thead>
@@ -25,7 +32,12 @@
           <td><%= link_to title.name, edit_admin_title_path(title) %></td>
           <td><%= title.publisher %></td>
           <td><%= title.release_year %></td>
-          <td><%= Title::FACES.size - title.missing_faces.size %> of <%= Title::FACES.size %></td>
+          <td>
+            <%= Title::FACES.size - title.missing_faces.size %> of <%= Title::FACES.size %>
+            <% if @need == "photos" && title.missing_faces.any? %>
+              <span class="muted admin-table__missing">missing <%= title.missing_faces.map { |face| Title.face_label(face).downcase }.to_sentence %></span>
+            <% end %>
+          </td>
           <td class="admin-table__notes"><%= truncate title.admin_notes.to_plain_text.squish, length: 80 %></td>
           <td class="admin-table__actions">
             <%= link_to "Edit", edit_admin_title_path(title) %>
@@ -40,6 +52,8 @@
   </table>
 </div>
 
-<% if @titles.empty? %>
+<% if @titles.empty? && @need %>
+  <p class="empty">No titles left to do here.</p>
+<% elsif @titles.empty? %>
   <p class="empty">No titles yet. <%= link_to "Add the first one", new_admin_title_path %>.</p>
 <% end %>
