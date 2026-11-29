@@ -12,7 +12,7 @@ RSpec.describe "Registrations", type: :request do
 
   it "re-renders the form when details are invalid" do
     post registration_path, params: { user: { username: "", email_address: "bad", password: "short", password_confirmation: "short" } }
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
   end
 
   it "never lets a visitor make themselves an admin" do

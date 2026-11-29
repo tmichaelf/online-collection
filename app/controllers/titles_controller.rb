@@ -10,10 +10,18 @@ class TitlesController < ApplicationController
 
   def show
     @title = Title.with_attached_faces.find(params.expect(:id))
+    return redirect_to(polymorphic_url(@title, request.query_parameters), status: :moved_permanently) unless canonical_title_url?
+
     @collection_item = Current.user.collection_items.find_by(title: @title) if authenticated?
   end
 
   private
+    # Old /titles/2-caesar-iii links, and links with a missing or out-of-date slug, find the
+    # title by its id and are sent on to the one canonical link.
+    def canonical_title_url?
+      params[:id] == @title.id.to_s && params[:slug] == @title.slug
+    end
+
     def filter_params
       params.permit(:q, :publisher, :genre, :platform, :decade, :sort).compact_blank.to_h
     end

@@ -57,7 +57,7 @@ RSpec.describe "Titles", type: :request do
 
   it "shows the 3D viewer on a title with a front photo" do
     title = create(:title, front_image: fixture_file_upload("front.png", "image/png"))
-    get title_path(title)
+    get polymorphic_path(title)
     expect(response.body).to include('data-controller="box-viewer"')
   end
 
@@ -70,7 +70,7 @@ RSpec.describe "Titles", type: :request do
     create(:title, name: "Wing Commander II", series: "Wing Commander")
     create(:collection_item, title: title, user: create(:user, username: "michael"))
 
-    get title_path(title)
+    get polymorphic_path(title)
 
     expect(response.body).to include("Record No. #{title.record_number}")
     expect(response.body).to include("September 26, 1990", "First edition", "Fly for the Terran Confederation.")
@@ -83,7 +83,36 @@ RSpec.describe "Titles", type: :request do
 
   it "leaves out sections a title has nothing for" do
     title = create(:title, publisher: "Solo", developer: nil)
-    get title_path(title)
+    get polymorphic_path(title)
     expect(response.body).not_to include("In the box", "System requirements", "Scan record", "Related titles", "Gameplay", "Credits", "Also known as")
+  end
+
+  describe "title links" do
+    let(:title) { create(:title, name: "Caesar III") }
+
+    it "puts the slug in its own path segment" do
+      expect(polymorphic_path(title)).to eq("/titles/#{title.id}/caesar-iii")
+      get "/titles/#{title.id}/caesar-iii"
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "redirects old id-slug links permanently" do
+      get "/titles/#{title.id}-caesar-iii"
+      expect(response).to redirect_to("/titles/#{title.id}/caesar-iii")
+      expect(response).to have_http_status(:moved_permanently)
+    end
+
+    it "redirects a missing or out-of-date slug and keeps the query string" do
+      get "/titles/#{title.id}"
+      expect(response).to redirect_to("/titles/#{title.id}/caesar-iii")
+
+      get "/titles/#{title.id}/caesar-2?tab=photos"
+      expect(response).to redirect_to("/titles/#{title.id}/caesar-iii?tab=photos")
+    end
+
+    it "is not found for an unknown id" do
+      get "/titles/0/caesar-iii"
+      expect(response).to have_http_status(:not_found)
+    end
   end
 end

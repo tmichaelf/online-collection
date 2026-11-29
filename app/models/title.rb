@@ -20,8 +20,9 @@ class Title < ApplicationRecord
 
   scope :alphabetical, -> { order(:name) }
 
-  def to_param
-    [ id, name.parameterize ].join("-")
+  # The readable part of the title's link, as in /titles/2/caesar-iii.
+  def slug
+    name.to_s.parameterize.presence
   end
 
   # The archive's catalogue number, as printed on title cards and the title page.

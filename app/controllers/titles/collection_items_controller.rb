@@ -1,7 +1,8 @@
 # The signed-in collector's copy of a title. Each collector holds at most one per title,
 # so it's a singular resource nested under the title: /titles/:title_id/collection_item.
 class Titles::CollectionItemsController < ApplicationController
-  before_action :set_title
+  include TitleScoped
+
   before_action :set_collection_item, only: %i[ update destroy ]
 
   def create
@@ -28,9 +29,6 @@ class Titles::CollectionItemsController < ApplicationController
   end
 
   private
-    def set_title
-      @title = Title.find(params.expect(:title_id))
-    end
 
     def set_collection_item
       @collection_item = Current.user.collection_items.find_by!(title: @title)

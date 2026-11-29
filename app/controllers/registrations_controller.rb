@@ -13,7 +13,7 @@ class RegistrationsController < ApplicationController
       start_new_session_for @user
       redirect_to collector_path(@user), notice: "Welcome! Your collection is ready."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 

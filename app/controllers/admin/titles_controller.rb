@@ -15,7 +15,7 @@ class Admin::TitlesController < Admin::BaseController
     if @title.save
       redirect_to edit_admin_title_path(@title), notice: "Title created. Add any missing box photos below."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -26,7 +26,7 @@ class Admin::TitlesController < Admin::BaseController
     if @title.update(title_params)
       redirect_to edit_admin_title_path(@title), notice: "Title saved."
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
