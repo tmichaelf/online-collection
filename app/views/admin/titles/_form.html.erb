@@ -175,5 +175,8 @@
     </div>
   </fieldset>
 
-  <%= form.submit %>
+  <div class="title-form__actions">
+    <%= form.submit %>
+    <%= link_to "Add another title", new_admin_title_path, class: "button button--ghost" if title.persisted? %>
+  </div>
 <% end %>

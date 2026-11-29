@@ -35,7 +35,7 @@
 }
 .title-form legend { padding: 0.15rem 0.6rem; font-size: 0.85rem; border: 1px solid var(--color-border-bronze); border-radius: 2px; background: var(--stone-900); }
 .title-form .field__hint, .title-form .face-grid { grid-column: 1 / -1; }
-.title-form input[type="submit"] { justify-self: start; }
+.title-form__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .title-form .form__errors { padding: 1rem; border: 1px solid rgb(255 138 115 / 0.5); border-radius: var(--radius); background: rgb(255 138 115 / 0.08); }
 
 .danger-zone { margin-top: 3rem; padding: 1.25rem; border: 1px solid rgb(255 138 115 / 0.4); border-radius: var(--radius); background: rgb(255 138 115 / 0.04); }

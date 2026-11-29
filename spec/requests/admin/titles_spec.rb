@@ -42,6 +42,7 @@ RSpec.describe "Admin titles", type: :request do
 
       get edit_admin_title_path(Title.last)
       expect(response.body).not_to include("is in the archive")
+      expect(response.body).to match(%r{value="Update Title".*?<a[^>]*href="#{new_admin_title_path}"[^>]*>Add another title</a>}m)
     end
 
     it "queues the image variants for processing in the background" do
