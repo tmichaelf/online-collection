@@ -23,8 +23,15 @@
     var(--stone-950);
 }
 
-.title-filters__selects { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 0.75rem; }
-.title-filters select { width: 100%; }
+/* Columns are at least 11rem so the select text and chevron fit, and the
+   selects drop the global 12rem min-width so they can never spill past their
+   column and swallow the gap (or the screen edge on phones). */
+.title-filters__selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  gap: 1rem 1.25rem;
+}
+.title-filters select { width: 100%; min-width: 0; }
 .title-filters__actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 
 .result-count {
