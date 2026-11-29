@@ -24,7 +24,7 @@
           <td><%= link_to title.name, edit_admin_title_path(title) %></td>
           <td><%= title.publisher %></td>
           <td><%= title.release_year %></td>
-          <td><%= title.attached_faces.size %> of <%= Title::FACES.size %></td>
+          <td><%= Title::FACES.size - title.missing_faces.size %> of <%= Title::FACES.size %></td>
           <td class="admin-table__actions">
             <%= link_to "Edit", edit_admin_title_path(title) %>
             <%= link_to "Refresh", new_admin_title_metadata_refresh_path(title), title: "Refresh metadata" %>

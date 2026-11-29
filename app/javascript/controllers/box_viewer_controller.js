@@ -15,6 +15,9 @@ const HOME_DIRECTION = [ 0.45, 0.25, 1 ]
 // BoxGeometry orders its faces +x, -x, +y, -y, +z, -z.
 const FACE_ORDER = [ "right", "left", "top", "bottom", "front", "back" ]
 
+// The inside of a flip-open front cover: the back of the cover, and the panel it reveals.
+const COVER_FACES = [ "inner_left", "inner_right" ]
+
 const BLANK_FACE_COLOR = 0x1c2733
 
 // A cool backlight that gives the box the archive's holographic edge without tinting the photos head-on.
@@ -28,6 +31,19 @@ const STRAFE_STEP = 0.06
 
 // How far past the box's edges the view can drift, as a share of its size, so the box can't be lost off screen.
 const STRAFE_MARGIN = 0.1
+
+// The front cover is a thin board hinged on the box's front left edge. Open, it lies
+// almost flat to the left, a little short of 180 degrees, so it still reads as a cover.
+const COVER_THICKNESS = 0.008
+const COVER_OPEN_ANGLE = Math.PI * 0.94
+const COVER_DURATION = 900
+
+// The cover's cut edges are plain card.
+const COVER_EDGE_COLOR = 0xe2dccf
+
+// Where the camera sits to look at an open cover, centred on the hinge so both panels fit.
+const OPEN_COVER_DIRECTION = [ 0, 0.18, 1 ]
+const OPEN_COVER_DISTANCE = 1.15
 
 const STRAFE_KEYS = {
   ArrowLeft:  [ -1, 0 ],
@@ -43,9 +59,13 @@ const STRAFE_KEYS = {
 // Strafing slides the camera sideways or up and down without turning it, so a zoomed-in
 // view can travel across a face. The Strafe button makes a plain drag strafe; right-drag,
 // shift-drag, a two-finger drag and the arrow keys strafe at any time.
+//
+// A box with photos of the inside of its front cover (inner_left and inner_right) gets a
+// separate cover board carrying the front photo, hinged on the left edge. Opening it shows
+// inner_left on the back of the cover and inner_right on the panel behind.
 export default class extends Controller {
-  static targets = [ "stage", "status", "toolbar", "spinButton", "strafeButton", "fullscreenButton" ]
-  static values = { textures: Object, detailTextures: Object, dimensions: Object }
+  static targets = [ "stage", "status", "toolbar", "spinButton", "strafeButton", "fullscreenButton", "coverButton" ]
+  static values = { textures: Object, detailTextures: Object, dimensions: Object, flipCover: Boolean }
 
   async connect() {
     try {
@@ -88,6 +108,13 @@ export default class extends Controller {
     this.#setSpin(!this.controls?.autoRotate)
   }
 
+  toggleCover() {
+    if (!this.coverHinge) return
+
+    this.#setSpin(false)
+    this.#setCoverOpen(!this.coverOpen)
+  }
+
   toggleStrafe() {
     if (this.controls) this.#setStrafe(this.controls.mouseButtons.LEFT !== this.THREE.MOUSE.PAN)
   }
@@ -121,6 +148,7 @@ export default class extends Controller {
       case "-": case "_": this.zoomOut(); break
       case "r": case "R": this.reset(); break
       case "s": case "S": this.toggleStrafe(); break
+      case "o": case "O": if (!this.coverHinge) return; this.toggleCover(); break
       case "f": case "F": this.toggleFullscreen(); break
       default: return
     }
@@ -149,13 +177,20 @@ export default class extends Controller {
     rimLight.position.set(-3, 1.5, -4)
     this.scene.add(rimLight)
 
-    this.materials = FACE_ORDER.map(() => new THREE.MeshStandardMaterial({ color: BLANK_FACE_COLOR, roughness: 0.85 }))
+    const faces = this.flipCoverValue ? [ ...FACE_ORDER, ...COVER_FACES ] : FACE_ORDER
+    this.materials = Object.fromEntries(faces.map((face) => [ face, new THREE.MeshStandardMaterial({ color: BLANK_FACE_COLOR, roughness: 0.85 }) ]))
     this.geometry = new THREE.BoxGeometry(size.x, size.y, size.z)
-    this.box = new THREE.Mesh(this.geometry, this.materials)
+
+    // With a flip cover, the front photo moves onto the cover and the box itself shows what's behind it.
+    const boxFaces = FACE_ORDER.map((face) => face === "front" && this.flipCoverValue ? "inner_right" : face)
+    this.box = new THREE.Mesh(this.geometry, boxFaces.map((face) => this.materials[face]))
     this.scene.add(this.box)
+    if (this.flipCoverValue) this.#buildCover(size)
 
     const reach = size.clone().multiplyScalar(0.5 + STRAFE_MARGIN)
-    this.strafeBounds = new THREE.Box3(reach.clone().negate(), reach)
+    this.boxReach = new THREE.Box3(reach.clone().negate(), reach)
+    this.strafeBounds = this.boxReach.clone()
+    this.size = size
 
     const radius = size.length() / 2
     this.homeDistance = radius * 3.2
@@ -183,6 +218,61 @@ export default class extends Controller {
     this.renderer.setAnimationLoop(() => this.#render())
   }
 
+  #buildCover(size) {
+    const THREE = this.THREE
+
+    this.coverEdgeMaterial = new THREE.MeshStandardMaterial({ color: COVER_EDGE_COLOR, roughness: 0.9 })
+    this.coverGeometry = new THREE.BoxGeometry(size.x, size.y, COVER_THICKNESS)
+    const edges = [ this.coverEdgeMaterial, this.coverEdgeMaterial, this.coverEdgeMaterial, this.coverEdgeMaterial ]
+    const cover = new THREE.Mesh(this.coverGeometry, [ ...edges, this.materials.front, this.materials.inner_left ])
+    cover.position.set(size.x / 2, 0, COVER_THICKNESS / 2)
+
+    // The hinge sits on the front left edge; turning it about the vertical axis swings the cover open towards the viewer.
+    this.coverHinge = new THREE.Group()
+    this.coverHinge.position.set(-size.x / 2, 0, size.z / 2)
+    this.coverHinge.add(cover)
+    this.scene.add(this.coverHinge)
+    this.coverOpen = false
+  }
+
+  #setCoverOpen(open) {
+    this.coverOpen = open
+    this.coverButtonTarget.setAttribute("aria-pressed", String(open))
+    this.coverButtonTarget.textContent = open ? "Close cover" : "Open cover"
+
+    const to = open ? -COVER_OPEN_ANGLE : 0
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.coverAnimation = null
+      this.#turnCover(to)
+    } else {
+      this.coverAnimation = { from: this.coverHinge.rotation.y, to, startedAt: performance.now(), duration: COVER_DURATION }
+    }
+
+    if (open) {
+      const hinge = new this.THREE.Vector3(-this.size.x / 2, 0, this.size.z / 2)
+      this.#moveCamera(OPEN_COVER_DIRECTION, this.homeDistance * OPEN_COVER_DISTANCE, hinge)
+    } else {
+      this.reset()
+    }
+  }
+
+  #stepCover() {
+    const { from, to, startedAt, duration } = this.coverAnimation
+    const progress = Math.min((performance.now() - startedAt) / duration, 1)
+    const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - Math.pow(-2 * progress + 2, 3) / 2
+
+    this.#turnCover(from + (to - from) * eased)
+    if (progress === 1) this.coverAnimation = null
+  }
+
+  // Turns the cover and lets the view strafe out over it while it's open.
+  #turnCover(angle) {
+    this.coverHinge.rotation.y = angle
+    this.coverHinge.updateMatrixWorld(true)
+    const coverReach = new this.THREE.Box3().setFromObject(this.coverHinge).expandByScalar(Math.max(...this.size.toArray()) * STRAFE_MARGIN)
+    this.strafeBounds = this.boxReach.clone().union(coverReach)
+  }
+
   #loadDetail() {
     if (this.detailRequested || !this.renderer) return
     this.detailRequested = true
@@ -197,20 +287,21 @@ export default class extends Controller {
     const loader = new THREE.TextureLoader()
     const anisotropy = this.renderer.capabilities.getMaxAnisotropy()
 
-    await Promise.all(FACE_ORDER.map(async (face, index) => {
+    await Promise.all(Object.keys(this.materials).map(async (face) => {
       const url = urls[face]
       if (!url) return
 
       try {
         const texture = await loader.loadAsync(url)
-        if (!this.materials) return texture.dispose()
+        const material = this.materials?.[face]
+        if (!material) return texture.dispose()
 
         texture.colorSpace = THREE.SRGBColorSpace
         texture.anisotropy = anisotropy
-        this.materials[index].map?.dispose()
-        this.materials[index].map = texture
-        this.materials[index].color.set(0xffffff)
-        this.materials[index].needsUpdate = true
+        material.map?.dispose()
+        material.map = texture
+        material.color.set(0xffffff)
+        material.needsUpdate = true
       } catch (error) {
         console.warn(`Box viewer could not load the ${face} photo`, error)
       }
@@ -219,6 +310,7 @@ export default class extends Controller {
 
   #render() {
     if (this.animation) this.#stepAnimation()
+    if (this.coverAnimation) this.#stepCover()
     this.controls.update()
     this.#keepInBounds()
     this.renderer.render(this.scene, this.camera)
@@ -244,34 +336,35 @@ export default class extends Controller {
     this.controls.update()
   }
 
-  #moveCamera(direction, distance) {
+  #moveCamera(direction, distance, target = new this.THREE.Vector3()) {
     if (!this.camera) return
 
-    const to = new this.THREE.Vector3(...direction).normalize().multiplyScalar(distance)
+    const offset = new this.THREE.Vector3(...direction).normalize().multiplyScalar(distance)
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      this.camera.position.copy(to)
-      this.controls.target.set(0, 0, 0)
+      this.camera.position.copy(target).add(offset)
+      this.controls.target.copy(target)
       return
     }
 
     this.animation = {
-      fromPosition: this.camera.position.clone(),
-      toPosition: to,
+      fromOffset: this.camera.position.clone().sub(this.controls.target),
+      toOffset: offset,
       fromTarget: this.controls.target.clone(),
+      toTarget: target,
       startedAt: performance.now(),
       duration: 450
     }
   }
 
   #stepAnimation() {
-    const { fromPosition, toPosition, fromTarget, startedAt, duration } = this.animation
+    const { fromOffset, toOffset, fromTarget, toTarget, startedAt, duration } = this.animation
     const progress = Math.min((performance.now() - startedAt) / duration, 1)
     const eased = 1 - Math.pow(1 - progress, 3)
 
     // Swing around the box rather than through it.
-    const length = fromPosition.length() + (toPosition.length() - fromPosition.length()) * eased
-    this.camera.position.copy(fromPosition).lerp(toPosition, eased).setLength(length)
-    this.controls.target.copy(fromTarget).lerp(new this.THREE.Vector3(), eased)
+    const length = fromOffset.length() + (toOffset.length() - fromOffset.length()) * eased
+    this.controls.target.copy(fromTarget).lerp(toTarget, eased)
+    this.camera.position.copy(fromOffset).lerp(toOffset, eased).setLength(length).add(this.controls.target)
 
     if (progress === 1) this.animation = null
   }
@@ -336,14 +429,22 @@ export default class extends Controller {
     this.resizeObserver?.disconnect()
     this.renderer?.setAnimationLoop(null)
     this.controls?.dispose()
-    this.materials?.forEach((material) => { material.map?.dispose(); material.dispose() })
+    Object.values(this.materials ?? {}).forEach((material) => { material.map?.dispose(); material.dispose() })
     this.geometry?.dispose()
+    this.coverGeometry?.dispose()
+    this.coverEdgeMaterial?.dispose()
     this.renderer?.domElement.remove()
     this.renderer?.dispose()
 
     this.stageTarget.querySelector(".box-cover")?.removeAttribute("hidden")
     if (this.hasToolbarTarget) this.toolbarTarget.hidden = true
+    if (this.hasCoverButtonTarget) {
+      this.coverButtonTarget.setAttribute("aria-pressed", "false")
+      this.coverButtonTarget.textContent = "Open cover"
+    }
     this.renderer = this.controls = this.materials = this.geometry = this.camera = this.scene = null
+    this.coverHinge = this.coverGeometry = this.coverEdgeMaterial = this.coverAnimation = this.animation = null
+    this.coverOpen = false
     this.detailRequested = false
   }
 }

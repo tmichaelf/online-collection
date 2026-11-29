@@ -157,6 +157,17 @@
     </div>
   </fieldset>
 
+  <fieldset class="title-form__faces">
+    <legend>Inside the front cover (optional)</legend>
+    <p class="field__hint">For boxes whose front cover opens like a book. Inner left is the back of the opened cover, and inner right is the panel behind it. With either one, the 3D box gets an Open cover button.</p>
+
+    <div class="face-grid">
+      <% Title::COVER_FACES.each do |face| %>
+        <%= render Admin::FaceUploadComponent.new(form: form, face: face) %>
+      <% end %>
+    </div>
+  </fieldset>
+
   <fieldset class="title-form__dimensions">
     <legend>Box size (optional)</legend>
     <p class="field__hint">Measured in millimetres. Leave blank and the 3D box will take its shape from the front and side photos.</p>

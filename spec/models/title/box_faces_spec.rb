@@ -23,6 +23,24 @@ RSpec.describe Title::BoxFaces, type: :model do
     expect(title.missing_faces).to eq(%w[ back top bottom right ])
   end
 
+  it "has optional photos of the inside of a flip-open front cover" do
+    expect(Title::COVER_FACES).to eq(%w[ inner_left inner_right ])
+    expect(Title.face_label("inner_left")).to eq("Inner left")
+    expect(Title.face_label("inner_right")).to eq("Inner right")
+  end
+
+  it "includes the inside of the cover in the attached photos but never counts it as missing" do
+    title = create(:title, front_image: image_upload("front.png"), inner_right_image: image_upload("front.png"))
+    expect(title.attached_faces).to eq(%w[ front inner_right ])
+    expect(title.missing_faces).to eq(%w[ back top bottom left right ])
+  end
+
+  it "has a flip cover once either inside photo is attached" do
+    expect(create(:title, front_image: image_upload("front.png"))).not_to be_flip_cover
+    expect(create(:title, inner_left_image: image_upload("front.png"))).to be_flip_cover
+    expect(create(:title, inner_right_image: image_upload("front.png"))).to be_flip_cover
+  end
+
   describe "validation" do
     it "accepts JPEG, PNG and WebP images" do
       expect(build(:title, front_image: image_upload("front.png"))).to be_valid
@@ -36,6 +54,12 @@ RSpec.describe Title::BoxFaces, type: :model do
       title = build(:title, back_image: image_upload("notes.txt", content_type: "text/plain"))
       expect(title).not_to be_valid
       expect(title.errors[:back_image]).to include("must be a JPEG, PNG, WebP or TIFF image")
+    end
+
+    it "checks the inside of the cover too" do
+      title = build(:title, inner_left_image: image_upload("notes.txt", content_type: "text/plain"))
+      expect(title).not_to be_valid
+      expect(title.errors[:inner_left_image]).to include("must be a JPEG, PNG, WebP or TIFF image")
     end
 
     it "rejects files over the size limit" do

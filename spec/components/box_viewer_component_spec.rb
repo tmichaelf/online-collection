@@ -40,6 +40,25 @@ RSpec.describe BoxViewerComponent, type: :component do
     expect(page).to have_css("button[data-action='box-viewer#toggleStrafe'][aria-pressed='false']", text: "Strafe", visible: :all)
   end
 
+  it "opens the front cover when the inside has been photographed" do
+    title = create(:title, front_image: upload("front.png"), inner_left_image: upload("front.png"), inner_right_image: upload("front.png"))
+    render_inline(described_class.new(title: title))
+
+    viewer = page.find("[data-controller='box-viewer']")
+    expect(viewer["data-box-viewer-flip-cover-value"]).to eq("true")
+    expect(JSON.parse(viewer["data-box-viewer-textures-value"]).keys).to eq(%w[ front inner_left inner_right ])
+    expect(JSON.parse(viewer["data-box-viewer-detail-textures-value"]).keys).to eq(%w[ front inner_left inner_right ])
+    expect(page).to have_css("button[data-action='box-viewer#toggleCover'][aria-pressed='false']", text: "Open cover", visible: :all)
+  end
+
+  it "has no cover button for boxes that don't open" do
+    title = create(:title, front_image: upload("front.png"))
+    render_inline(described_class.new(title: title))
+
+    expect(page.find("[data-controller='box-viewer']")["data-box-viewer-flip-cover-value"]).to eq("false")
+    expect(page).not_to have_button("Open cover", visible: :all)
+  end
+
   it "renders nothing without a front photo" do
     render_inline(described_class.new(title: build(:title)))
     expect(page).not_to have_css(".box-viewer")

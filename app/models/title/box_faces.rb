@@ -1,8 +1,17 @@
-# The six scanned sides of a title's box, and the box proportions worked out from them.
+# The six scanned sides of a title's box, the inside of its flip-open front cover
+# when it has one, and the box proportions worked out from them.
 module Title::BoxFaces
   extend ActiveSupport::Concern
 
   FACES = %w[ front back top bottom left right ].freeze
+
+  # Many big boxes have a front cover that opens like a book, hinged on its left edge.
+  # inner_left is the back of the opened cover and inner_right the panel it reveals.
+  # Both are optional and don't count towards a complete set of box photos.
+  COVER_FACES = %w[ inner_left inner_right ].freeze
+
+  # Every photo a title can have, in the order the archive shows them.
+  SCANNED_FACES = (FACES + COVER_FACES).freeze
   CONTENT_TYPES = %w[ image/jpeg image/png image/webp image/tiff ].freeze
   FILE_EXTENSIONS = %w[ .jpg .jpeg .png .webp .tif .tiff ].freeze
 
@@ -33,7 +42,7 @@ module Title::BoxFaces
   DEFAULT_DIMENSIONS = { width: 230, height: 290, depth: 60 }.freeze
 
   included do
-    FACES.each do |face|
+    SCANNED_FACES.each do |face|
       has_one_attached :"#{face}_image" do |attachable|
         VARIANTS.each { |name, transformations| attachable.variant name, **transformations, preprocessed: true }
       end
@@ -41,7 +50,7 @@ module Title::BoxFaces
 
     validate :box_face_images_are_acceptable
 
-    scope :with_attached_faces, -> { includes(FACES.map { |face| { "#{face}_image_attachment": :blob } }) }
+    scope :with_attached_faces, -> { includes(SCANNED_FACES.map { |face| { "#{face}_image_attachment": :blob } }) }
   end
 
   class_methods do
@@ -50,7 +59,7 @@ module Title::BoxFaces
     end
 
     def face_label(face)
-      { "left" => "Left side", "right" => "Right side" }.fetch(face, face.capitalize)
+      { "left" => "Left side", "right" => "Right side" }.fetch(face) { face.humanize }
     end
   end
 
@@ -58,12 +67,20 @@ module Title::BoxFaces
     public_send(self.class.face_attribute(face))
   end
 
+  # Every attached photo, the inside of the cover included.
   def attached_faces
-    FACES.select { |face| face_image(face).attached? }
+    SCANNED_FACES.select { |face| face_image(face).attached? }
   end
 
+  # Sides of the box still to be photographed. The inside of a cover is never missing,
+  # since most boxes don't open.
   def missing_faces
     FACES - attached_faces
+  end
+
+  # Whether the 3D box can open its front cover to show what's inside.
+  def flip_cover?
+    COVER_FACES.any? { |face| face_image(face).attached? }
   end
 
   def face_scans
@@ -123,7 +140,7 @@ module Title::BoxFaces
     end
 
     def box_face_images_are_acceptable
-      FACES.each do |face|
+      SCANNED_FACES.each do |face|
         attribute = self.class.face_attribute(face)
         image = face_image(face)
         next unless image.attached? && attachment_changes.key?(attribute.to_s)
