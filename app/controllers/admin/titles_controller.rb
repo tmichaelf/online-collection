@@ -13,7 +13,7 @@ class Admin::TitlesController < Admin::BaseController
     @title = Title.new(title_params)
 
     if @title.save
-      redirect_to edit_admin_title_path(@title), notice: "Title created. Add any missing box photos below."
+      redirect_to edit_admin_title_path(@title), flash: { title_added: true }
     else
       render :new, status: :unprocessable_content
     end

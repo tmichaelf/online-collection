@@ -3,7 +3,7 @@
      data-action="keydown->title-lookup#navigate focusout->title-lookup#closeOnBlur">
   <%= form.label :name %>
   <div class="title-lookup__control">
-    <%= form.text_field :name, required: true, autocomplete: "off", spellcheck: false, role: "combobox",
+    <%= form.text_field :name, required: true, autofocus: true, autocomplete: "off", spellcheck: false, role: "combobox",
           aria: { autocomplete: "list", expanded: "false", controls: "title-lookup-results", describedby: "title-lookup-hint" },
           data: { title_lookup_target: "input", action: "input->title-lookup#search" } %>
     <ul id="title-lookup-results" class="title-lookup__results" role="listbox" aria-label="Matching games" hidden
