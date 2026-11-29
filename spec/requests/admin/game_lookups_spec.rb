@@ -28,7 +28,7 @@ RSpec.describe "Admin game lookups", type: :request do
     it "says when nothing matches" do
       allow(GameMetadata).to receive(:search).and_return([])
       get admin_game_lookups_path(q: "Zzyzx")
-      expect(response.body).to include("No games found for “Zzyzx”.")
+      expect(response.body).to include("No games found for “Zzyzx”.", "fill in the rest by hand")
     end
 
     it "says when the game databases can't be reached" do

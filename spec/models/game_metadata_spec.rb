@@ -17,12 +17,14 @@ RSpec.describe GameMetadata do
   context "with IGDB keys" do
     before { with_igdb_keys }
 
-    it "prefers IGDB" do
-      igdb_doom = doom.with(id: "igdb-673", source: "IGDB")
-      allow(GameMetadata::Igdb).to receive(:search).and_return([ igdb_doom ])
-      expect(GameMetadata::Wikidata).not_to receive(:search)
+    it "lists IGDB's matches first, then games only Wikidata has" do
+      igdb_doom = doom.with(id: "igdb-673", source: "IGDB", release_year: 1993)
+      wikidata_doom = doom.with(release_year: 1993)
+      heretic = GameMetadata::Game.new(id: "wikidata-Q1", source: "Wikidata", name: "Heretic", release_year: 1994)
+      allow(GameMetadata::Igdb).to receive(:search).with("Doom").and_return([ igdb_doom ])
+      allow(GameMetadata::Wikidata).to receive(:search).with("Doom").and_return([ wikidata_doom, heretic ])
 
-      expect(described_class.search("Doom")).to eq([ igdb_doom ])
+      expect(described_class.search("Doom")).to eq([ igdb_doom, heretic ])
     end
 
     it "falls back to Wikidata when IGDB fails or finds nothing" do
@@ -33,6 +35,25 @@ RSpec.describe GameMetadata do
 
       allow(GameMetadata::Igdb).to receive(:search).and_return([])
       expect(described_class.search("Doom")).to eq([ doom ])
+    end
+
+    it "searches for the core name when the name on the box finds little" do
+      box_name = "Scholastic's The Magic School Bus Bonus Pack, Series 2"
+      explores = GameMetadata::Game.new(id: "igdb-1", source: "IGDB", name: "The Magic School Bus Explores Inside the Earth", release_year: 1996)
+      allow(GameMetadata::Igdb).to receive(:search).with(box_name).and_return([])
+      allow(GameMetadata::Igdb).to receive(:search).with("The Magic School Bus").and_return([ explores ])
+      allow(GameMetadata::Wikidata).to receive(:search).and_return([])
+
+      expect(described_class.search(box_name)).to eq([ explores ])
+    end
+
+    it "doesn't search for the core name when the name as typed finds plenty" do
+      games = Array.new(5) { |index| doom.with(id: "igdb-#{index}", name: "Ultima #{index}") }
+      allow(GameMetadata::Igdb).to receive(:search).with("Ultima Collection").and_return(games)
+      allow(GameMetadata::Wikidata).to receive(:search).and_return([])
+
+      expect(described_class.search("Ultima Collection")).to eq(games)
+      expect(GameMetadata::Igdb).not_to have_received(:search).with("Ultima")
     end
 
     it "raises when every source fails" do

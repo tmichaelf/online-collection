@@ -10,26 +10,35 @@ module GameMetadata::Wikidata
   LINKED_PROPERTIES = [ PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES, GAME_MODE, ENGINE, DESIGNER, COMPOSER ].freeze
   DAY_PRECISION = 11
 
-  # Video game, expansion pack, and free or open-source video game.
-  GAME_CLASSES = %w[ Q7889 Q209163 Q21125433 ].freeze
-  GAME_DESCRIPTION = /\b(video|computer) game\b|expansion pack/i
+  # Video game, expansion pack, free or open-source video game, and video game compilation.
+  GAME_CLASSES = %w[ Q7889 Q209163 Q21125433 Q16070115 ].freeze
+  GAME_DESCRIPTION = /\b(video|computer) games?\b|expansion pack|game compilation/i
 
   class << self
     def key = "wikidata"
     def label = "Wikidata"
     def available? = true
 
+    # Label and alias matches (which also catch a name still being typed) come first, then
+    # games whose label merely contains every word, such as "Scholastic's The Magic School Bus:
+    # Space Exploration Game" for "Magic School Bus".
     def search(query)
-      found = api(action: "wbsearchentities", search: query, language: "en", uselang: "en", type: "item", limit: 20).fetch("search", [])
-      return [] if found.empty?
+      labelled = api(action: "wbsearchentities", search: query, language: "en", uselang: "en", type: "item", limit: 20).fetch("search", [])
+      ids = (labelled.map { |match| match["id"] } + full_text_search(query)).uniq
+      return [] if ids.empty?
 
-      entities = entities(found.map { |match| match["id"] }, props: "claims|labels|descriptions")
-      found.filter_map do |match|
-        entity = entities[match["id"]]
-        next unless entity && game?(entity, match["description"])
+      entities = entities(ids.first(50), props: "claims|labels|descriptions")
+      descriptions = labelled.to_h { |match| [ match["id"], match["description"] ] }
 
-        GameMetadata::Game.new(id: "#{key}-#{match["id"]}", source: label, name: match["label"] || label_of(entity),
-          release_year: release_year(entity), hint: match["description"]&.upcase_first)
+      ids.filter_map do |id|
+        entity = entities[id]
+        description = descriptions[id] || entity&.dig("descriptions", "en", "value")
+        next unless entity && game?(entity, description)
+
+        name = labelled.find { |match| match["id"] == id }&.dig("label") || label_of(entity)
+        next if name.blank?
+
+        GameMetadata::Game.new(id: "#{key}-#{id}", source: label, name:, release_year: release_year(entity), hint: description&.upcase_first)
       end.first(10)
     end
 
@@ -65,6 +74,16 @@ module GameMetadata::Wikidata
     end
 
     private
+      # Items that are games and contain every word of +query+, via the site's full-text search.
+      def full_text_search(query)
+        words = query.gsub(/[^[:alnum:]'’ ]/, " ").squish
+        return [] if words.blank?
+
+        classes = GAME_CLASSES.map { |game_class| "#{INSTANCE_OF}=#{game_class}" }.join("|")
+        api(action: "query", list: "search", srsearch: "#{words} haswbstatement:#{classes}", srnamespace: 0, srlimit: 20, srprop: "")
+          .dig("query", "search").to_a.filter_map { |match| match["title"] if match["title"].to_s.match?(/\AQ\d+\z/) }
+      end
+
       def api(**params)
         connection.get API_URL, params: { format: "json", **params }
       end
