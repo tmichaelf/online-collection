@@ -2,7 +2,7 @@ class Admin::TitlesController < Admin::BaseController
   before_action :set_title, only: %i[ edit update destroy ]
 
   def index
-    @titles = Title.alphabetical.with_attached_faces
+    @titles = Title.alphabetical.with_attached_faces.with_rich_text_admin_notes
   end
 
   def new
@@ -51,6 +51,7 @@ class Admin::TitlesController < Admin::BaseController
         :critic_score, :critic_review_count,
         :wikidata_id, :igdb_url, :wikipedia_url,
         :box_width_mm, :box_height_mm, :box_depth_mm,
+        :admin_notes,
         *Title::SCANNED_FACES.map { |face| Title.face_attribute(face) }
       ])
     end
