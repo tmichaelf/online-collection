@@ -36,7 +36,7 @@ RSpec.describe "Admin users", type: :request do
 
     it "shows errors for invalid details" do
       patch admin_user_path(collector), params: { user: { username: "michael" } }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Username has already been taken")
     end
 

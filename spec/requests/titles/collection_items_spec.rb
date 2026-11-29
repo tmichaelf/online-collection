@@ -18,7 +18,7 @@ RSpec.describe "Collection items", type: :request do
       }.to change { user.collection_items.count }.by(1)
       expect(user.collection_items.last).to be_sealed
       expect(user.collection_items.last.title).to eq(title)
-      expect(response).to redirect_to(title_path(title))
+      expect(response).to redirect_to(polymorphic_path(title))
     end
 
     it "won't add the same title twice" do
@@ -26,7 +26,7 @@ RSpec.describe "Collection items", type: :request do
       expect {
         post title_collection_item_path(title), params: { collection_item: { condition: "sealed" } }
       }.not_to change(CollectionItem, :count)
-      expect(response).to redirect_to(title_path(title))
+      expect(response).to redirect_to(polymorphic_path(title))
     end
 
     it "updates the condition" do
@@ -38,7 +38,7 @@ RSpec.describe "Collection items", type: :request do
     it "removes a title" do
       create(:collection_item, user: user, title: title)
       expect { delete title_collection_item_path(title) }.to change(CollectionItem, :count).by(-1)
-      expect(response).to redirect_to(title_path(title))
+      expect(response).to redirect_to(polymorphic_path(title))
     end
 
     it "can't change someone else's collection" do

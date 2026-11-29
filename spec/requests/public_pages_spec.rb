@@ -20,7 +20,7 @@ RSpec.describe "Public pages", type: :request do
     get titles_path
     expect(response.body).to include("Wing Commander")
 
-    get title_path(item.title)
+    get polymorphic_path(item.title)
     expect(response).to have_http_status(:ok)
   end
 

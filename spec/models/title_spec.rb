@@ -7,9 +7,11 @@ RSpec.describe Title, type: :model do
   it { is_expected.to validate_numericality_of(:critic_score).only_integer.is_in(0..100).allow_nil }
   it { is_expected.to validate_numericality_of(:box_depth_mm).only_integer.is_in(10..1000).allow_nil }
 
-  it "uses the id and a slug of the name in URLs" do
+  it "uses its id in URLs and has a slug of its name" do
     title = create(:title, name: "Ultima VII: The Black Gate")
-    expect(title.to_param).to eq("#{title.id}-ultima-vii-the-black-gate")
+    expect(title.to_param).to eq(title.id.to_s)
+    expect(title.slug).to eq("ultima-vii-the-black-gate")
+    expect(build(:title, name: "???").slug).to be_nil
   end
 
   it "takes the release year from a full release date" do

@@ -1,7 +1,8 @@
 # Refreshes an existing title's game details from the game databases. new looks the game up
 # and shows what would change (or asks which game it is); create saves the fields ticked.
 class Admin::Titles::MetadataRefreshesController < Admin::BaseController
-  before_action :set_title
+  include TitleScoped
+
 
   def new
     @refresh = Title::MetadataRefresh.new(@title, game_id: params[:game_id])
@@ -30,9 +31,6 @@ class Admin::Titles::MetadataRefreshesController < Admin::BaseController
       name.match?(/\A[A-Z]{2}/) ? name : name.downcase
     end
 
-    def set_title
-      @title = Title.find(params.expect(:title_id))
-    end
 
     def updated_notice(refresh)
       return "Nothing was changed." if refresh.applied.empty?
