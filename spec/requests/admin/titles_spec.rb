@@ -24,6 +24,20 @@ RSpec.describe "Admin titles", type: :request do
       expect(response.body).to include(%(action="/admin/titles/#{Title.last.to_param}"))
     end
 
+    it "lists only the titles with a to-do item" do
+      create(:title, name: "Wing Commander", front_image: front)
+      create(:title, name: "Ultima VII", genre: nil)
+
+      get admin_titles_path(needs: "photos")
+      expect(response.body).to include("Missing box photos")
+      expect(response.body).to include("missing back, top, bottom, left side, and right side")
+
+      get admin_titles_path(needs: "genre")
+      expect(response.body).to include("Ultima VII")
+      expect(response.body).not_to include("Wing Commander")
+      expect(response.body).to include("Show all titles")
+    end
+
     it "creates a title with box photos" do
       expect {
         post admin_titles_path, params: { title: { name: "Ultima VII", release_year: 1992, front_image: front, left_image: fixture_file_upload("side.png", "image/png") } }

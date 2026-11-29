@@ -18,11 +18,22 @@ RSpec.describe "Admin dashboard", type: :request do
     expect(response).to have_http_status(:ok)
   end
 
-  it "lists titles that are missing photos" do
-    create(:title, name: "SimCity 2000")
+  it "shows collection stats and a to-do list" do
+    title = create(:title, name: "SimCity 2000", release_year: 1993, platform: "MS-DOS", publisher: nil)
+    create(:title, name: "Undated", release_year: nil)
+    create(:collection_item, title: title, condition: "sealed")
     sign_in_as create(:user, :admin)
+
     get admin_root_path
+
+    expect(response.body).to include("Photograph boxes")
+    expect(response.body).to include(admin_titles_path(needs: "photos"))
+    expect(response.body).to include(admin_titles_path(needs: "publisher"))
+    expect(response.body).to include("1990s")
+    expect(response.body).to include(titles_path(decade: 1990))
+    expect(response.body).to include("Undated")
+    expect(response.body).to include(titles_path(platform: "MS-DOS"))
+    expect(response.body).to include("Sealed")
     expect(response.body).to include("SimCity 2000")
-    expect(response.body).to include("missing front, back, top, bottom, left side, and right side")
   end
 end

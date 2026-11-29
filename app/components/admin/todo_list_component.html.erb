@@ -1,0 +1,34 @@
+<section class="todo-list" aria-labelledby="todo-list-heading">
+  <h2 id="todo-list-heading" class="todo-list__heading">To do</h2>
+
+  <% if tasks.any? %>
+    <ul class="todo-list__tasks">
+      <% tasks.each do |task| %>
+        <li class="todo-list__task">
+          <div class="todo-list__summary">
+            <% if task.need %>
+              <%= link_to task.label, helpers.admin_titles_path(needs: task.need), class: "todo-list__label" %>
+              <span class="todo-list__count"><%= titles_label(task.count) %></span>
+            <% else %>
+              <span class="todo-list__label"><%= task.label %></span>
+              <span class="todo-list__count"><%= pluralize(task.count, "gap") %></span>
+            <% end %>
+          </div>
+
+          <% if task.steps.any? %>
+            <ul class="todo-list__steps">
+              <% task.steps.each do |need, count| %>
+                <li>
+                  <%= link_to step_label(need), helpers.admin_titles_path(needs: need) %>
+                  <span class="muted"><%= titles_label(count) %></span>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="empty">Nothing to do. Every title is photographed, measured and filled in.</p>
+  <% end %>
+</section>

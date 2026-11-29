@@ -8,24 +8,59 @@
 <dl class="stat-list">
   <div>
     <dt>Titles</dt>
-    <dd><%= @title_count %></dd>
+    <dd><%= link_to number_with_delimiter(@title_count), admin_titles_path %></dd>
+  </div>
+  <div>
+    <dt>Fully photographed</dt>
+    <dd>
+      <%= number_with_delimiter(@fully_photographed_count) %>
+      <% if @title_count.positive? %>
+        <span class="stat-list__share"><%= number_to_percentage(@fully_photographed_count * 100.0 / @title_count, precision: 0) %></span>
+      <% end %>
+    </dd>
+  </div>
+  <div>
+    <dt>Flip-open covers</dt>
+    <dd><%= number_with_delimiter(@flip_cover_count) %></dd>
+  </div>
+  <div>
+    <dt>Copies held</dt>
+    <dd><%= number_with_delimiter(@copy_count) %></dd>
   </div>
   <div>
     <dt>Collectors</dt>
-    <dd><%= @user_count %></dd>
+    <dd><%= link_to number_with_delimiter(@user_count), admin_users_path %></dd>
   </div>
 </dl>
 
-<h2>Titles missing photos</h2>
-<% if @titles_missing_photos.any? %>
-  <ul>
-    <% @titles_missing_photos.each do |title| %>
-      <li>
-        <%= link_to title.name, edit_admin_title_path(title) %>
-        <span class="muted">missing <%= title.missing_faces.map { |face| Title.face_label(face).downcase }.to_sentence %></span>
-      </li>
+<div class="admin-dashboard">
+  <%= render Admin::TodoListComponent.new(need_counts: @need_counts) %>
+
+  <div class="admin-dashboard__tallies">
+    <%= render Admin::TallyComponent.new(heading: "Titles by decade", empty: "No release years yet.",
+          rows: @decade_counts.map { |decade, count| [ "#{decade}s", count, titles_path(decade: decade) ] } +
+                (@undated_count.positive? ? [ [ "Undated", @undated_count, admin_titles_path(needs: "release_year") ] ] : [])) %>
+
+    <%= render Admin::TallyComponent.new(heading: "Top platforms", empty: "No platforms yet.",
+          rows: @platform_counts.map { |platform, count| [ platform, count, titles_path(platform: platform) ] }) %>
+
+    <%= render Admin::TallyComponent.new(heading: "Copies by condition", empty: "Nobody has added a copy yet.",
+          rows: ConditionBadgeComponent::LABELS.filter_map { |condition, label| [ label, @condition_counts[condition] ] if @condition_counts[condition] }) %>
+  </div>
+
+  <section class="recent-titles" aria-labelledby="recent-titles-heading">
+    <h2 id="recent-titles-heading">Recently added</h2>
+    <% if @recent_titles.any? %>
+      <ul class="recent-titles__list">
+        <% @recent_titles.each do |title| %>
+          <li>
+            <%= link_to title.name, edit_admin_title_path(title) %>
+            <span class="muted"><%= time_ago_in_words(title.created_at) %> ago</span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="empty">No titles yet. <%= link_to "Add the first one", new_admin_title_path %>.</p>
     <% end %>
-  </ul>
-<% else %>
-  <p class="empty">Every title has all six photos.</p>
-<% end %>
+  </section>
+</div>

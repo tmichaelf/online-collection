@@ -56,3 +56,18 @@
 .metadata-refresh__candidates { margin-top: 2rem; }
 .metadata-refresh__candidates ul { display: grid; gap: 0.5rem; padding-left: 1.25rem; }
 .metadata-refresh__year, .metadata-refresh__hint { margin-left: 0.5rem; color: var(--color-muted); font-size: 0.9rem; }
+
+.stat-list dd a { color: inherit; text-decoration: none; }
+.stat-list dd a:hover { color: #fff; }
+.stat-list__share { margin-left: 0.4rem; font-size: 0.95rem; color: var(--color-muted); text-shadow: none; }
+
+.admin-dashboard { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; align-items: start; }
+.admin-dashboard__tallies { display: grid; gap: 2rem; }
+.admin-dashboard .recent-titles { grid-column: 1 / -1; }
+.recent-titles h2 { margin-top: 0; }
+.recent-titles__list { display: grid; gap: 0.35rem; padding-left: 1.25rem; }
+.recent-titles__list .muted { margin-left: 0.5rem; font-size: 0.9rem; }
+@media (max-width: 800px) { .admin-dashboard { grid-template-columns: minmax(0, 1fr); } }
+
+.admin-filter { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; margin: 0 0 1rem; }
+.admin-table__missing { display: block; font-size: 0.85rem; }
