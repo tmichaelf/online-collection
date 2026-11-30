@@ -1,0 +1,17 @@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="application-name" content="Big Box Archive">
+<%# Pages outside the admin area use Turbo Drive; arriving here from one loads the page in full, with these scripts. %>
+<meta name="turbo-visit-control" content="reload">
+<%= csrf_meta_tags %>
+<%= csp_meta_tag %>
+
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+
+<%# The archive's own stylesheets. ActiveAdmin's Tailwind build isn't used: pages/active_admin.css styles its markup. %>
+<%= stylesheet_link_tag :app %>
+<%= javascript_importmap_tags %>
+<%= javascript_import_module_tag "active_admin" %>
+<%# The rich text editor for admin notes. Public pages only show the saved notes, so they skip it. %>
+<%= javascript_import_module_tag "trix" %>
+<%= javascript_import_module_tag "@rails/actiontext" %>

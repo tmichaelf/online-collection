@@ -21,18 +21,18 @@ RSpec.describe "Admin titles", type: :request do
       get admin_titles_path
       expect(response.body).to include("Wing Commander")
       expect(response.body).to include("1 of 6")
-      expect(response.body).to include(%(action="/admin/titles/#{Title.last.to_param}"))
+      expect(response.body).to include(%(data-method="delete" href="/admin/titles/#{Title.last.to_param}"))
     end
 
     it "lists only the titles with a to-do item" do
       create(:title, name: "Wing Commander", front_image: front)
       create(:title, name: "Ultima VII", genre: nil)
 
-      get admin_titles_path(needs: "photos")
+      get admin_titles_path(q: { needing: "photos" })
       expect(response.body).to include("Missing box photos")
       expect(response.body).to include("missing back, top, bottom, left side, and right side")
 
-      get admin_titles_path(needs: "genre")
+      get admin_titles_path(q: { needing: "genre" })
       expect(response.body).to include("Ultima VII")
       expect(response.body).not_to include("Wing Commander")
       expect(response.body).to include("Show all titles")

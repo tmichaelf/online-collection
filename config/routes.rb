@@ -15,14 +15,15 @@ Rails.application.routes.draw do
   # The collectors directory (index) is hidden for now; add :index back to restore it.
   resources :collectors, only: :show, param: :username
 
-  namespace :admin do
-    root "dashboard#show"
+  # The admin area is ActiveAdmin: app/admin registers the dashboard, titles, users and
+  # the metadata refresh page (GET /admin/titles/:title_id/metadata_refresh).
+  ActiveAdmin.routes(self)
 
-    resources :titles, except: :show do
+  namespace :admin do
+    resources :titles, only: [] do
       resources :faces, only: :destroy, module: :titles, param: :face
-      resource :metadata_refresh, only: %i[ new create ], module: :titles
+      post :metadata_refresh, to: "metadata_refresh#create"
     end
-    resources :users, only: %i[ index edit update destroy ]
     resources :game_lookups, only: %i[ index show ]
   end
 

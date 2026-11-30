@@ -7,7 +7,7 @@
         <li class="todo-list__task">
           <div class="todo-list__summary">
             <% if task.need %>
-              <%= link_to task.label, helpers.admin_titles_path(needs: task.need), class: "todo-list__label" %>
+              <%= link_to task.label, helpers.admin_titles_path(q: { needing: task.need }), class: "todo-list__label" %>
               <span class="todo-list__count"><%= titles_label(task.count) %></span>
             <% else %>
               <span class="todo-list__label"><%= task.label %></span>
@@ -19,7 +19,7 @@
             <ul class="todo-list__steps">
               <% task.steps.each do |need, count| %>
                 <li>
-                  <%= link_to step_label(need), helpers.admin_titles_path(needs: need) %>
+                  <%= link_to step_label(need), helpers.admin_titles_path(q: { needing: need }) %>
                   <span class="muted"><%= titles_label(count) %></span>
                 </li>
               <% end %>

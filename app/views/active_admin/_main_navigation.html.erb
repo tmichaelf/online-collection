@@ -1,0 +1,8 @@
+<%# ActiveAdmin's menu (Dashboard, Titles, Users), drawn as the archive's admin tab bar. %>
+<nav class="admin-nav" aria-label="Admin">
+  <% current_menu.items(self).each do |item| %>
+    <% url = item.url(self) %>
+    <% next if url.blank? %>
+    <%= link_to item.label(self), url, item.html_options.merge(aria: { current: (current_menu_item?(item) ? "page" : nil) }) %>
+  <% end %>
+</nav>
