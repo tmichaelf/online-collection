@@ -1,14 +1,20 @@
-# The six scanned sides of a title's box, the inside of its flip-open front cover
+# The six scanned sides of a title's box, the inside of its opening front cover
 # when it has one, and the box proportions worked out from them.
 module Title::BoxFaces
   extend ActiveSupport::Concern
 
   FACES = %w[ front back top bottom left right ].freeze
 
-  # Many big boxes have a front cover that opens like a book, hinged on its left edge.
-  # inner_left is the back of the opened cover and inner_right the panel it reveals.
-  # Both are optional and don't count towards a complete set of box photos.
-  COVER_FACES = %w[ inner_left inner_right ].freeze
+  # Many big boxes have a front cover that opens. Most open sideways like a book, hinged
+  # on the left edge: inner_left is the back of the opened cover and inner_right the panel
+  # it reveals. Some flip up, hinged on the top edge: inner_top is the back of the lifted
+  # cover and inner_bottom the panel below it. All are optional and don't count towards
+  # a complete set of box photos.
+  FLIP_COVER_FACES = {
+    side: %w[ inner_left inner_right ].freeze,
+    up: %w[ inner_top inner_bottom ].freeze
+  }.freeze
+  COVER_FACES = FLIP_COVER_FACES.values.flatten.freeze
 
   # Every photo a title can have, in the order the archive shows them.
   SCANNED_FACES = (FACES + COVER_FACES).freeze
@@ -51,14 +57,27 @@ module Title::BoxFaces
     validate :box_face_images_are_acceptable
 
     scope :with_attached_faces, -> { includes(SCANNED_FACES.map { |face| { "#{face}_image_attachment": :blob } }) }
-    scope :with_flip_cover, -> {
-      where(id: ActiveStorage::Attachment.where(record_type: name, name: COVER_FACES.map { |face| face_attribute(face).to_s }).select(:record_id))
-    }
+    # Titles whose 3D box opens: any photo of the inside of a book-style cover, or both
+    # photos of a flip-up one.
+    scope :with_flip_cover, -> { where(id: side_flip_cover_title_ids).or(where(id: up_flip_cover_title_ids)) }
+    scope :with_flip_up_cover, -> { where(id: up_flip_cover_title_ids) }
   end
 
   class_methods do
     def face_attribute(face)
       :"#{face}_image"
+    end
+
+    def side_flip_cover_title_ids
+      ActiveStorage::Attachment.where(record_type: base_class.name, name: FLIP_COVER_FACES[:side].map { |face| face_attribute(face).to_s }).select(:record_id)
+    end
+
+    def up_flip_cover_title_ids
+      ActiveStorage::Attachment
+        .where(record_type: base_class.name, name: FLIP_COVER_FACES[:up].map { |face| face_attribute(face).to_s })
+        .group(:record_id)
+        .having("COUNT(DISTINCT active_storage_attachments.name) = ?", FLIP_COVER_FACES[:up].size)
+        .select(:record_id)
     end
 
     def face_label(face)
@@ -81,9 +100,22 @@ module Title::BoxFaces
     FACES - attached_faces
   end
 
-  # Whether the 3D box can open its front cover to show what's inside.
+  # How the 3D box's front cover opens to show what's inside: :up once both photos of a
+  # flip-up cover are in, :side with either photo of a book-style cover, otherwise nil.
+  # A title with both sets opens upwards, since the flip-up pair is only used deliberately.
+  def flip_cover
+    if FLIP_COVER_FACES[:up].all? { |face| face_image(face).attached? } then :up
+    elsif FLIP_COVER_FACES[:side].any? { |face| face_image(face).attached? } then :side
+    end
+  end
+
   def flip_cover?
-    COVER_FACES.any? { |face| face_image(face).attached? }
+    flip_cover.present?
+  end
+
+  # The photos the 3D box uses: the sides, plus the inside of the cover that opens.
+  def viewer_faces
+    attached_faces & (FACES + FLIP_COVER_FACES.fetch(flip_cover, []))
   end
 
   def face_scans

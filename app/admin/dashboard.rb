@@ -20,6 +20,7 @@ ActiveAdmin.register_page "Dashboard" do
         @need_counts = Title.need_counts
         @fully_photographed_count = @title_count - @need_counts["photos"]
         @flip_cover_count = Title.with_flip_cover.count
+        @flip_up_cover_count = Title.with_flip_up_cover.count
         @decade_counts = Title.where.not(release_year: nil).group(Arel.sql("(release_year / 10) * 10")).order(Arel.sql("(release_year / 10) * 10")).count
         @undated_count = @need_counts["release_year"]
         @platform_counts = Title.where.not(platform: [ nil, "" ]).group(:platform).order(count_all: :desc, platform: :asc).limit(8).count

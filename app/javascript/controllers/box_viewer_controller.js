@@ -15,8 +15,12 @@ const HOME_DIRECTION = [ 0.45, 0.25, 1 ]
 // BoxGeometry orders its faces +x, -x, +y, -y, +z, -z.
 const FACE_ORDER = [ "right", "left", "top", "bottom", "front", "back" ]
 
-// The inside of a flip-open front cover: the back of the cover, and the panel it reveals.
-const COVER_FACES = [ "inner_left", "inner_right" ]
+// The inside of an opening front cover: the back of the cover, and the panel it reveals.
+// A side cover opens like a book from the left edge; an up cover lifts from the top edge.
+const COVER_FACES = {
+  side: [ "inner_left", "inner_right" ],
+  up:   [ "inner_top", "inner_bottom" ]
+}
 
 const BLANK_FACE_COLOR = 0x1c2733
 
@@ -32,8 +36,8 @@ const STRAFE_STEP = 0.06
 // How far past the box's edges the view can drift, as a share of its size, so the box can't be lost off screen.
 const STRAFE_MARGIN = 0.1
 
-// The front cover is a thin board hinged on the box's front left edge. Open, it lies
-// almost flat to the left, a little short of 180 degrees, so it still reads as a cover.
+// The front cover is a thin board hinged on the box's front left or top edge. Open, it lies
+// almost flat to the left or above, a little short of 180 degrees, so it still reads as a cover.
 const COVER_THICKNESS = 0.008
 const COVER_OPEN_ANGLE = Math.PI * 0.94
 const COVER_DURATION = 900
@@ -41,9 +45,14 @@ const COVER_DURATION = 900
 // The cover's cut edges are plain card.
 const COVER_EDGE_COLOR = 0xe2dccf
 
-// Where the camera sits to look at an open cover, centred on the hinge so both panels fit.
+// Where the camera sits to look at an open side cover, centred on the hinge so both panels fit.
 const OPEN_COVER_DIRECTION = [ 0, 0.18, 1 ]
 const OPEN_COVER_DISTANCE = 1.15
+
+// A lifted cover stands twice the box's height, so the camera backs off until both panels fit,
+// looking on from a little to the right so it still reads as a box.
+const OPEN_UP_COVER_DIRECTION = [ 0.22, 0, 1 ]
+const OPEN_UP_COVER_MARGIN = 1.3
 
 const STRAFE_KEYS = {
   ArrowLeft:  [ -1, 0 ],
@@ -60,12 +69,14 @@ const STRAFE_KEYS = {
 // view can travel across a face. The Strafe button makes a plain drag strafe; right-drag,
 // shift-drag, a two-finger drag and the arrow keys strafe at any time.
 //
-// A box with photos of the inside of its front cover (inner_left and inner_right) gets a
-// separate cover board carrying the front photo, hinged on the left edge. Opening it shows
-// inner_left on the back of the cover and inner_right on the panel behind.
+// A box with photos of the inside of its front cover gets a separate cover board carrying
+// the front photo. A side cover (inner_left and inner_right) is hinged on the left edge, and
+// opening it shows inner_left on the back of the cover and inner_right on the panel behind.
+// An up cover (inner_top and inner_bottom) is hinged on the top edge and lifts to show
+// inner_top on the back of the cover and inner_bottom on the panel below.
 export default class extends Controller {
   static targets = [ "stage", "status", "toolbar", "spinButton", "strafeButton", "fullscreenButton", "coverButton", "coverIcon" ]
-  static values = { textures: Object, detailTextures: Object, dimensions: Object, flipCover: Boolean }
+  static values = { textures: Object, detailTextures: Object, dimensions: Object, flipCover: String }
 
   async connect() {
     try {
@@ -178,15 +189,16 @@ export default class extends Controller {
     rimLight.position.set(-3, 1.5, -4)
     this.scene.add(rimLight)
 
-    const faces = this.flipCoverValue ? [ ...FACE_ORDER, ...COVER_FACES ] : FACE_ORDER
+    const coverFaces = COVER_FACES[this.flipCoverValue]
+    const faces = coverFaces ? [ ...FACE_ORDER, ...coverFaces ] : FACE_ORDER
     this.materials = Object.fromEntries(faces.map((face) => [ face, new THREE.MeshStandardMaterial({ color: BLANK_FACE_COLOR, roughness: 0.85 }) ]))
     this.geometry = new THREE.BoxGeometry(size.x, size.y, size.z)
 
     // With a flip cover, the front photo moves onto the cover and the box itself shows what's behind it.
-    const boxFaces = FACE_ORDER.map((face) => face === "front" && this.flipCoverValue ? "inner_right" : face)
+    const boxFaces = FACE_ORDER.map((face) => face === "front" && coverFaces ? coverFaces[1] : face)
     this.box = new THREE.Mesh(this.geometry, boxFaces.map((face) => this.materials[face]))
     this.scene.add(this.box)
-    if (this.flipCoverValue) this.#buildCover(size)
+    if (coverFaces) this.#buildCover(size, coverFaces)
 
     const reach = size.clone().multiplyScalar(0.5 + STRAFE_MARGIN)
     this.boxReach = new THREE.Box3(reach.clone().negate(), reach)
@@ -219,21 +231,43 @@ export default class extends Controller {
     this.renderer.setAnimationLoop(() => this.#render())
   }
 
-  #buildCover(size) {
+  #buildCover(size, [ innerFace ]) {
     const THREE = this.THREE
+    const flipsUp = this.flipCoverValue === "up"
 
     this.coverEdgeMaterial = new THREE.MeshStandardMaterial({ color: COVER_EDGE_COLOR, roughness: 0.9 })
     this.coverGeometry = new THREE.BoxGeometry(size.x, size.y, COVER_THICKNESS)
     const edges = [ this.coverEdgeMaterial, this.coverEdgeMaterial, this.coverEdgeMaterial, this.coverEdgeMaterial ]
-    const cover = new THREE.Mesh(this.coverGeometry, [ ...edges, this.materials.front, this.materials.inner_left ])
-    cover.position.set(size.x / 2, 0, COVER_THICKNESS / 2)
+    const cover = new THREE.Mesh(this.coverGeometry, [ ...edges, this.materials.front, this.materials[innerFace] ])
 
-    // The hinge sits on the front left edge; turning it about the vertical axis swings the cover open towards the viewer.
+    // The hinge sits on the front left edge, turning about the vertical axis, or on the front top
+    // edge, turning about the horizontal one. Either way the cover swings open towards the viewer.
     this.coverHinge = new THREE.Group()
-    this.coverHinge.position.set(-size.x / 2, 0, size.z / 2)
+    if (flipsUp) {
+      cover.position.set(0, -size.y / 2, COVER_THICKNESS / 2)
+      this.coverHinge.position.set(0, size.y / 2, size.z / 2)
+      this.coverAxis = "x"
+      this.coverPivot = new THREE.Vector3(0, size.y / 2, size.z / 2)
+      this.#turnUVsHalfway(this.coverGeometry, 5)
+    } else {
+      cover.position.set(size.x / 2, 0, COVER_THICKNESS / 2)
+      this.coverHinge.position.set(-size.x / 2, 0, size.z / 2)
+      this.coverAxis = "y"
+      this.coverPivot = new THREE.Vector3(-size.x / 2, 0, size.z / 2)
+    }
     this.coverHinge.add(cover)
     this.scene.add(this.coverHinge)
     this.coverOpen = false
+  }
+
+  // Swinging a cover over its top edge turns its back face upside down, so the photo on it is
+  // turned round to read the right way up once the cover is lifted.
+  #turnUVsHalfway(geometry, faceIndex) {
+    const uv = geometry.attributes.uv
+    const { start, count } = geometry.groups[faceIndex]
+    const vertices = new Set(Array.from({ length: count }, (_, i) => geometry.index.getX(start + i)))
+    vertices.forEach((vertex) => uv.setXY(vertex, 1 - uv.getX(vertex), 1 - uv.getY(vertex)))
+    uv.needsUpdate = true
   }
 
   #setCoverOpen(open) {
@@ -252,12 +286,13 @@ export default class extends Controller {
       this.coverAnimation = null
       this.#turnCover(to)
     } else {
-      this.coverAnimation = { from: this.coverHinge.rotation.y, to, startedAt: performance.now(), duration: COVER_DURATION }
+      this.coverAnimation = { from: this.coverHinge.rotation[this.coverAxis], to, startedAt: performance.now(), duration: COVER_DURATION }
     }
 
-    if (open) {
-      const hinge = new this.THREE.Vector3(-this.size.x / 2, 0, this.size.z / 2)
-      this.#moveCamera(OPEN_COVER_DIRECTION, this.homeDistance * OPEN_COVER_DISTANCE, hinge)
+    if (open && this.coverAxis === "x") {
+      this.#moveCamera(OPEN_UP_COVER_DIRECTION, this.#distanceToFit(this.size.x, this.size.y * 2) * OPEN_UP_COVER_MARGIN, this.coverPivot)
+    } else if (open) {
+      this.#moveCamera(OPEN_COVER_DIRECTION, this.homeDistance * OPEN_COVER_DISTANCE, this.coverPivot)
     } else {
       this.reset()
     }
@@ -274,7 +309,7 @@ export default class extends Controller {
 
   // Turns the cover and lets the view strafe out over it while it's open.
   #turnCover(angle) {
-    this.coverHinge.rotation.y = angle
+    this.coverHinge.rotation[this.coverAxis] = angle
     this.coverHinge.updateMatrixWorld(true)
     const coverReach = new this.THREE.Box3().setFromObject(this.coverHinge).expandByScalar(Math.max(...this.size.toArray()) * STRAFE_MARGIN)
     this.strafeBounds = this.boxReach.clone().union(coverReach)
@@ -335,6 +370,12 @@ export default class extends Controller {
   }
 
   // Camera
+
+  // How far back the camera has to sit for a width by height area to fill the view.
+  #distanceToFit(width, height) {
+    const halfFov = this.THREE.MathUtils.degToRad(this.camera.fov / 2)
+    return Math.max(height, width / this.camera.aspect) / (2 * Math.tan(halfFov))
+  }
 
   #placeCamera(direction, distance) {
     const position = new this.THREE.Vector3(...direction).normalize().multiplyScalar(distance)
@@ -457,6 +498,7 @@ export default class extends Controller {
     }
     this.renderer = this.controls = this.materials = this.geometry = this.camera = this.scene = null
     this.coverHinge = this.coverGeometry = this.coverEdgeMaterial = this.coverAnimation = this.animation = null
+    this.coverAxis = this.coverPivot = null
     this.coverOpen = false
     this.detailRequested = false
   }

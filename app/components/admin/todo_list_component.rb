@@ -10,6 +10,7 @@ class Admin::TodoListComponent < ApplicationComponent
   def tasks
     [
       task("photos", "Photograph boxes", steps: Title::FACES),
+      task("flip_up_cover", "Finish flip-up covers"),
       task("measurements", "Measure boxes"),
       task(nil, "Fill in details", steps: Title::DETAIL_FIELDS.map(&:to_s)),
       task("references", "Add reference links"),

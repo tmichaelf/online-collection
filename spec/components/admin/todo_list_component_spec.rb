@@ -27,6 +27,12 @@ RSpec.describe Admin::TodoListComponent, type: :component do
     expect(page).to have_text("2 titles")
   end
 
+  it "links to flip-up covers that are missing a photo" do
+    render_inline(described_class.new(need_counts: counts(flip_up_cover: 1)))
+    expect(page).to have_link("Finish flip-up covers", href: "/admin/titles?q%5Bneeding%5D=flip_up_cover")
+    expect(page).to have_text("1 title")
+  end
+
   it "says when there is nothing left to do" do
     render_inline(described_class.new(need_counts: counts))
     expect(page).to have_text("Nothing to do")
