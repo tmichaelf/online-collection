@@ -5,8 +5,7 @@
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
 
-<link rel="icon" href="/icon.png" type="image/png">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<%= render "layouts/favicons" %>
 
 <%# The archive's own stylesheets. ActiveAdmin's Tailwind build isn't used: pages/active_admin.css styles its markup. %>
 <%= stylesheet_link_tag :app %>
