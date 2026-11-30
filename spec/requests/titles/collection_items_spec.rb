@@ -35,6 +35,17 @@ RSpec.describe "Collection items", type: :request do
       expect(item.reload).to be_box_only
     end
 
+    it "saves rich text notes with a new copy" do
+      post title_collection_item_path(title), params: { collection_item: { condition: "complete", notes: "<div>Great <strong>manual</strong></div>" } }
+      expect(user.collection_items.last.notes.body.to_html).to include("<strong>manual</strong>")
+    end
+
+    it "updates the notes" do
+      item = create(:collection_item, user: user, title: title, notes: "<div>First thoughts</div>")
+      patch title_collection_item_path(title), params: { collection_item: { condition: "complete", notes: "<div>Second thoughts</div>" } }
+      expect(item.reload.notes.to_plain_text).to eq("Second thoughts")
+    end
+
     it "removes a title" do
       create(:collection_item, user: user, title: title)
       expect { delete title_collection_item_path(title) }.to change(CollectionItem, :count).by(-1)

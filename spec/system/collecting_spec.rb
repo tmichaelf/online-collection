@@ -17,9 +17,18 @@ RSpec.describe "Collecting", type: :system do
     click_on "Add to my collection"
     expect(page).to have_text("Added to your collection.")
 
+    # Trix keeps what's typed in a hidden field, which rack_test fills in directly.
+    find("input[name='collection_item[notes]']", visible: false).set("<div>The verb bar is <em>so</em> much friendlier</div>")
+    click_on "Save"
+    expect(page).to have_css(".collector-notes__body em", text: "so")
+
     click_on "Sign out"
     visit collector_path("tentaclefan")
     expect(page).to have_text("Day of the Tentacle")
     expect(page).to have_text("Sealed")
+
+    click_on "Day of the Tentacle"
+    expect(page).to have_text("The verb bar is so much friendlier")
+    expect(page).not_to have_field("Condition")
   end
 end

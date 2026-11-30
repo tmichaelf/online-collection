@@ -1,4 +1,11 @@
 <% content_for :title, @title.name %>
+<% if authenticated? %>
+  <% content_for :modules do %>
+    <%# The rich text editor for the collector's notes, only needed by signed-in collectors. %>
+    <%= javascript_import_module_tag "trix" %>
+    <%= javascript_import_module_tag "@rails/actiontext" %>
+  <% end %>
+<% end %>
 
 <article class="title-detail">
   <header class="title-detail__header">
@@ -37,6 +44,10 @@
       <% end %>
     <% end %>
 
+    <%= render ArchiveSectionComponent.new(heading: "Collector notes", modifier: "wide") do %>
+      <%= render CollectorNotesComponent.new(title: @title) %>
+    <% end %>
+
     <%= render ArchiveSectionComponent.new(heading: "In the box", lines: @title.box_contents) %>
     <%= render ArchiveSectionComponent.new(heading: "System requirements", lines: @title.system_requirements) %>
 
@@ -50,21 +61,29 @@
   </div>
 
   <% if authenticated? %>
-    <section class="collection-controls">
+    <section class="collection-controls" id="my-copy" aria-labelledby="my-copy-heading">
+      <h2 id="my-copy-heading" class="collection-controls__heading">Your copy</h2>
       <% if @collection_item %>
-        <p>In your collection: <%= render ConditionBadgeComponent.new(condition: @collection_item.condition) %></p>
-        <%= form_with model: @collection_item, url: title_collection_item_path(@title) do |form| %>
+        <p class="collection-controls__status">In your collection: <%= render ConditionBadgeComponent.new(condition: @collection_item.condition) %></p>
+      <% end %>
+
+      <%= form_with model: @collection_item || CollectionItem.new(condition: "complete"), url: title_collection_item_path(@title), class: "collection-controls__form" do |form| %>
+        <div class="collection-controls__field">
           <%= form.label :condition %>
           <%= form.select :condition, ConditionBadgeComponent.options %>
-          <%= form.submit "Update" %>
-        <% end %>
+        </div>
+
+        <div class="collection-controls__field collection-controls__field--notes">
+          <%= form.label :notes, "Your notes" %>
+          <p class="field__hint" id="collection-notes-hint">Everyone who views this title can read these, signed with your username. Leave them empty to keep your thoughts to yourself.</p>
+          <%= form.rich_text_area :notes, aria: { describedby: "collection-notes-hint" }, placeholder: "What stands out about this game or your copy of it?" %>
+        </div>
+
+        <%= form.submit(@collection_item ? "Save" : "Add to my collection") %>
+      <% end %>
+
+      <% if @collection_item %>
         <%= button_to "Remove from my collection", title_collection_item_path(@title), method: :delete, class: "button-link" %>
-      <% else %>
-        <%= form_with model: CollectionItem.new, url: title_collection_item_path(@title) do |form| %>
-          <%= form.label :condition %>
-          <%= form.select :condition, ConditionBadgeComponent.options, selected: "complete" %>
-          <%= form.submit "Add to my collection" %>
-        <% end %>
       <% end %>
     </section>
   <% end %>
