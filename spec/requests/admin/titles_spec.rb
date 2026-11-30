@@ -9,12 +9,22 @@ RSpec.describe "Admin titles", type: :request do
     get admin_titles_path
     expect(response).to redirect_to(root_path)
 
+    get edit_admin_title_path(create(:title))
+    expect(response).to redirect_to(root_path)
+
     post admin_titles_path, params: { title: { name: "Sneaky" } }
     expect(Title.exists?(name: "Sneaky")).to be(false)
   end
 
   context "as a superadmin" do
     before { sign_in_as admin }
+
+    it "shows the edit page with the bulk photo upload" do
+      title = create(:title, name: "Wing Commander", front_image: front)
+      get edit_admin_title_path(title)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Wing Commander", "Add photos in bulk", %(data-face="front"))
+    end
 
     it "lists titles with how many photos each has" do
       create(:title, name: "Wing Commander", front_image: front)
