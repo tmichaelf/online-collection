@@ -26,6 +26,15 @@ RSpec.describe Title::Upkeep do
       expect(Title.needing("photos")).to include(title)
     end
 
+    it "finds flip-up covers with only one of their two photos" do
+      half = create(:title, inner_bottom_image: photo)
+      create(:title, inner_top_image: photo, inner_bottom_image: photo)
+      create(:title, inner_left_image: photo)
+
+      expect(Title.needing("flip_up_cover")).to contain_exactly(half)
+      expect(Title.need_label("flip_up_cover")).to eq("Flip-up cover missing a photo")
+    end
+
     it "finds titles with a blank or missing detail" do
       blank = create(:title, publisher: "")
       missing = create(:title, publisher: nil, release_year: nil)

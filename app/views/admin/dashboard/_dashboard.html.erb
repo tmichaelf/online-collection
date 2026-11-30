@@ -15,7 +15,12 @@
   </div>
   <div>
     <dt>Flip-open covers</dt>
-    <dd><%= number_with_delimiter(@flip_cover_count) %></dd>
+    <dd>
+      <%= number_with_delimiter(@flip_cover_count) %>
+      <% if @flip_up_cover_count.positive? %>
+        <span class="stat-list__share"><%= number_with_delimiter(@flip_up_cover_count) %> flip up</span>
+      <% end %>
+    </dd>
   </div>
   <div>
     <dt>Copies held</dt>

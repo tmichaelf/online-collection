@@ -45,18 +45,40 @@ RSpec.describe BoxViewerComponent, type: :component do
     render_inline(described_class.new(title: title))
 
     viewer = page.find("[data-controller='box-viewer']")
-    expect(viewer["data-box-viewer-flip-cover-value"]).to eq("true")
+    expect(viewer["data-box-viewer-flip-cover-value"]).to eq("side")
     expect(JSON.parse(viewer["data-box-viewer-textures-value"]).keys).to eq(%w[ front inner_left inner_right ])
     expect(JSON.parse(viewer["data-box-viewer-detail-textures-value"]).keys).to eq(%w[ front inner_left inner_right ])
     expect(page).to have_css("button[data-action='box-viewer#toggleCover'][aria-pressed='false']", text: "Open cover", visible: :all)
     expect(page).to have_css(".box-viewer__stage button.box-viewer__cover-icon[aria-label='Open cover'][hidden]", visible: :all)
   end
 
+  it "lifts the front cover once both photos of a flip-up cover are in" do
+    title = create(:title, front_image: upload("front.png"), inner_left_image: upload("front.png"),
+      inner_top_image: upload("front.png"), inner_bottom_image: upload("front.png"))
+    render_inline(described_class.new(title: title))
+
+    viewer = page.find("[data-controller='box-viewer']")
+    expect(viewer["data-box-viewer-flip-cover-value"]).to eq("up")
+    expect(JSON.parse(viewer["data-box-viewer-textures-value"]).keys).to eq(%w[ front inner_top inner_bottom ])
+    expect(page).to have_css("button[data-action='box-viewer#toggleCover'][title='Lift the front cover to see inside (O)']", text: "Open cover", visible: :all)
+    expect(page).to have_css(".box-viewer__cover-icon--up", visible: :all)
+  end
+
+  it "leaves the cover shut while a flip-up cover has only one photo" do
+    title = create(:title, front_image: upload("front.png"), inner_top_image: upload("front.png"))
+    render_inline(described_class.new(title: title))
+
+    viewer = page.find("[data-controller='box-viewer']")
+    expect(viewer["data-box-viewer-flip-cover-value"]).to eq("")
+    expect(JSON.parse(viewer["data-box-viewer-textures-value"]).keys).to eq(%w[ front ])
+    expect(page).not_to have_button("Open cover", visible: :all)
+  end
+
   it "has no cover button for boxes that don't open" do
     title = create(:title, front_image: upload("front.png"))
     render_inline(described_class.new(title: title))
 
-    expect(page.find("[data-controller='box-viewer']")["data-box-viewer-flip-cover-value"]).to eq("false")
+    expect(page.find("[data-controller='box-viewer']")["data-box-viewer-flip-cover-value"]).to eq("")
     expect(page).not_to have_button("Open cover", visible: :all)
     expect(page).not_to have_css(".box-viewer__cover-icon", visible: :all)
   end

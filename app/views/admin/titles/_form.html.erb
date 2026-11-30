@@ -176,7 +176,18 @@
     <p class="field__hint">For boxes whose front cover opens like a book. Inner left is the back of the opened cover, and inner right is the panel behind it. With either one, the 3D box gets an Open cover button.</p>
 
     <div class="face-grid">
-      <% Title::COVER_FACES.each do |face| %>
+      <% Title::FLIP_COVER_FACES[:side].each do |face| %>
+        <%= render Admin::FaceUploadComponent.new(form: form, face: face) %>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="title-form__faces">
+    <legend>Inside a flip-up cover (optional)</legend>
+    <p class="field__hint">For boxes whose front cover lifts upwards, hinged on its top edge. Inner top is the back of the lifted cover, photographed the way up it reads when open, and inner bottom is the panel below it. Once both are in, the 3D box's cover flips up instead of opening sideways.</p>
+
+    <div class="face-grid">
+      <% Title::FLIP_COVER_FACES[:up].each do |face| %>
         <%= render Admin::FaceUploadComponent.new(form: form, face: face) %>
       <% end %>
     </div>

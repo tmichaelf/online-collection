@@ -120,6 +120,7 @@
 }
 .box-viewer__cover-icon-flap { transform-origin: 12px 12px; transition: transform 0.3s ease; }
 .box-viewer__cover-icon[aria-pressed="true"] .box-viewer__cover-icon-flap { transform: scaleX(-1); }
+.box-viewer__cover-icon--up[aria-pressed="true"] .box-viewer__cover-icon-flap { transform: scaleY(-1); }
 
 @media (prefers-reduced-motion: reduce) {
   .box-viewer__cover-icon-flap { transition: none; }

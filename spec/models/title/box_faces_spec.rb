@@ -23,10 +23,12 @@ RSpec.describe Title::BoxFaces, type: :model do
     expect(title.missing_faces).to eq(%w[ back top bottom right ])
   end
 
-  it "has optional photos of the inside of a flip-open front cover" do
-    expect(Title::COVER_FACES).to eq(%w[ inner_left inner_right ])
+  it "has optional photos of the inside of a front cover that opens sideways or flips up" do
+    expect(Title::COVER_FACES).to eq(%w[ inner_left inner_right inner_top inner_bottom ])
     expect(Title.face_label("inner_left")).to eq("Inner left")
     expect(Title.face_label("inner_right")).to eq("Inner right")
+    expect(Title.face_label("inner_top")).to eq("Inner top")
+    expect(Title.face_label("inner_bottom")).to eq("Inner bottom")
   end
 
   it "includes the inside of the cover in the attached photos but never counts it as missing" do
@@ -39,6 +41,39 @@ RSpec.describe Title::BoxFaces, type: :model do
     expect(create(:title, front_image: image_upload("front.png"))).not_to be_flip_cover
     expect(create(:title, inner_left_image: image_upload("front.png"))).to be_flip_cover
     expect(create(:title, inner_right_image: image_upload("front.png"))).to be_flip_cover
+    expect(create(:title, inner_left_image: image_upload("front.png")).flip_cover).to eq(:side)
+  end
+
+  it "has a flip-up cover only once both inner top and inner bottom are attached" do
+    expect(create(:title, inner_top_image: image_upload("front.png"))).not_to be_flip_cover
+    expect(create(:title, inner_bottom_image: image_upload("front.png"))).not_to be_flip_cover
+    expect(create(:title, inner_top_image: image_upload("front.png"), inner_bottom_image: image_upload("front.png")).flip_cover).to eq(:up)
+  end
+
+  it "opens upwards when it has photos for both kinds of cover" do
+    title = create(:title, front_image: image_upload("front.png"), inner_left_image: image_upload("front.png"),
+      inner_top_image: image_upload("front.png"), inner_bottom_image: image_upload("front.png"))
+    expect(title.flip_cover).to eq(:up)
+    expect(title.viewer_faces).to eq(%w[ front inner_top inner_bottom ])
+  end
+
+  it "keeps a half-photographed flip-up cover out of the 3D box" do
+    title = create(:title, front_image: image_upload("front.png"), inner_left_image: image_upload("front.png"), inner_top_image: image_upload("front.png"))
+    expect(title.flip_cover).to eq(:side)
+    expect(title.viewer_faces).to eq(%w[ front inner_left ])
+    expect(title.attached_faces).to eq(%w[ front inner_left inner_top ])
+  end
+
+  describe ".with_flip_cover" do
+    it "finds titles whose 3D box opens" do
+      side = create(:title, inner_right_image: image_upload("front.png"))
+      up = create(:title, inner_top_image: image_upload("front.png"), inner_bottom_image: image_upload("front.png"))
+      create(:title, inner_top_image: image_upload("front.png"))
+      create(:title, front_image: image_upload("front.png"))
+
+      expect(Title.with_flip_cover).to contain_exactly(side, up)
+      expect(Title.with_flip_up_cover).to contain_exactly(up)
+    end
   end
 
   describe "validation" do

@@ -109,6 +109,15 @@ RSpec.describe "Admin titles", type: :request do
       expect(response.body).to include('name="title[inner_left_image]"', 'name="title[inner_right_image]"')
     end
 
+    it "adds photos of the inside of a flip-up cover" do
+      title = create(:title, front_image: front)
+      get edit_admin_title_path(title)
+      expect(response.body).to include("Inside a flip-up cover (optional)", 'name="title[inner_top_image]"', 'name="title[inner_bottom_image]"')
+
+      patch admin_title_path(title), params: { title: { inner_top_image: fixture_file_upload("front.png", "image/png"), inner_bottom_image: fixture_file_upload("front.png", "image/png") } }
+      expect(title.reload.flip_cover).to eq(:up)
+    end
+
     it "removes a photo of the inside of the cover" do
       title = create(:title, inner_left_image: front)
       delete admin_title_face_path(title, "inner_left")
