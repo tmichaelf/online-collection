@@ -29,15 +29,16 @@ module Authentication
       Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
     end
 
-    # The admin area's gate, used by Admin::BaseController and, through config.authentication_method,
-    # by every ActiveAdmin page. Runs after require_authentication, so a signed-out visitor signs in first.
-    def require_admin
-      redirect_to root_path, alert: "You don't have access to that page." unless Current.user&.admin?
+    # The admin area's gate: only superadmins, who run the whole site, get in. Used by Admin::BaseController
+    # and, through config.authentication_method, by every ActiveAdmin page. Runs after require_authentication,
+    # so a signed-out visitor signs in first. Collectors manage their own copies through ownership instead.
+    def require_superadmin
+      redirect_to root_path, alert: "You don't have access to that page." unless Current.user&.superadmin?
     end
 
     # ActiveAdmin's config.current_user_method.
-    def current_admin_user
-      Current.user if Current.user&.admin?
+    def current_superadmin
+      Current.user if Current.user&.superadmin?
     end
 
     def request_authentication

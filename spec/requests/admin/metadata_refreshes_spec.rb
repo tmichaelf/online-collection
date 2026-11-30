@@ -7,7 +7,7 @@ RSpec.describe "Admin metadata refreshes", type: :request do
       themes: [ "Action" ], url: "https://www.igdb.com/games/doom", igdb_url: "https://www.igdb.com/games/doom")
   end
 
-  it "is closed to collectors who aren't admins" do
+  it "is closed to collectors who aren't superadmins" do
     sign_in_as create(:user)
     get admin_title_metadata_refresh_path(title)
     expect(response).to redirect_to(root_path)
@@ -16,8 +16,8 @@ RSpec.describe "Admin metadata refreshes", type: :request do
     expect(title.reload.themes).to be_nil
   end
 
-  context "as an admin" do
-    before { sign_in_as create(:user, :admin) }
+  context "as a superadmin" do
+    before { sign_in_as create(:user, :superadmin) }
 
     it "links to the refresh from the title's edit page and the titles list" do
       get edit_admin_title_path(title)

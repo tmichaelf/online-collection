@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe "Admin titles", type: :request do
-  let(:admin) { create(:user, :admin) }
+  let(:admin) { create(:user, :superadmin) }
   let(:front) { fixture_file_upload("front.png", "image/png") }
 
-  it "is closed to collectors who aren't admins" do
+  it "is closed to collectors who aren't superadmins" do
     sign_in_as create(:user)
     get admin_titles_path
     expect(response).to redirect_to(root_path)
@@ -13,7 +13,7 @@ RSpec.describe "Admin titles", type: :request do
     expect(Title.exists?(name: "Sneaky")).to be(false)
   end
 
-  context "as an admin" do
+  context "as a superadmin" do
     before { sign_in_as admin }
 
     it "lists titles with how many photos each has" do

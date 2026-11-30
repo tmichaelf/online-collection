@@ -6,14 +6,14 @@ RSpec.describe "Admin game lookups", type: :request do
       publisher: "id Software", developer: "id Software", platform: "MS-DOS", url: "https://en.wikipedia.org/wiki/Doom")
   end
 
-  it "is closed to collectors who aren't admins" do
+  it "is closed to collectors who aren't superadmins" do
     sign_in_as create(:user)
     get admin_game_lookups_path(q: "Doom")
     expect(response).to redirect_to(root_path)
   end
 
-  context "as an admin" do
-    before { sign_in_as create(:user, :admin) }
+  context "as a superadmin" do
+    before { sign_in_as create(:user, :superadmin) }
 
     it "lists matching games as options" do
       allow(GameMetadata).to receive(:search).with("Doom").and_return([ doom ])

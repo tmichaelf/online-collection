@@ -14,7 +14,7 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 8 }, allow_nil: true
 
   # What the admin user list's filters may search on. Ransack only searches what is listed here.
-  def self.ransackable_attributes(_auth_object = nil) = %w[ username email_address admin ]
+  def self.ransackable_attributes(_auth_object = nil) = %w[ username email_address superadmin ]
   def self.ransackable_associations(_auth_object = nil) = []
 
   def self.demo

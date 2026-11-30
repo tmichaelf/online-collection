@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Managing titles", type: :system do
-  it "lets an admin add a title with box photos that visitors can see" do
-    sign_in_as create(:user, :admin)
+  it "lets a superadmin add a title with box photos that visitors can see" do
+    sign_in_as create(:user, :superadmin)
 
     click_on "Admin"
     within(".admin-nav") { click_on "Titles" }
@@ -30,13 +30,13 @@ RSpec.describe "Managing titles", type: :system do
 end
 
 RSpec.describe "Refreshing a title's metadata", type: :system do
-  it "lets an admin pick which new details to take" do
+  it "lets a superadmin pick which new details to take" do
     title = create(:title, name: "Doom", release_year: 1993, publisher: "id Software", box_contents: "Two floppies")
     doom = GameMetadata::Game.new(id: "igdb-673", source: "IGDB", name: "Doom", release_year: 1993, publisher: "GT Interactive",
       themes: [ "Action", "Horror" ], url: "https://www.igdb.com/games/doom")
     allow(GameMetadata).to receive(:search).with("Doom").and_return([ doom ])
     allow(GameMetadata).to receive(:find).with("igdb-673").and_return(doom)
-    sign_in_as create(:user, :admin)
+    sign_in_as create(:user, :superadmin)
 
     visit edit_admin_title_path(title)
     click_on "Refresh metadata"

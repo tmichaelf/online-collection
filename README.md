@@ -17,21 +17,21 @@ bin/setup          # installs gems, prepares the database and loads seeds
 bin/dev            # starts the app on http://localhost:3000
 ```
 
-The seeds create the demo collector (username `michael` by default, admin) and a few sample titles. Set `DEMO_EMAIL` and `DEMO_PASSWORD` before seeding to choose the demo account's sign-in. `DEMO_COLLECTOR` changes which collection the home page features.
+The seeds create the demo collector (username `michael` by default, a superadmin) and a few sample titles. Set `DEMO_EMAIL` and `DEMO_PASSWORD` before seeding to choose the demo account's sign-in. `DEMO_COLLECTOR` changes which collection the home page features.
 
 ## Admin access
 
-The admin area is at `/admin`, and an **Admin** link appears in the header once you're signed in as an admin. From there you can add, edit and delete titles and their box photos, and manage users.
+The admin area is at `/admin`, and an **Admin** link appears in the header once you're signed in as a superadmin, the role for whoever runs the site. From there you can add, edit and delete titles and their box photos, and manage users.
 
-Accounts made through sign-up are collectors. To make an account an admin, run:
+Accounts made through sign-up are collectors. Each collector manages their own copies (condition, notes, acquired date) from a title's page, and only they can change them. To make an account a superadmin, run:
 
 ```sh
-bin/rails "users:grant_admin[michael]"         # by username
-bin/rails "users:grant_admin[you@example.com]" # or by email address
-bin/rails "users:revoke_admin[michael]"        # to take it away again
+bin/rails "users:grant_superadmin[michael]"         # by username
+bin/rails "users:grant_superadmin[you@example.com]" # or by email address
+bin/rails "users:revoke_superadmin[michael]"        # to take it away again
 ```
 
-After that, admins can promote other users from **Admin → Users**.
+After that, superadmins can promote other users from **Admin → Users**.
 
 ## Box scans
 

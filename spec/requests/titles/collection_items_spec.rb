@@ -58,5 +58,14 @@ RSpec.describe "Collection items", type: :request do
       expect(response).to have_http_status(:not_found)
       expect(CollectionItem.exists?(other_item.id)).to be(true)
     end
+
+    it "won't let even a superadmin edit someone else's copy" do
+      sign_in_as create(:user, :superadmin)
+      other_item = create(:collection_item, title: title, condition: "complete", notes: "<div>Mine</div>")
+      patch title_collection_item_path(title), params: { collection_item: { condition: "box_only", notes: "<div>Theirs</div>" } }
+      expect(response).to have_http_status(:not_found)
+      expect(other_item.reload).to be_complete
+      expect(other_item.notes.to_plain_text).to eq("Mine")
+    end
   end
 end

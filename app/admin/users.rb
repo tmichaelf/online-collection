@@ -3,13 +3,13 @@ ActiveAdmin.register User do
   actions :index, :edit, :update, :destroy
   config.sort_order = "username_asc"
 
-  permit_params :username, :email_address, :admin
+  permit_params :username, :email_address, :superadmin
 
   config.clear_action_items!
 
   filter :username_cont, label: "Username"
   filter :email_address_cont, label: "Email address"
-  filter :admin, as: :select, label: "Role", collection: [ [ "Admin", true ], [ "Collector", false ] ]
+  filter :superadmin, as: :select, label: "Role", collection: [ [ "Superadmin", true ], [ "Collector", false ] ]
 
   index title: "Users", download_links: false do
     column :username do |user|
@@ -19,8 +19,8 @@ ActiveAdmin.register User do
     column "Titles" do |user|
       user.collection_items.size
     end
-    column "Role", sortable: :admin do |user|
-      user.admin? ? "Admin" : "Collector"
+    column "Role", sortable: :superadmin do |user|
+      user.superadmin? ? "Superadmin" : "Collector"
     end
     actions defaults: false, class: "admin-table__actions" do |user|
       item "Edit", edit_admin_user_path(user)
@@ -30,7 +30,7 @@ ActiveAdmin.register User do
   form partial: "form", title: ->(user) { user.username }
 
   controller do
-    before_action :protect_current_admin, only: %i[ update destroy ]
+    before_action :protect_current_superadmin, only: %i[ update destroy ]
 
     def scoped_collection
       super.includes(:collection_items)
@@ -53,10 +53,10 @@ ActiveAdmin.register User do
     end
 
     private
-      # Admins manage their own account elsewhere, so they can't lock themselves out here.
-      def protect_current_admin
-        if resource == Current.user && (action_name == "destroy" || params.dig(:user, :admin) == "0")
-          redirect_to admin_users_path, alert: "You can't remove your own admin access or delete your own account here.", status: :see_other
+      # Superadmins manage their own account elsewhere, so they can't lock themselves out here.
+      def protect_current_superadmin
+        if resource == Current.user && (action_name == "destroy" || params.dig(:user, :superadmin) == "0")
+          redirect_to admin_users_path, alert: "You can't remove your own superadmin access or delete your own account here.", status: :see_other
         end
       end
   end

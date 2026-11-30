@@ -4,8 +4,8 @@ FactoryBot.define do
     sequence(:email_address) { |n| "collector#{n}@example.com" }
     password { "password123" }
 
-    trait :admin do
-      admin { true }
+    trait :superadmin do
+      superadmin { true }
     end
   end
 end

@@ -12,7 +12,7 @@
     <%= link_to "Titles", titles_path %>
     <% if authenticated? %>
       <%= link_to "My collection", collector_path(Current.user) %>
-      <%= link_to "Admin", admin_root_path if Current.user.admin? %>
+      <%= link_to "Admin", admin_root_path if Current.user.superadmin? %>
       <%= button_to "Sign out", session_path, method: :delete, class: "button-link" %>
     <% else %>
       <%= link_to "Sign in", new_session_path %>
