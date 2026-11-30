@@ -1,0 +1,30 @@
+<section class="bulk-face-upload" aria-labelledby="bulk-face-upload-heading"
+         data-controller="bulk-face-upload"
+         data-bulk-face-upload-faces-value="<%= faces.join(",") %>"
+         data-action="dragover->bulk-face-upload#dragOver dragleave->bulk-face-upload#dragLeave drop->bulk-face-upload#drop">
+  <div class="bulk-face-upload__bar">
+    <h2 class="bulk-face-upload__heading" id="bulk-face-upload-heading">Add photos in bulk</h2>
+
+    <label class="button button--ghost bulk-face-upload__pick">
+      Choose folder
+      <input type="file" class="visually-hidden" webkitdirectory multiple
+             data-action="change->bulk-face-upload#pick">
+    </label>
+    <label class="button button--ghost bulk-face-upload__pick">
+      Choose photos
+      <input type="file" class="visually-hidden" multiple accept="<%= accept %>"
+             data-action="change->bulk-face-upload#pick">
+    </label>
+    <span class="bulk-face-upload__drop">or drop them here</span>
+  </div>
+
+  <p class="bulk-face-upload__help">
+    Name each file after its photo, in any case and with any image extension:
+    <% faces.each do |face| %><code><%= face %></code><%= ", " unless face == faces.last %><% end %>
+    (so <code>Front.TIF</code> or <code>inner_left.jpg</code>).
+    Other files are skipped and listed here, and if two files share a name the TIFF wins.
+    Matched photos replace the current ones when you save. Photos you leave out stay as they are.
+  </p>
+
+  <div class="bulk-face-upload__report" data-bulk-face-upload-target="report" aria-live="polite" hidden></div>
+</section>
