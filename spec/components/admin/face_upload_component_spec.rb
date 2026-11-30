@@ -11,7 +11,7 @@ RSpec.describe Admin::FaceUploadComponent, type: :component do
 
   it "renders a drop zone with a direct upload file field" do
     render_for(build(:title), "left")
-    expect(page).to have_css("[data-controller='face-upload']")
+    expect(page).to have_css("[data-controller='face-upload'][data-face='left']")
     expect(page).to have_field("Left side", type: "file")
     expect(page).to have_css("input[type=file][data-direct-upload-url][accept='image/jpeg,image/png,image/webp,image/tiff,.jpg,.jpeg,.png,.webp,.tif,.tiff']")
     expect(page).not_to have_link("Remove photo")

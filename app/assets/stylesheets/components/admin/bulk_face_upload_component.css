@@ -1,0 +1,26 @@
+/* Admin::BulkFaceUploadComponent: a slim strip above the box photos for adding many at once. */
+.bulk-face-upload {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--stone-600);
+  border-radius: var(--radius);
+  background: var(--stone-900);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.bulk-face-upload--dragging { border-color: var(--holo-300); border-style: solid; background: rgb(59 154 224 / 0.12); box-shadow: 0 0 24px -6px var(--holo-glow); }
+.bulk-face-upload__bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+.bulk-face-upload__heading { margin: 0 auto 0 0; font-size: 0.85rem; color: var(--color-muted); }
+.bulk-face-upload__pick { padding: 0.3rem 0.7rem; font-size: 0.7rem; }
+.bulk-face-upload__pick:focus-within { box-shadow: var(--focus-ring); }
+.bulk-face-upload__drop { color: var(--color-muted); font-size: 0.75rem; }
+.bulk-face-upload__help { margin: 0; max-width: 72ch; color: var(--color-muted); font-size: 0.75rem; line-height: 1.5; }
+.bulk-face-upload__help code { font-size: 0.7rem; color: var(--bronze-300); }
+.bulk-face-upload__report { font-size: 0.8rem; }
+.bulk-face-upload__summary { margin: 0; color: var(--color-holo); }
+.bulk-face-upload__added, .bulk-face-upload__skipped { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+.bulk-face-upload__skipped { color: var(--color-danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bulk-face-upload { transition: none; }
+}

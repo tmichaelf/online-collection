@@ -1,5 +1,6 @@
 <div class="face-upload<%= " face-upload--invalid" if errors.any? %>"
      data-controller="face-upload"
+     data-face="<%= face %>"
      data-face-upload-max-bytes-value="<%= Title::MAX_FILE_SIZE %>"
      data-face-upload-types-value="<%= Title::CONTENT_TYPES.join(",") %>"
      data-face-upload-extensions-value="<%= Title::FILE_EXTENSIONS.join(",") %>"
