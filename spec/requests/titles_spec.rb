@@ -55,6 +55,26 @@ RSpec.describe "Titles", type: :request do
     expect(response.body).to include("SimCity 2000").or include("Ultima VII")
   end
 
+  it "marks titles whose cover opens without a query per title" do
+    photo = -> { fixture_file_upload("front.png", "image/png") }
+    create(:title, name: "Wing Commander", front_image: photo.call, inner_left_image: photo.call)
+    create(:title, name: "Darklands", front_image: photo.call, inner_top_image: photo.call, inner_bottom_image: photo.call)
+    get titles_path # warm up
+
+    queries = []
+    counter = ->(*, payload) { queries << payload[:sql] unless payload[:name].in?(%w[ SCHEMA CACHE ]) || payload[:cached] }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get titles_path }
+    baseline = queries.size
+
+    create(:title, name: "Ultima Underworld", front_image: photo.call, inner_right_image: photo.call)
+    queries.clear
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get titles_path }
+
+    expect(queries.size).to eq(baseline)
+    expect(response.body.scan("title-card__flip-cover--side").size).to eq(2)
+    expect(response.body.scan("title-card__flip-cover--up").size).to eq(1)
+  end
+
   it "shows the 3D viewer on a title with a front photo" do
     title = create(:title, front_image: fixture_file_upload("front.png", "image/png"))
     get polymorphic_path(title)

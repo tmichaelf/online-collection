@@ -71,6 +71,9 @@
   filter: drop-shadow(0 16px 12px rgb(0 0 0 / 0.8)) drop-shadow(0 0 18px var(--holo-glow));
 }
 .title-shelf .title-card__cover::after { z-index: 2; }
+/* The flip cover badge rides on the box, above its sheen. */
+.title-shelf .title-card__flip-cover { z-index: 3; transition: transform 0.3s ease, border-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.title-shelf .title-card:hover .title-card__flip-cover, .title-shelf .title-card:focus-within .title-card__flip-cover { transform: translateY(-6px); }
 
 /* The plank: a bronze top edge, a darker front face and a shadow cast below. */
 .title-shelf .title-card__cover::before {
@@ -94,6 +97,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .title-shelf .box-cover { transition: none; }
-  .title-shelf .title-card:hover .box-cover, .title-shelf .title-card:focus-within .box-cover { transform: none; }
+  .title-shelf .box-cover, .title-shelf .title-card__flip-cover { transition: none; }
+  .title-shelf .title-card:hover .box-cover, .title-shelf .title-card:focus-within .box-cover,
+  .title-shelf .title-card:hover .title-card__flip-cover, .title-shelf .title-card:focus-within .title-card__flip-cover { transform: none; }
 }
