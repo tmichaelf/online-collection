@@ -1,0 +1,13 @@
+<%# ActiveAdmin pages turn Turbo off on <body>; data-turbo="true" turns it back on for this form, so its results load into the frame. %>
+<%= form_with url: helpers.admin_title_searches_path, method: :get, class: "title-search", html: { role: "search" },
+      data: { turbo: true, turbo_frame: "title_search_results", controller: "title-search",
+              action: "submit->title-search#cancelPending keydown->title-search#navigate focusin->title-search#open focusout->title-search#closeOnBlur turbo:frame-load->title-search#loaded" } do |form| %>
+  <%= form.label :q, "Find a title", for: "title-search-q", class: "title-search__label" %>
+  <div class="title-search__control">
+    <%= form.search_field :q, id: "title-search-q", autocomplete: "off", spellcheck: false, placeholder: "Start typing a name, such as Ultima VII",
+          aria: { controls: "title_search_results", describedby: "title-search-hint" },
+          data: { title_search_target: "input", action: "input->title-search#search" } %>
+    <%= helpers.turbo_frame_tag "title_search_results", target: "_top", class: "title-search__results", data: { title_search_target: "results" } %>
+  </div>
+  <p id="title-search-hint" class="visually-hidden">Matching titles appear as you type. Use the down arrow to move into them.</p>
+<% end %>

@@ -35,5 +35,6 @@ RSpec.describe "Admin dashboard", type: :request do
     expect(response.body).to include(titles_path(platform: "MS-DOS"))
     expect(response.body).to include("Sealed")
     expect(response.body).to include("SimCity 2000")
+    expect(response.body).to include("Find a title", admin_title_searches_path)
   end
 end
