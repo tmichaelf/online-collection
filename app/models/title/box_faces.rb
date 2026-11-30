@@ -57,6 +57,9 @@ module Title::BoxFaces
     validate :box_face_images_are_acceptable
 
     scope :with_attached_faces, -> { includes(SCANNED_FACES.map { |face| { "#{face}_image_attachment": :blob } }) }
+    # Just enough to tell whether and how each title's cover opens (flip_cover) without a
+    # query per title, for lists of titles.
+    scope :with_cover_face_attachments, -> { includes(COVER_FACES.map { |face| :"#{face}_image_attachment" }) }
     # Titles whose 3D box opens: any photo of the inside of a book-style cover, or both
     # photos of a flip-up one.
     scope :with_flip_cover, -> { where(id: side_flip_cover_title_ids).or(where(id: up_flip_cover_title_ids)) }

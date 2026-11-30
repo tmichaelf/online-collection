@@ -51,6 +51,30 @@
   transition: opacity 0.3s;
 }
 
+/* Marks a box whose front cover opens in the 3D viewer, with the same icon as its Open cover button. */
+.title-card__flip-cover {
+  position: absolute;
+  z-index: 1;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: rgb(12 14 18 / 0.78);
+  color: var(--bronze-200);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  transition: border-color 0.3s, color 0.3s, box-shadow 0.3s;
+}
+.title-card:hover .title-card__flip-cover, .title-card:focus-within .title-card__flip-cover {
+  border-color: var(--holo-300);
+  color: var(--holo-200);
+  box-shadow: 0 0 12px var(--holo-glow);
+}
+
 .title-card:hover, .title-card:focus-within {
   transform: translateY(-4px);
   border-color: rgb(159 214 255 / 0.55);

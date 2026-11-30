@@ -5,7 +5,7 @@ class TitlesController < ApplicationController
     @filters = filter_params
     @filter_options = Title.filter_options
     @pagination = Pagination.new(shelved_titles, page: params[:page])
-    @titles = @pagination.records.with_attached_front_image
+    @titles = @pagination.records.with_attached_front_image.with_cover_face_attachments
   end
 
   def show

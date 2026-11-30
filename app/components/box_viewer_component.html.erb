@@ -12,15 +12,7 @@
     <% if flip_cover? %>
       <button type="button" class="box-viewer__cover-icon<%= " box-viewer__cover-icon--up" if flip_up? %>" data-action="box-viewer#toggleCover" data-box-viewer-target="coverIcon"
               aria-pressed="false" aria-label="Open cover" title="Open cover (O)" hidden>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-          <% if flip_up? %>
-            <path d="M4 12h16v8H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <path class="box-viewer__cover-icon-flap" d="M4 12 6.5 5h15L20 12z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-          <% else %>
-            <path d="M12 4h8v16h-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <path class="box-viewer__cover-icon-flap" d="M12 4 5 6.5v15L12 20z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-          <% end %>
-        </svg>
+        <%= render FlipCoverIconComponent.new(direction: title.flip_cover, flap_class: "box-viewer__cover-icon-flap") %>
       </button>
     <% end %>
   </div>

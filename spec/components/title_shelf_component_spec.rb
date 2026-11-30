@@ -18,4 +18,11 @@ RSpec.describe TitleShelfComponent, type: :component do
     render_inline(described_class.new(year: 1992, titles: []))
     expect(page).not_to have_css("section")
   end
+
+  it "marks titles whose cover opens" do
+    title = create(:title, inner_right_image: Rack::Test::UploadedFile.new(file_fixture("front.png"), "image/png"))
+    render_inline(described_class.new(year: 1992, titles: [ title, create(:title) ]))
+
+    expect(page).to have_css(".title-card__flip-cover--side", count: 1)
+  end
 end
