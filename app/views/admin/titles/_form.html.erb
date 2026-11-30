@@ -1,3 +1,7 @@
+<%# The new and edit title page. ActiveAdmin renders it for `form partial: "form"` in app/admin/titles.rb. %>
+<% title = resource %>
+<%= render Admin::TitleAddedComponent.new(title: title) if flash[:title_added] %>
+
 <%= form_with model: [ :admin, title ], class: "title-form" do |form| %>
   <% if title.errors.any? %>
     <div class="form__errors" role="alert">
@@ -200,4 +204,16 @@
     <%= form.submit %>
     <%= link_to "Add another title", new_admin_title_path, class: "button button--ghost" if title.persisted? %>
   </div>
+<% end %>
+
+<% if title.persisted? %>
+  <section class="danger-zone">
+    <h2>Delete title</h2>
+    <% if title.collection_items.exists? %>
+      <p>This title is in <%= pluralize title.collection_items.count, "collection" %>, so it can't be deleted.</p>
+    <% else %>
+      <%= button_to "Delete #{title.name}", admin_title_path(title), method: :delete, class: "button button--danger",
+            data: { confirm: "Delete #{title.name} and all its photos?" } %>
+    <% end %>
+  </section>
 <% end %>

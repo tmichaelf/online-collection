@@ -1,0 +1,6 @@
+<%# The titles list's sidebar when it is narrowed to one to-do item from the dashboard. %>
+<h3 class="filters-form-title">To do</h3>
+<p class="admin-filter" role="status">
+  <strong><%= Title.need_label(params.dig(:q, :needing)) %>:</strong> <%= pluralize(collection.total_count, "title") %>.
+</p>
+<p><%= link_to "Show all titles", admin_titles_path %></p>

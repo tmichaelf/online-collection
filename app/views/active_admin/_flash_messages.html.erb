@@ -1,0 +1,4 @@
+<%# ActiveAdmin's flash messages ("error" included) in the archive's FlashComponent style. %>
+<% flash_messages.slice("notice", "alert", "error").each do |type, message| %>
+  <%= tag.div message, class: [ "flash", "flash--#{type == "notice" ? "notice" : "alert"}" ], role: "status" %>
+<% end %>

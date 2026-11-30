@@ -15,3 +15,9 @@ pin "three/addons/controls/OrbitControls.js", to: "three--orbit-controls.js", pr
 # Trix and Action Text, loaded only on admin pages, where notes are edited.
 pin "trix", preload: false
 pin "@rails/actiontext", to: "actiontext.esm.js", preload: false
+
+# ActiveAdmin's scripts (rails-ujs, flowbite and its own features), from the gem, loaded only in the admin area.
+pin "active_admin", preload: false
+pin "flowbite", preload: false
+pin "@rails/ujs", to: "rails_ujs_esm.js", preload: false
+pin_all_from ActiveAdmin::Engine.root.join("app/javascript/active_admin"), under: "active_admin", preload: false

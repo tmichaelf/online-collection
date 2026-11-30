@@ -1,18 +1,12 @@
-<% content_for :title, "Refresh metadata for #{@title.name}" %>
-
-<div class="page-header">
-  <h1>Refresh metadata</h1>
-  <%= link_to "Back to #{@title.name}", edit_admin_title_path(@title) %>
-</div>
-
+<%# The metadata refresh page, rendered by app/admin/metadata_refresh.rb. %>
 <% if @failed %>
-  <p>Couldn't reach the game databases just now. <%= link_to "Try again", new_admin_title_metadata_refresh_path(@title) %>.</p>
+  <p>Couldn't reach the game databases just now. <%= link_to "Try again", admin_title_metadata_refresh_path(@title) %>.</p>
 <% else %>
   <% if (game = @refresh.game) %>
     <p class="metadata-refresh__match">
       Matched <strong><%= game.name %></strong><%= " (#{game.release_year})" if game.release_year %>
       on <%= game.url ? link_to(game.source, game.url, target: "_blank", rel: "noopener") : game.source %>.
-      <% unless @picking %><%= link_to "Wrong game?", new_admin_title_metadata_refresh_path(@title, pick: 1) %><% end %>
+      <% unless @picking %><%= link_to "Wrong game?", admin_title_metadata_refresh_path(@title, pick: 1) %><% end %>
     </p>
 
     <% if @refresh.changes.any? %>
@@ -30,7 +24,7 @@
         <ul>
           <% @refresh.candidates.each do |candidate| %>
             <li>
-              <%= link_to candidate.name, new_admin_title_metadata_refresh_path(@title, game_id: candidate.id) %>
+              <%= link_to candidate.name, admin_title_metadata_refresh_path(@title, game_id: candidate.id) %>
               <% if candidate.release_year %><span class="metadata-refresh__year"><%= candidate.release_year %></span><% end %>
               <% if candidate.hint %><span class="metadata-refresh__hint"><%= candidate.hint %></span><% end %>
             </li>

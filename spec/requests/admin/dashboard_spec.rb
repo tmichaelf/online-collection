@@ -27,8 +27,8 @@ RSpec.describe "Admin dashboard", type: :request do
     get admin_root_path
 
     expect(response.body).to include("Photograph boxes")
-    expect(response.body).to include(admin_titles_path(needs: "photos"))
-    expect(response.body).to include(admin_titles_path(needs: "publisher"))
+    expect(response.body).to include(admin_titles_path(q: { needing: "photos" }))
+    expect(response.body).to include(admin_titles_path(q: { needing: "publisher" }))
     expect(response.body).to include("1990s")
     expect(response.body).to include(titles_path(decade: 1990))
     expect(response.body).to include("Undated")

@@ -1,10 +1,4 @@
-<% content_for :title, "Admin" %>
-
-<div class="page-header">
-  <h1>Admin</h1>
-  <%= link_to "New title", new_admin_title_path, class: "button" %>
-</div>
-
+<%# The admin dashboard, rendered by app/admin/dashboard.rb, which loads the counts. %>
 <dl class="stat-list">
   <div>
     <dt>Titles</dt>
@@ -39,7 +33,7 @@
   <div class="admin-dashboard__tallies">
     <%= render Admin::TallyComponent.new(heading: "Titles by decade", empty: "No release years yet.",
           rows: @decade_counts.map { |decade, count| [ "#{decade}s", count, titles_path(decade: decade) ] } +
-                (@undated_count.positive? ? [ [ "Undated", @undated_count, admin_titles_path(needs: "release_year") ] ] : [])) %>
+                (@undated_count.positive? ? [ [ "Undated", @undated_count, admin_titles_path(q: { needing: "release_year" }) ] ] : [])) %>
 
     <%= render Admin::TallyComponent.new(heading: "Top platforms", empty: "No platforms yet.",
           rows: @platform_counts.map { |platform, count| [ platform, count, titles_path(platform: platform) ] }) %>

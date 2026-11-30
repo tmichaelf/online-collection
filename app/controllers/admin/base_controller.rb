@@ -1,10 +1,5 @@
+# For the admin controllers that sit outside ActiveAdmin: the game lookup the new title form
+# calls, and removing a box photo. The admin pages themselves are registered in app/admin.
 class Admin::BaseController < ApplicationController
-  layout "admin"
-
   before_action :require_admin
-
-  private
-    def require_admin
-      redirect_to root_path, alert: "You don't have access to that page." unless Current.user&.admin?
-    end
 end

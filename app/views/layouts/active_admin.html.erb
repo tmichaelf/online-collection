@@ -1,0 +1,29 @@
+<%# ActiveAdmin's layout, rewritten to share the archive's header, footer and stylesheets.
+    The partials it renders are in app/views/active_admin. %>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= html_head_site_title %></title>
+    <%= render "active_admin/html_head" %>
+  </head>
+
+  <%# ActiveAdmin's scripts (rails-ujs) handle links that delete and ask to confirm, so Turbo Drive stays off here. %>
+  <body class="admin" data-turbo="false">
+    <%= render "layouts/site_header" %>
+
+    <main class="container admin-shell">
+      <%= render "active_admin/main_navigation" %>
+      <%= render "active_admin/page_header", title: @page_title || page_title %>
+      <%= render "active_admin/flash_messages" %>
+
+      <div class="admin-shell__body<%= " admin-shell__body--with-sidebar" if !skip_sidebar? && sidebar_sections_for_action.present? %>" data-test-page-content>
+        <div class="admin-shell__main">
+          <%= yield %>
+        </div>
+        <%= render "active_admin/sidebar" %>
+      </div>
+    </main>
+
+    <%= render "active_admin/site_footer" %>
+  </body>
+</html>

@@ -23,6 +23,11 @@ class Title < ApplicationRecord
 
   scope :alphabetical, -> { order(:name) }
 
+  # What the admin title list's filters may search on. Ransack only searches what is listed here.
+  def self.ransackable_attributes(_auth_object = nil) = %w[ name publisher developer platform genre series release_year ]
+  def self.ransackable_associations(_auth_object = nil) = []
+  def self.ransackable_scopes(_auth_object = nil) = %i[ needing ]
+
   # The readable part of the title's link, as in /titles/2/caesar-iii.
   def slug
     name.to_s.parameterize.presence

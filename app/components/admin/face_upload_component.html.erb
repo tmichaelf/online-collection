@@ -24,6 +24,6 @@
 
   <% if saved_image? %>
     <%= link_to "Remove photo", admin_title_face_path(title, face), class: "face-upload__remove",
-          data: { turbo_method: :delete, turbo_confirm: "Remove the #{label.downcase} photo?" } %>
+          data: { method: :delete, confirm: "Remove the #{label.downcase} photo?" } %>
   <% end %>
 </div>

@@ -1,0 +1,8 @@
+<div class="page-header" data-test-page-header>
+  <h1><%= title %></h1>
+  <% if action_items_for_action.present? %>
+    <div class="page-header__actions" data-test-action-items>
+      <%= render "active_admin/shared/action_items" %>
+    </div>
+  <% end %>
+</div>

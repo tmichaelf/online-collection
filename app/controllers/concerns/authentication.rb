@@ -29,6 +29,17 @@ module Authentication
       Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
     end
 
+    # The admin area's gate, used by Admin::BaseController and, through config.authentication_method,
+    # by every ActiveAdmin page. Runs after require_authentication, so a signed-out visitor signs in first.
+    def require_admin
+      redirect_to root_path, alert: "You don't have access to that page." unless Current.user&.admin?
+    end
+
+    # ActiveAdmin's config.current_user_method.
+    def current_admin_user
+      Current.user if Current.user&.admin?
+    end
+
     def request_authentication
       session[:return_to_after_authenticating] = request.url
       redirect_to new_session_path
