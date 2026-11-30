@@ -1,4 +1,4 @@
-# Which collectors hold this title, and in what condition. Personal notes stay private.
+# Which collectors hold this title, and in what condition. Their notes have a section of their own (CollectorNotesComponent).
 class TitleHoldingsComponent < ApplicationComponent
   def initialize(title:)
     @title = title

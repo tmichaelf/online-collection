@@ -145,4 +145,24 @@ RSpec.describe "Titles", type: :request do
     get polymorphic_path(title)
     expect(response.body).to include("Admin notes", "Rescan bottom", %(href="#{edit_admin_title_path(title, anchor: "admin-notes")}"))
   end
+
+  it "shows collectors' notes to everyone" do
+    title = create(:title, name: "Ultima VI")
+    create(:collection_item, title: title, user: create(:user, username: "michael"), notes: "<div>The later mechanics aren't <em>quite</em> there yet</div>")
+
+    get polymorphic_path(title)
+    expect(response.body).to include("Collector notes", "<em>quite</em>", %(href="/collectors/michael"))
+  end
+
+  it "gives signed-in collectors the notes editor and visitors neither the form nor the editor" do
+    title = create(:title)
+
+    get polymorphic_path(title)
+    expect(response.body).not_to include("trix-editor", "Your notes")
+
+    sign_in_as create(:user)
+    get polymorphic_path(title)
+    expect(response.body).to include("trix-editor", "Your notes", "Everyone who views this title can read these")
+    expect(response.body).to match(/<script type="module">\s*import "trix"/)
+  end
 end

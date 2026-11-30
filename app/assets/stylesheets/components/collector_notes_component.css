@@ -1,0 +1,37 @@
+/* CollectorNotesComponent: collectors' own commentary on a title, set like quotations pulled
+   from the archive's ledger: bronze rule, engraved signature, holo-blue on the collector's name. */
+.collector-notes { display: grid; gap: 1rem; }
+
+.collector-notes__note {
+  margin: 0;
+  padding: 0.9rem 1.1rem 0.85rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-left: 2px solid var(--bronze-400);
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.025), transparent 60%), var(--stone-900);
+}
+
+.collector-notes__body { margin: 0; padding: 0; border: none; font-size: 1.02rem; line-height: 1.6; }
+.collector-notes__body .trix-content > * + * { margin-top: 0.6em; }
+.collector-notes__body .trix-content ul, .collector-notes__body .trix-content ol { padding-left: 1.25em; }
+.collector-notes__body .trix-content blockquote { margin-left: 0; padding-left: 0.75em; color: var(--color-muted); }
+
+.collector-notes__byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--stone-700);
+}
+.collector-notes__byline::before { content: "\2014"; color: var(--bronze-500); }
+.collector-notes__collector {
+  font-family: var(--font-engraved);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--holo-200);
+  text-decoration: none;
+}
+.collector-notes__collector:hover { text-shadow: 0 0 10px var(--holo-glow); text-decoration: underline; }

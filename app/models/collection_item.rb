@@ -2,6 +2,9 @@ class CollectionItem < ApplicationRecord
   belongs_to :user
   belongs_to :title
 
+  # The collector's own commentary on the game or their copy, shown to everyone on the title page.
+  has_rich_text :notes
+
   enum :condition, {
     sealed: "sealed",
     complete: "complete",
