@@ -19,6 +19,17 @@ module Title::Searchable
       where("titles.searchable @@ #{tsquery}").reorder(Arel.sql("ts_rank(titles.searchable, #{tsquery}) DESC, titles.name"))
     }
 
+    # Titles whose name holds every word typed, in any order ("sim 2000" finds "SimCity 2000"), for the
+    # admin dashboard's title search. Names that start with what was typed come first.
+    scope :named_like, ->(query) {
+      query = query.to_s.squish
+      terms = query.split.first(10)
+      next none if terms.empty?
+
+      terms.reduce(all) { |titles, term| titles.where("titles.name ILIKE ?", "%#{sanitize_sql_like(term)}%") }
+        .reorder(Arel.sql(sanitize_sql_array([ "titles.name ILIKE ? DESC", "#{sanitize_sql_like(query)}%" ])), :name)
+    }
+
     scope :published_by, ->(publisher) { publisher.present? ? where(publisher: publisher) : all }
     scope :in_genre, ->(genre) { genre.present? ? where(genre: genre) : all }
     scope :on_platform, ->(platform) { platform.present? ? where(platform: platform) : all }

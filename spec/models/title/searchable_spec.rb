@@ -6,6 +6,31 @@ RSpec.describe Title::Searchable, type: :model do
   let!(:simcity) { create(:title, name: "SimCity 2000", publisher: "Maxis", developer: "Maxis", genre: "Simulation", platform: "Windows", release_year: 1993) }
   let!(:loom) { create(:title, name: "Loom", publisher: "Lucasfilm Games", developer: "Lucasfilm Games", genre: "Adventure", platform: "Amiga", release_year: 1990, created_at: 1.day.from_now) }
 
+  describe ".named_like" do
+    it "finds titles whose name holds every word, anywhere in the name" do
+      expect(Title.named_like("sim 2000")).to eq([ simcity ])
+      expect(Title.named_like("black ultima")).to eq([ ultima ])
+    end
+
+    it "ignores case and other fields" do
+      expect(Title.named_like("WING")).to eq([ wing ])
+      expect(Title.named_like("maxis")).to be_empty
+    end
+
+    it "puts names that start with the search first, then sorts by name" do
+      commander = create(:title, name: "Commander Keen")
+      expect(Title.named_like("commander")).to eq([ commander, wing ])
+    end
+
+    it "treats LIKE wildcards as plain text" do
+      expect(Title.named_like("%")).to be_empty
+    end
+
+    it "finds nothing for a blank search" do
+      expect(Title.named_like("  ")).to be_empty
+    end
+  end
+
   describe ".matching" do
     it "finds titles by the start of each word" do
       expect(Title.matching("ultim vii")).to eq([ ultima ])

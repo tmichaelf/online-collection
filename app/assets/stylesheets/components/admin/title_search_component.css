@@ -1,0 +1,70 @@
+/* Admin::TitleSearchComponent: the dashboard's title search, with matches dropping down beneath it. */
+.title-search { display: grid; gap: 0.4rem; max-width: 40rem; margin: 0 0 2rem; }
+.title-search__label { font-family: var(--font-engraved); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bronze-300); }
+.title-search__control { position: relative; }
+.title-search__control input { width: 100%; padding-right: 2.5rem; }
+
+/* Turbo marks the frame busy while a search is out. */
+.title-search__control:has(turbo-frame[busy])::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: -0.45rem;
+  border: 2px solid var(--holo-glow);
+  border-top-color: var(--holo-300);
+  border-radius: 50%;
+  animation: title-search-spin 0.8s linear infinite;
+}
+
+.title-search__results { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; }
+.title-search__results[hidden], .title-search__results:not(:has(.title-search__panel)) { display: none; }
+
+.title-search__panel {
+  max-height: 26rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: var(--stone-850);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.8), 0 0 24px -10px var(--holo-glow);
+}
+.title-search__list { margin: 0; padding: 0; list-style: none; }
+
+.title-search__result {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem 0.6rem;
+  border-radius: 2px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.title-search__result .box-cover { width: 36px; font-size: 0.9rem; }
+.title-search__result:hover { background: var(--stone-800); }
+.title-search__result:focus-visible { outline: none; background: rgb(59 154 224 / 0.16); box-shadow: inset 2px 0 0 var(--holo-400); }
+.title-search__result:focus-visible .title-search__name { color: var(--holo-200); }
+.title-search__name { overflow-wrap: anywhere; }
+.title-search__meta { color: var(--color-accent); font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.title-search__footer, .title-search__empty { margin: 0; padding: 0.5rem 0.65rem; color: var(--color-muted); font-size: 0.85rem; }
+.title-search__footer {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--color-border);
+  font-family: var(--font-engraved);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@keyframes title-search-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .title-search__control:has(turbo-frame[busy])::after { animation-duration: 2.4s; } }
+@media (max-width: 560px) {
+  .title-search__result { grid-template-columns: 36px minmax(0, 1fr); row-gap: 0.1rem; }
+  .title-search__result .box-cover { grid-row: span 2; }
+  .title-search__meta { grid-column: 2; white-space: normal; }
+}

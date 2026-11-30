@@ -25,6 +25,7 @@ Rails.application.routes.draw do
       post :metadata_refresh, to: "metadata_refresh#create"
     end
     resources :game_lookups, only: %i[ index show ]
+    resources :title_searches, only: :index
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

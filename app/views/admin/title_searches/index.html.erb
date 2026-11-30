@@ -1,0 +1,28 @@
+<%= turbo_frame_tag "title_search_results", target: "_top" do %>
+  <% if @query.present? %>
+    <%# Turbo stays off for the links, as on the rest of the admin area, so they load the page in full. %>
+    <div class="title-search__panel" data-turbo="false">
+      <% if @titles.any? %>
+        <ul class="title-search__list" aria-label="Titles matching “<%= @query %>”">
+          <% @titles.each do |title| %>
+            <li>
+              <%= link_to edit_admin_title_path(title), class: "title-search__result" do %>
+                <%= render BoxCoverComponent.new(title: title) %>
+                <span class="title-search__name"><%= title.name %></span>
+                <span class="title-search__meta"><%= [ title.release_year, title.platform.presence ].compact.join(" · ") %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="title-search__footer">
+          <%= link_to admin_titles_path(q: { name_cont: @query }) do %>
+            <%= @total > @titles.size ? "See all #{number_with_delimiter(@total)} matches" : "Show in the title list" %>
+          <% end %>
+        </p>
+      <% else %>
+        <p class="title-search__empty">No titles match “<%= @query %>”. <%= link_to "Add a new title", new_admin_title_path %>.</p>
+      <% end %>
+      <p class="visually-hidden" role="status"><%= pluralize(@total, "title") %> found.</p>
+    </div>
+  <% end %>
+<% end %>
