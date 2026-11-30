@@ -6,14 +6,14 @@ RSpec.describe "Admin dashboard", type: :request do
     expect(response).to redirect_to(new_session_path)
   end
 
-  it "turns away collectors who aren't admins" do
+  it "turns away collectors who aren't superadmins" do
     sign_in_as create(:user)
     get admin_root_path
     expect(response).to redirect_to(root_path)
   end
 
-  it "lets admins in" do
-    sign_in_as create(:user, :admin)
+  it "lets superadmins in" do
+    sign_in_as create(:user, :superadmin)
     get admin_root_path
     expect(response).to have_http_status(:ok)
   end
@@ -22,7 +22,7 @@ RSpec.describe "Admin dashboard", type: :request do
     title = create(:title, name: "SimCity 2000", release_year: 1993, platform: "MS-DOS", publisher: nil)
     create(:title, name: "Undated", release_year: nil)
     create(:collection_item, title: title, condition: "sealed")
-    sign_in_as create(:user, :admin)
+    sign_in_as create(:user, :superadmin)
 
     get admin_root_path
 

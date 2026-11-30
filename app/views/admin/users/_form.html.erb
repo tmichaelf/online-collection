@@ -16,11 +16,11 @@
   <%= form.email_field :email_address, required: true %>
 
   <label class="checkbox">
-    <%= form.check_box :admin, disabled: user == Current.user %>
-    Admin (can manage titles, photos and users)
+    <%= form.check_box :superadmin, disabled: user == Current.user %>
+    Superadmin (runs the site: can manage titles, photos and users)
   </label>
   <% if user == Current.user %>
-    <p class="field__hint">You can't remove your own admin access.</p>
+    <p class="field__hint">You can't remove your own superadmin access.</p>
   <% end %>
 
   <%= form.submit "Save" %>

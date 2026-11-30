@@ -1,19 +1,19 @@
 require "rails_helper"
 
 RSpec.describe "Admin users", type: :request do
-  let(:admin) { create(:user, :admin, username: "michael") }
+  let(:admin) { create(:user, :superadmin, username: "michael") }
   let!(:collector) { create(:user, username: "tentaclefan") }
 
-  it "is closed to collectors who aren't admins" do
+  it "is closed to collectors who aren't superadmins" do
     sign_in_as collector
     get admin_users_path
     expect(response).to redirect_to(root_path)
 
-    patch admin_user_path(collector), params: { user: { admin: "1" } }
-    expect(collector.reload).not_to be_admin
+    patch admin_user_path(collector), params: { user: { superadmin: "1" } }
+    expect(collector.reload).not_to be_superadmin
   end
 
-  context "as an admin" do
+  context "as a superadmin" do
     before { sign_in_as admin }
 
     it "lists users with their role" do
@@ -23,10 +23,10 @@ RSpec.describe "Admin users", type: :request do
       expect(response.body).to include("Admin")
     end
 
-    it "makes another user an admin" do
-      patch admin_user_path(collector), params: { user: { admin: "1" } }
+    it "makes another user a superadmin" do
+      patch admin_user_path(collector), params: { user: { superadmin: "1" } }
       expect(response).to redirect_to(admin_users_path)
-      expect(collector.reload).to be_admin
+      expect(collector.reload).to be_superadmin
     end
 
     it "edits a user's details" do
@@ -47,13 +47,13 @@ RSpec.describe "Admin users", type: :request do
       expect(Title.exists?(item.title_id)).to be(true)
     end
 
-    it "won't let an admin remove their own admin access or delete themselves" do
-      patch admin_user_path(admin), params: { user: { admin: "0" } }
-      expect(admin.reload).to be_admin
+    it "won't let a superadmin remove their own superadmin access or delete themselves" do
+      patch admin_user_path(admin), params: { user: { superadmin: "0" } }
+      expect(admin.reload).to be_superadmin
 
       delete admin_user_path(admin)
       expect(User.exists?(admin.id)).to be(true)
-      expect(flash[:alert]).to include("can't remove your own admin access")
+      expect(flash[:alert]).to include("can't remove your own superadmin access")
     end
   end
 end

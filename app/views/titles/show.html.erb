@@ -11,7 +11,7 @@
   <header class="title-detail__header">
     <div class="title-detail__record">
       <p class="eyebrow">Record No. <%= @title.record_number %></p>
-      <% if authenticated? && Current.user.admin? %>
+      <% if authenticated? && Current.user.superadmin? %>
         <%= link_to "Edit in admin", edit_admin_title_path(@title), class: "title-detail__admin-link" %>
       <% end %>
     </div>

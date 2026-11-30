@@ -15,8 +15,8 @@ RSpec.describe "Registrations", type: :request do
     expect(response).to have_http_status(:unprocessable_content)
   end
 
-  it "never lets a visitor make themselves an admin" do
-    post registration_path, params: { user: { username: "sneaky", email_address: "s@example.com", password: "password123", password_confirmation: "password123", admin: "1" } }
-    expect(User.find_by(username: "sneaky")).not_to be_admin
+  it "never lets a visitor make themselves a superadmin" do
+    post registration_path, params: { user: { username: "sneaky", email_address: "s@example.com", password: "password123", password_confirmation: "password123", superadmin: "1" } }
+    expect(User.find_by(username: "sneaky")).not_to be_superadmin
   end
 end

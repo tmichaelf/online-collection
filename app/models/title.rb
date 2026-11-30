@@ -4,7 +4,7 @@ class Title < ApplicationRecord
   has_many :collection_items, dependent: :restrict_with_error
   has_many :collectors, through: :collection_items, source: :user
 
-  # Working notes for admins, such as "Rescan bottom". Never shown to visitors.
+  # Working notes for superadmins, such as "Rescan bottom". Never shown to visitors.
   has_rich_text :admin_notes
 
   normalizes :wikidata_id, with: ->(id) { id.strip.upcase.presence }

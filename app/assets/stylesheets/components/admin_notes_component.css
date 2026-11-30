@@ -1,4 +1,4 @@
-/* AdminNotesComponent: an admin's working notes on the title page, set apart from the
+/* AdminNotesComponent: a superadmin's working notes on the title page, set apart from the
    archive record in the holo-blue used for admin-only things. */
 .admin-notes {
   margin: 0 0 1.5rem;

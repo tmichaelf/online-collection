@@ -3,7 +3,7 @@
 .title-detail__header h1 { margin-bottom: 0.75rem; }
 .title-detail__record { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
 
-/* Only admins see this: a small bronze-trimmed tag beside the record number. */
+/* Only superadmins see this: a small bronze-trimmed tag beside the record number. */
 .title-detail__admin-link {
   padding: 0.3rem 0.7rem;
   border: 1px solid var(--color-border-bronze);

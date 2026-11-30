@@ -6,10 +6,10 @@
 ActiveAdmin.setup do |config|
   config.site_title = "Big Box Archive"
 
-  # Admins sign in through the app's own sessions; there is no separate admin user model.
+  # Superadmins sign in through the app's own sessions; there is no separate admin user model.
   # Both methods live in the Authentication concern.
-  config.authentication_method = :require_admin
-  config.current_user_method = :current_admin_user
+  config.authentication_method = :require_superadmin
+  config.current_user_method = :current_superadmin
   config.logout_link_path = :session_path
 
   config.root_to = "dashboard#index"

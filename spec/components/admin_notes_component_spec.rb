@@ -3,8 +3,8 @@ require "rails_helper"
 RSpec.describe AdminNotesComponent, type: :component do
   let(:title) { create(:title, admin_notes: "<div>Rescan <em>bottom</em></div>") }
 
-  it "shows the notes to an admin with a link to edit them" do
-    render_inline(described_class.new(title: title, user: build(:user, :admin)))
+  it "shows the notes to a superadmin with a link to edit them" do
+    render_inline(described_class.new(title: title, user: build(:user, :superadmin)))
 
     expect(page).to have_css(".admin-notes h2", text: "Admin notes")
     expect(page).to have_css(".admin-notes__body em", text: "bottom")
@@ -17,6 +17,6 @@ RSpec.describe AdminNotesComponent, type: :component do
   end
 
   it "renders nothing when there are no notes" do
-    expect(render_inline(described_class.new(title: create(:title), user: build(:user, :admin))).to_html).to be_blank
+    expect(render_inline(described_class.new(title: create(:title), user: build(:user, :superadmin))).to_html).to be_blank
   end
 end
