@@ -10,9 +10,9 @@ RSpec.describe User, type: :model do
   it { is_expected.to validate_length_of(:password).is_at_least(8) }
 
   it "normalizes username and email address" do
-    user = build(:user, username: " Michael ", email_address: " Michael@Example.COM ")
+    user = build(:user, username: " Michael ", email: " Michael@Example.COM ")
     expect(user.username).to eq("michael")
-    expect(user.email_address).to eq("michael@example.com")
+    expect(user.email).to eq("michael@example.com")
   end
 
   it "rejects usernames with spaces or symbols" do

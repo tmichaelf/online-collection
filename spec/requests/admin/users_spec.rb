@@ -5,7 +5,7 @@ RSpec.describe "Admin users", type: :request do
   let!(:collector) { create(:user, username: "tentaclefan") }
 
   it "is closed to collectors who aren't superadmins" do
-    sign_in_as collector
+    sign_in collector
     get admin_users_path
     expect(response).to redirect_to(root_path)
 
@@ -14,7 +14,7 @@ RSpec.describe "Admin users", type: :request do
   end
 
   context "as a superadmin" do
-    before { sign_in_as admin }
+    before { sign_in admin }
 
     it "lists users with their role" do
       get admin_users_path
@@ -30,8 +30,8 @@ RSpec.describe "Admin users", type: :request do
     end
 
     it "edits a user's details" do
-      patch admin_user_path(collector), params: { user: { username: "loomfan", email_address: "loom@example.com" } }
-      expect(collector.reload).to have_attributes(username: "loomfan", email_address: "loom@example.com")
+      patch admin_user_path(collector), params: { user: { username: "loomfan", email: "loom@example.com" } }
+      expect(collector.reload).to have_attributes(username: "loomfan", email: "loom@example.com")
     end
 
     it "shows errors for invalid details" do

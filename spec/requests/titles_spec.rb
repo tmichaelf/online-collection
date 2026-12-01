@@ -142,11 +142,11 @@ RSpec.describe "Titles", type: :request do
     get polymorphic_path(title)
     expect(response.body).not_to include(edit_admin_title_path(title))
 
-    sign_in_as create(:user)
+    sign_in create(:user)
     get polymorphic_path(title)
     expect(response.body).not_to include(edit_admin_title_path(title))
 
-    sign_in_as create(:user, :superadmin)
+    sign_in create(:user, :superadmin)
     get polymorphic_path(title)
     expect(response.body).to include(%(href="#{edit_admin_title_path(title)}"), "Edit in admin")
   end
@@ -157,11 +157,11 @@ RSpec.describe "Titles", type: :request do
     get polymorphic_path(title)
     expect(response.body).not_to include("Rescan bottom")
 
-    sign_in_as create(:user)
+    sign_in create(:user)
     get polymorphic_path(title)
     expect(response.body).not_to include("Rescan bottom")
 
-    sign_in_as create(:user, :superadmin)
+    sign_in create(:user, :superadmin)
     get polymorphic_path(title)
     expect(response.body).to include("Admin notes", "Rescan bottom", %(href="#{edit_admin_title_path(title, anchor: "admin-notes")}"))
   end
@@ -180,7 +180,7 @@ RSpec.describe "Titles", type: :request do
     get polymorphic_path(title)
     expect(response.body).not_to include("trix-editor", "Your notes")
 
-    sign_in_as create(:user)
+    sign_in create(:user)
     get polymorphic_path(title)
     expect(response.body).to include("trix-editor", "Your notes", "Everyone who views this title can read these")
     expect(response.body).to match(/<script type="module">\s*import "trix"/)

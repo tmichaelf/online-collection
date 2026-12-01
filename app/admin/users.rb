@@ -3,19 +3,19 @@ ActiveAdmin.register User do
   actions :index, :edit, :update, :destroy
   config.sort_order = "username_asc"
 
-  permit_params :username, :email_address, :superadmin
+  permit_params :username, :email, :superadmin
 
   config.clear_action_items!
 
   filter :username_cont, label: "Username"
-  filter :email_address_cont, label: "Email address"
+  filter :email_cont, label: "Email address"
   filter :superadmin, as: :select, label: "Role", collection: [ [ "Superadmin", true ], [ "Collector", false ] ]
 
   index title: "Users", download_links: false do
     column :username do |user|
       link_to user.username, collector_path(user)
     end
-    column :email_address
+    column :email
     column "Titles" do |user|
       user.collection_items.size
     end
@@ -55,7 +55,7 @@ ActiveAdmin.register User do
     private
       # Superadmins manage their own account elsewhere, so they can't lock themselves out here.
       def protect_current_superadmin
-        if resource == Current.user && (action_name == "destroy" || params.dig(:user, :superadmin) == "0")
+        if resource == current_user && (action_name == "destroy" || params.dig(:user, :superadmin) == "0")
           redirect_to admin_users_path, alert: "You can't remove your own superadmin access or delete your own account here.", status: :see_other
         end
       end

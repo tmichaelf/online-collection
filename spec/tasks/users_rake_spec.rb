@@ -12,7 +12,7 @@ RSpec.describe "users rake tasks" do
   end
 
   it "grants superadmin access by username or email address" do
-    user = create(:user, username: "michael", email_address: "michael@example.com")
+    user = create(:user, username: "michael", email: "michael@example.com")
     expect { run("users:grant_superadmin", "michael") }.to output(/michael \(michael@example.com\) is now a superadmin/).to_stdout
     expect(user.reload).to be_superadmin
 

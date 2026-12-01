@@ -41,9 +41,6 @@
 /* Admin notes sit first on the form, marked in the holo-blue used for admin-only things. */
 .title-form fieldset.title-form__notes { border-left: 3px solid var(--holo-300); }
 
-.danger-zone { margin-top: 3rem; padding: 1.25rem; border: 1px solid rgb(255 138 115 / 0.4); border-radius: var(--radius); background: rgb(255 138 115 / 0.04); }
-.danger-zone h2 { margin-top: 0; color: var(--ember-400); }
-
 .stat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 1rem; margin: 0 0 2rem; }
 .stat-list div {
   padding: 1rem 1.25rem;

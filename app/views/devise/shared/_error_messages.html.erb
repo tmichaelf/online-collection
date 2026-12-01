@@ -1,0 +1,7 @@
+<% if resource.errors.any? %>
+  <ul class="form__errors" role="alert">
+    <% resource.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>

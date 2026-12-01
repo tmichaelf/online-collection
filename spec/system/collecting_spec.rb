@@ -4,7 +4,7 @@ RSpec.describe "Collecting", type: :system do
   it "signs up, adds a title and shows it on the public collection page" do
     create(:title, name: "Day of the Tentacle")
 
-    visit new_registration_path
+    visit new_user_registration_path
     fill_in "Username", with: "tentaclefan"
     fill_in "Email address", with: "fan@example.com"
     fill_in "Password", with: "password123"

@@ -1,5 +1,5 @@
 class TitlesController < ApplicationController
-  allow_unauthenticated_access
+  skip_before_action :authenticate_user!
 
   def index
     @filters = filter_params
@@ -12,7 +12,7 @@ class TitlesController < ApplicationController
     @title = Title.with_attached_faces.find(params.expect(:id))
     return redirect_to(polymorphic_url(@title, request.query_parameters), status: :moved_permanently) unless canonical_title_url?
 
-    @collection_item = Current.user.collection_items.find_by(title: @title) if authenticated?
+    @collection_item = current_user.collection_items.find_by(title: @title) if user_signed_in?
   end
 
   private

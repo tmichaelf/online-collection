@@ -1,0 +1,215 @@
+require "rails_helper"
+
+# Each collector's copies and notes are theirs alone to change, the public archive stays open to
+# visitors, and only superadmins reach the admin area. These specs walk every route that changes
+# data and try it as the wrong person.
+RSpec.describe "Tenant isolation", type: :request do
+  let(:title) { create(:title) }
+  let(:alice) { create(:user, username: "alice", email: "alice@example.com") }
+  let(:bob) { create(:user, username: "bob", email: "bob@example.com") }
+  let!(:bobs_copy) { create(:collection_item, user: bob, title: title, condition: "sealed", notes: "<div>Bob's thoughts</div>") }
+
+  describe "a collector's copies" do
+    before { sign_in alice }
+
+    it "can't update another collector's copy, even by naming it" do
+      patch title_collection_item_path(title), params: { collection_item: { condition: "box_only", notes: "<div>Hijacked</div>" } }
+
+      expect(response).to have_http_status(:not_found)
+      expect(bobs_copy.reload).to be_sealed
+      expect(bobs_copy.notes.to_plain_text).to eq("Bob's thoughts")
+    end
+
+    it "can't remove another collector's copy" do
+      expect { delete title_collection_item_path(title) }.not_to change(CollectionItem, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "ignores a user_id sent with a new copy" do
+      post title_collection_item_path(title), params: { collection_item: { condition: "complete", user_id: bob.id } }
+
+      expect(alice.collection_items.where(title: title)).to exist
+      expect(bob.collection_items.count).to eq(1)
+    end
+
+    it "ignores a user_id or title_id sent with a change" do
+      other_title = create(:title)
+      alices_copy = create(:collection_item, user: alice, title: title, condition: "complete")
+
+      patch title_collection_item_path(title), params: { collection_item: { condition: "incomplete", user_id: bob.id, title_id: other_title.id } }
+
+      expect(alices_copy.reload).to have_attributes(user_id: alice.id, title_id: title.id, condition: "incomplete")
+    end
+
+    it "only ever loads the signed-in collector's own copy into the editor" do
+      get polymorphic_path(title)
+
+      expect(response.body).to include("Add to my collection")
+      editor = Nokogiri::HTML(response.body).at_css("#my-copy")
+      expect(editor.to_html).not_to include("Bob's thoughts")
+      expect(editor.at_css("select option[selected]")&.text).not_to eq("Sealed")
+    end
+  end
+
+  describe "visitors" do
+    it "can browse the public archive without an account" do
+      [ root_path, titles_path, polymorphic_path(title), collector_path(bob) ].each do |path|
+        get path
+        expect(response).to have_http_status(:ok), "expected #{path} to be public"
+      end
+    end
+
+    it "can read collectors' notes but get no editor" do
+      get polymorphic_path(title)
+      expect(response.body).to include("Bob's thoughts")
+      expect(response.body).not_to include("my-copy")
+    end
+
+    it "must sign in to change anything" do
+      post title_collection_item_path(title), params: { collection_item: { condition: "complete" } }
+      expect(response).to redirect_to(new_user_session_path)
+
+      patch title_collection_item_path(title), params: { collection_item: { condition: "box_only" } }
+      expect(response).to redirect_to(new_user_session_path)
+
+      delete title_collection_item_path(title)
+      expect(response).to redirect_to(new_user_session_path)
+
+      expect(bobs_copy.reload).to be_sealed
+    end
+
+    it "never sees collectors' email addresses on public pages" do
+      [ root_path, titles_path, polymorphic_path(title), collector_path(bob) ].each do |path|
+        get path
+        expect(response.body).not_to include(bob.email)
+      end
+    end
+  end
+
+  describe "admin notes" do
+    before { title.update!(admin_notes: "<div>Rescan the bottom</div>") }
+
+    it "are hidden from visitors" do
+      get polymorphic_path(title)
+      expect(response.body).not_to include("Rescan the bottom")
+    end
+
+    it "are hidden from collectors" do
+      sign_in alice
+      get polymorphic_path(title)
+      expect(response.body).not_to include("Rescan the bottom")
+    end
+
+    it "are shown to superadmins" do
+      sign_in create(:user, :superadmin)
+      get polymorphic_path(title)
+      expect(response.body).to include("Rescan the bottom")
+    end
+  end
+
+  describe "the admin area" do
+    let(:admin_requests) do
+      [
+        [ :get, admin_root_path ],
+        [ :get, admin_titles_path ],
+        [ :get, new_admin_title_path ],
+        [ :post, admin_titles_path, { title: { name: "Sneaky" } } ],
+        [ :get, edit_admin_title_path(title) ],
+        [ :patch, admin_title_path(title), { title: { name: "Renamed" } } ],
+        [ :delete, admin_title_path(title) ],
+        [ :get, admin_title_metadata_refresh_path(title) ],
+        [ :post, admin_title_metadata_refresh_path(title), { game_id: "igdb:1" } ],
+        [ :delete, admin_title_face_path(title, "front") ],
+        [ :get, admin_users_path ],
+        [ :get, edit_admin_user_path(bob) ],
+        [ :patch, admin_user_path(bob), { user: { superadmin: "1", email: "taken@example.com" } } ],
+        [ :delete, admin_user_path(bob) ],
+        [ :get, admin_game_lookups_path(q: "ultima") ],
+        [ :get, admin_game_lookup_path("igdb:1") ],
+        [ :get, admin_title_searches_path(q: "big"), {}, { "Turbo-Frame" => "title-search-results" } ]
+      ]
+    end
+
+    def run_admin_requests
+      admin_requests.each do |verb, path, params = {}, headers = {}|
+        send(verb, path, params: params, headers: headers)
+        yield verb, path
+      end
+    end
+
+    it "sends visitors to sign in" do
+      run_admin_requests { |verb, path| expect(response).to redirect_to(new_user_session_path), "#{verb} #{path}" }
+    end
+
+    it "turns collectors away" do
+      sign_in alice
+      run_admin_requests { |verb, path| expect(response).to redirect_to(root_path), "#{verb} #{path}" }
+    end
+
+    it "leaves the data untouched when a collector tries" do
+      sign_in alice
+      expect { run_admin_requests { } }.not_to change { [ Title.count, User.count, CollectionItem.count ] }
+
+      expect(title.reload.name).not_to eq("Renamed")
+      expect(bob.reload).to have_attributes(superadmin: false, email: "bob@example.com")
+    end
+  end
+
+  describe "account settings" do
+    before { sign_in alice }
+
+    it "only change the signed-in account" do
+      patch user_registration_path, params: { user: { username: "alice2", current_password: "password123" } }
+
+      expect(alice.reload.username).to eq("alice2")
+      expect(bob.reload.username).to eq("bob")
+    end
+
+    it "can't make anyone a superadmin" do
+      patch user_registration_path, params: { user: { superadmin: "1", current_password: "password123" } }
+      expect(alice.reload).not_to be_superadmin
+    end
+
+    it "deletes only the signed-in collector's account and copies" do
+      create(:collection_item, user: alice, title: title)
+
+      expect { delete user_registration_path }.to change(User, :count).by(-1).and change(CollectionItem, :count).by(-1)
+      expect(User.exists?(alice.id)).to be(false)
+      expect(bobs_copy.reload).to be_persisted
+    end
+  end
+
+  describe "direct uploads" do
+    def direct_upload(content_type:, byte_size:, filename: "upload")
+      post rails_direct_uploads_path, as: :json, params: {
+        blob: { filename: filename, byte_size: byte_size, checksum: Digest::MD5.base64digest("x"), content_type: content_type }
+      }
+    end
+
+    it "are closed to visitors" do
+      expect { direct_upload(content_type: "image/png", byte_size: 1_000) }.not_to change(ActiveStorage::Blob, :count)
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "let collectors attach pictures to their notes" do
+      sign_in alice
+      expect { direct_upload(content_type: "image/png", byte_size: 1_000, filename: "box.png") }.to change(ActiveStorage::Blob, :count).by(1)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "turn away other files and large pictures from collectors" do
+      sign_in alice
+      expect {
+        direct_upload(content_type: "application/zip", byte_size: 1_000)
+        expect(response).to have_http_status(:unprocessable_content)
+        direct_upload(content_type: "image/png", byte_size: 50.megabytes)
+        expect(response).to have_http_status(:unprocessable_content)
+      }.not_to change(ActiveStorage::Blob, :count)
+    end
+
+    it "let superadmins upload large box scans" do
+      sign_in create(:user, :superadmin)
+      expect { direct_upload(content_type: "image/tiff", byte_size: 300.megabytes, filename: "front.tif") }.to change(ActiveStorage::Blob, :count).by(1)
+    end
+  end
+end

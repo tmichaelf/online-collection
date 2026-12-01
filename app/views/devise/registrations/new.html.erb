@@ -2,20 +2,14 @@
 
 <h1>Sign up</h1>
 
-<%= form_with model: @user, url: registration_path, class: "form" do |form| %>
-  <% if @user.errors.any? %>
-    <ul class="form__errors">
-      <% @user.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  <% end %>
+<%= form_with model: resource, scope: resource_name, url: registration_path(resource_name), class: "form" do |form| %>
+  <%= render "devise/shared/error_messages", resource: resource %>
 
   <%= form.label :username %>
   <%= form.text_field :username, required: true, autofocus: true %>
 
-  <%= form.label :email_address %>
-  <%= form.email_field :email_address, required: true, autocomplete: "username" %>
+  <%= form.label :email %>
+  <%= form.email_field :email, required: true, autocomplete: "username" %>
 
   <%= form.label :password %>
   <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72 %>
@@ -26,4 +20,4 @@
   <%= form.submit "Create account" %>
 <% end %>
 
-<p>Already have an account? <%= link_to "Sign in", new_session_path %></p>
+<p>Already have an account? <%= link_to "Sign in", new_session_path(resource_name) %></p>

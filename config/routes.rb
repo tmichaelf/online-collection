@@ -1,9 +1,9 @@
 Rails.application.routes.draw do
   root "home#show"
 
-  resource :session, only: %i[ new create destroy ]
-  resources :passwords, param: :token, only: %i[ new create edit update ]
-  resource :registration, only: %i[ new create ]
+  # Accounts are Devise: /users/sign_in, /users/sign_up, /users/password/new and the account
+  # settings page at /users/edit. The controllers only add rate limits and where to go next.
+  devise_for :users, controllers: { sessions: "users/sessions", registrations: "users/registrations", passwords: "users/passwords" }
 
   resources :titles, only: :index do
     resource :collection_item, only: %i[ create update destroy ], module: :titles

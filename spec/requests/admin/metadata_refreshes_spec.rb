@@ -8,7 +8,7 @@ RSpec.describe "Admin metadata refreshes", type: :request do
   end
 
   it "is closed to collectors who aren't superadmins" do
-    sign_in_as create(:user)
+    sign_in create(:user)
     get admin_title_metadata_refresh_path(title)
     expect(response).to redirect_to(root_path)
 
@@ -17,7 +17,7 @@ RSpec.describe "Admin metadata refreshes", type: :request do
   end
 
   context "as a superadmin" do
-    before { sign_in_as create(:user, :superadmin) }
+    before { sign_in create(:user, :superadmin) }
 
     it "links to the refresh from the title's edit page and the titles list" do
       get edit_admin_title_path(title)
