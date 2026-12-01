@@ -13,7 +13,10 @@
   <%= form.text_field :username, required: true %>
 
   <%= form.label :email %>
-  <%= form.email_field :email, required: true %>
+  <%= form.email_field :email, required: !user.steam? %>
+  <% if user.steam? %>
+    <p class="field__hint">Signs in with Steam, so an email address is optional.</p>
+  <% end %>
 
   <label class="checkbox">
     <%= form.check_box :superadmin, disabled: user == current_user %>

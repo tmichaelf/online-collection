@@ -2,8 +2,12 @@ Rails.application.routes.draw do
   root "home#show"
 
   # Accounts are Devise: /users/sign_in, /users/sign_up, /users/password/new and the account
-  # settings page at /users/edit. The controllers only add rate limits and where to go next.
-  devise_for :users, controllers: { sessions: "users/sessions", registrations: "users/registrations", passwords: "users/passwords" }
+  # settings page at /users/edit. Sign in with Steam goes through /users/auth/steam and back
+  # to /users/auth/steam/callback. The controllers add rate limits and where to go next.
+  devise_for :users, controllers: {
+    sessions: "users/sessions", registrations: "users/registrations", passwords: "users/passwords",
+    omniauth_callbacks: "users/omniauth_callbacks"
+  }
 
   resources :titles, only: :index do
     resource :collection_item, only: %i[ create update destroy ], module: :titles
