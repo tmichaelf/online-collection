@@ -1,0 +1,34 @@
+<% content_for :title, "Your account" %>
+
+<h1>Your account</h1>
+
+<%= form_with model: resource, scope: resource_name, url: registration_path(resource_name), method: :patch, class: "form" do |form| %>
+  <%= render "devise/shared/error_messages", resource: resource %>
+
+  <%= form.label :username %>
+  <%= form.text_field :username, required: true %>
+  <p class="field__hint">Your collection's public link is <%= collector_url(resource) %>. Changing your username changes it.</p>
+
+  <%= form.label :email %>
+  <%= form.email_field :email, required: true, autocomplete: "username" %>
+
+  <%= form.label :password, "New password" %>
+  <%= form.password_field :password, autocomplete: "new-password", maxlength: 72 %>
+  <p class="field__hint">Leave it empty to keep your password.</p>
+
+  <%= form.label :password_confirmation, "Confirm new password" %>
+  <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72 %>
+
+  <%= form.label :current_password %>
+  <%= form.password_field :current_password, required: true, autocomplete: "current-password", maxlength: 72 %>
+  <p class="field__hint">Needed to save any change.</p>
+
+  <%= form.submit "Save" %>
+<% end %>
+
+<section class="danger-zone">
+  <h2>Delete account</h2>
+  <p>This deletes your account and your collection of <%= pluralize resource.collection_items.count, "title" %>, with your notes. Titles stay in the archive.</p>
+  <%= button_to "Delete my account", registration_path(resource_name), method: :delete, class: "button button--danger",
+        form: { data: { turbo_confirm: "Delete your account and your collection? This can't be undone." } } %>
+</section>

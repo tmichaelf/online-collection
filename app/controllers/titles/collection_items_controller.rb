@@ -6,7 +6,7 @@ class Titles::CollectionItemsController < ApplicationController
   before_action :set_collection_item, only: %i[ update destroy ]
 
   def create
-    @collection_item = Current.user.collection_items.new(collection_item_params.merge(title: @title))
+    @collection_item = current_user.collection_items.new(collection_item_params.merge(title: @title))
 
     if @collection_item.save
       redirect_to @title, notice: "Added to your collection."
@@ -31,7 +31,7 @@ class Titles::CollectionItemsController < ApplicationController
   private
 
     def set_collection_item
-      @collection_item = Current.user.collection_items.find_by!(title: @title)
+      @collection_item = current_user.collection_items.find_by!(title: @title)
     end
 
     def collection_item_params

@@ -8,9 +8,9 @@ ActiveAdmin.setup do |config|
 
   # Superadmins sign in through the app's own sessions; there is no separate admin user model.
   # Both methods live in the Authentication concern.
-  config.authentication_method = :require_superadmin
-  config.current_user_method = :current_superadmin
-  config.logout_link_path = :session_path
+  config.authentication_method = :authenticate_superadmin!
+  config.current_user_method = :current_user
+  config.logout_link_path = :destroy_user_session_path
 
   config.root_to = "dashboard#index"
   config.comments = false

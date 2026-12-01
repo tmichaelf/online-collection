@@ -5,7 +5,7 @@ RSpec.describe "Admin titles", type: :request do
   let(:front) { fixture_file_upload("front.png", "image/png") }
 
   it "is closed to collectors who aren't superadmins" do
-    sign_in_as create(:user)
+    sign_in create(:user)
     get admin_titles_path
     expect(response).to redirect_to(root_path)
 
@@ -17,7 +17,7 @@ RSpec.describe "Admin titles", type: :request do
   end
 
   context "as a superadmin" do
-    before { sign_in_as admin }
+    before { sign_in admin }
 
     it "shows the edit page with the bulk photo upload" do
       title = create(:title, name: "Wing Commander", front_image: front)

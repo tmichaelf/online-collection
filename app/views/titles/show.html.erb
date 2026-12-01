@@ -1,5 +1,5 @@
 <% content_for :title, @title.name %>
-<% if authenticated? %>
+<% if user_signed_in? %>
   <% content_for :modules do %>
     <%# The rich text editor for the collector's notes, only needed by signed-in collectors. %>
     <%= javascript_import_module_tag "trix" %>
@@ -11,7 +11,7 @@
   <header class="title-detail__header">
     <div class="title-detail__record">
       <p class="eyebrow">Record No. <%= @title.record_number %></p>
-      <% if authenticated? && Current.user.superadmin? %>
+      <% if current_user&.superadmin? %>
         <%= link_to "Edit in admin", edit_admin_title_path(@title), class: "title-detail__admin-link" %>
       <% end %>
     </div>
@@ -21,7 +21,7 @@
     <% end %>
   </header>
 
-  <%= render AdminNotesComponent.new(title: @title, user: Current.user) %>
+  <%= render AdminNotesComponent.new(title: @title, user: current_user) %>
 
   <div class="title-detail__layout">
     <%= render BoxViewerComponent.new(title: @title) %>
@@ -60,7 +60,7 @@
     <% end %>
   </div>
 
-  <% if authenticated? %>
+  <% if user_signed_in? %>
     <section class="collection-controls" id="my-copy" aria-labelledby="my-copy-heading">
       <h2 id="my-copy-heading" class="collection-controls__heading">Your copy</h2>
       <% if @collection_item %>

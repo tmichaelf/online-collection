@@ -2,11 +2,11 @@
 # Set DEMO_PASSWORD to choose the demo account's password.
 
 demo = User.find_or_create_by!(username: Rails.configuration.x.demo_collector) do |user|
-  user.email_address = ENV.fetch("DEMO_EMAIL", "demo@example.com")
+  user.email = ENV.fetch("DEMO_EMAIL", "demo@example.com")
   user.password = ENV.fetch("DEMO_PASSWORD") { SecureRandom.base58(16) }
   user.superadmin = true
 
-  puts "Created the superadmin account #{user.username} (#{user.email_address})."
+  puts "Created the superadmin account #{user.username} (#{user.email})."
   puts "Sign in with the password #{user.password}" unless ENV["DEMO_PASSWORD"]
 end
 

@@ -4,13 +4,13 @@ RSpec.describe "Admin title search", type: :request do
   let(:frame_headers) { { "Turbo-Frame" => "title_search_results" } }
 
   it "is closed to collectors who aren't superadmins" do
-    sign_in_as create(:user)
+    sign_in create(:user)
     get admin_title_searches_path(q: "Ultima"), headers: frame_headers
     expect(response).to redirect_to(root_path)
   end
 
   context "as a superadmin" do
-    before { sign_in_as create(:user, :superadmin) }
+    before { sign_in create(:user, :superadmin) }
 
     it "answers the frame with matching titles, each linking to its admin page" do
       ultima = create(:title, name: "Ultima VII", release_year: 1992, platform: "MS-DOS")

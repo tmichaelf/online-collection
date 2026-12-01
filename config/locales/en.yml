@@ -30,6 +30,8 @@
 en:
   activerecord:
     attributes:
+      user:
+        email: "Email address"
       title:
         released_on: "Release date"
         storyline: "Story"

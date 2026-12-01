@@ -72,3 +72,6 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+# Accounts: sign in, sign up, password resets, remember me and lockout after repeated failed sign-ins.
+gem "devise", "~> 5.0"

@@ -13,7 +13,7 @@ RSpec.describe "Favicons", type: :request do
   end
 
   it "links the archive icon on admin pages" do
-    sign_in_as create(:user, :superadmin)
+    sign_in create(:user, :superadmin)
     get admin_root_path
     ICON_TAGS.each { |tag| expect(response.body).to include(tag) }
   end

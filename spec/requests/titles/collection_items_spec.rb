@@ -6,11 +6,11 @@ RSpec.describe "Collection items", type: :request do
 
   it "requires signing in" do
     post title_collection_item_path(title), params: { collection_item: { condition: "complete" } }
-    expect(response).to redirect_to(new_session_path)
+    expect(response).to redirect_to(new_user_session_path)
   end
 
   context "when signed in" do
-    before { sign_in_as user }
+    before { sign_in user }
 
     it "adds a title to the collection" do
       expect {
@@ -60,7 +60,7 @@ RSpec.describe "Collection items", type: :request do
     end
 
     it "won't let even a superadmin edit someone else's copy" do
-      sign_in_as create(:user, :superadmin)
+      sign_in create(:user, :superadmin)
       other_item = create(:collection_item, title: title, condition: "complete", notes: "<div>Mine</div>")
       patch title_collection_item_path(title), params: { collection_item: { condition: "box_only", notes: "<div>Theirs</div>" } }
       expect(response).to have_http_status(:not_found)

@@ -19,6 +19,12 @@ bin/dev            # starts the app on http://localhost:3000
 
 The seeds create the demo collector (username `michael` by default, a superadmin) and a few sample titles. Set `DEMO_EMAIL` and `DEMO_PASSWORD` before seeding to choose the demo account's sign-in. `DEMO_COLLECTOR` changes which collection the home page features.
 
+## Accounts
+
+Accounts use [Devise](https://github.com/heartcombo/devise): sign up at `/users/sign_up`, sign in at `/users/sign_in`, and change your email, username or password (or delete your account and collection) under **Account** in the header. Ten wrong passwords in a row lock an account for an hour. Password reset links go out by email, so they need Action Mailer set up to send mail.
+
+Each collector's copies and notes belong to them: the controllers only ever load them through `current_user.collection_items`, so nobody else, superadmins included, can change them. `spec/requests/tenant_isolation_spec.rb` tries every route that changes data as the wrong person.
+
 ## Admin access
 
 The admin area is at `/admin`, and an **Admin** link appears in the header once you're signed in as a superadmin, the role for whoever runs the site. From there you can add, edit and delete titles and their box photos, and manage users.
