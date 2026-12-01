@@ -1,0 +1,26 @@
+<% content_for :title, "#{@collector.username}'s wantlist" %>
+<% own_wantlist = current_user == @collector %>
+
+<h1><%= @collector.username %>'s wantlist</h1>
+<%= render CollectorNavComponent.new(collector: @collector, current: :wantlist) %>
+
+<div class="title-grid">
+  <% @wants.each do |want| %>
+    <div class="wantlist__entry">
+      <%= render TitleCardComponent.new(title: want.title) %>
+      <% if own_wantlist %>
+        <%= render WantButtonComponent.new(title: want.title, wanted: true, removing: true) %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<% if @wants.empty? %>
+  <p class="empty">
+    <% if own_wantlist %>
+      Nothing on your wantlist yet. Press Want on any <%= link_to "title", titles_path %> you're looking for.
+    <% else %>
+      Nothing on this wantlist yet.
+    <% end %>
+  </p>
+<% end %>

@@ -1,0 +1,23 @@
+# The tabs on a collector's public pages: what they hold, and what they're looking for.
+class CollectorNavComponent < ApplicationComponent
+  def initialize(collector:, current:)
+    @collector = collector
+    @current = current
+  end
+
+  def call
+    tag.nav class: "collector-nav", aria: { label: "#{@collector.username}'s pages" } do
+      safe_join([
+        tab(:collection, "Collection", @collector.collection_items.size, helpers.collector_path(@collector)),
+        tab(:wantlist, "Wantlist", @collector.wants.size, helpers.collector_wantlist_path(@collector))
+      ])
+    end
+  end
+
+  private
+    def tab(name, label, count, path)
+      link_to path, class: [ "collector-nav__tab", { "collector-nav__tab--current": @current == name } ], aria: { current: (@current == name ? "page" : nil) } do
+        safe_join([ label, " ", tag.span(count, class: "collector-nav__count") ])
+      end
+    end
+end

@@ -2,6 +2,7 @@
 .title-detail__header { margin-bottom: 1.5rem; }
 .title-detail__header h1 { margin-bottom: 0.75rem; }
 .title-detail__record { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.title-detail__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 
 /* Only superadmins see this: a small bronze-trimmed tag beside the record number. */
 .title-detail__admin-link {
@@ -59,3 +60,7 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .collector-list a:hover { border-color: rgb(159 214 255 / 0.5); border-left-color: var(--holo-300); box-shadow: 0 0 22px -6px var(--holo-glow); }
+
+/* Wantlist: each card, and on your own wantlist the button that takes it off. */
+.wantlist__entry { display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
+.wantlist__entry > .title-card { width: 100%; }

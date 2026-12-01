@@ -14,5 +14,13 @@ class CollectionItem < ApplicationRecord
 
   validates :title_id, uniqueness: { scope: :user_id, message: "is already in this collection" }
 
+  # Finding a title you wanted takes it off your wantlist.
+  after_create :fulfil_want
+
   scope :by_title_name, -> { joins(:title).order("titles.name") }
+
+  private
+    def fulfil_want
+      user.wants.where(title: title).delete_all
+    end
 end

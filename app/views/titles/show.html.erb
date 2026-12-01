@@ -11,9 +11,14 @@
   <header class="title-detail__header">
     <div class="title-detail__record">
       <p class="eyebrow">Record No. <%= @title.record_number %></p>
-      <% if current_user&.superadmin? %>
-        <%= link_to "Edit in admin", edit_admin_title_path(@title), class: "title-detail__admin-link" %>
-      <% end %>
+      <div class="title-detail__actions">
+        <% if user_signed_in? && !@collection_item %>
+          <%= render WantButtonComponent.new(title: @title, wanted: @want.present?) %>
+        <% end %>
+        <% if current_user&.superadmin? %>
+          <%= link_to "Edit in admin", edit_admin_title_path(@title), class: "title-detail__admin-link" %>
+        <% end %>
+      </div>
     </div>
     <h1><%= @title.name %></h1>
     <% if (byline = [ @title.developer.presence && "by #{@title.developer}", @title.release_year, @title.platform ].compact_blank).any? %>
@@ -57,6 +62,10 @@
 
     <%= render ArchiveSectionComponent.new(heading: "Held in collections") do %>
       <%= render TitleHoldingsComponent.new(title: @title) %>
+    <% end %>
+
+    <%= render ArchiveSectionComponent.new(heading: "Wanted by") do %>
+      <%= render TitleWantsComponent.new(title: @title) %>
     <% end %>
   </div>
 

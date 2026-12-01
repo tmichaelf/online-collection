@@ -6,6 +6,8 @@ class User < ApplicationRecord
 
   has_many :collection_items, dependent: :destroy
   has_many :titles, through: :collection_items
+  has_many :wants, dependent: :destroy
+  has_many :wanted_titles, through: :wants, source: :title
 
   normalizes :email, with: ->(e) { e.strip.downcase }
   normalizes :username, with: ->(u) { u.strip.downcase }

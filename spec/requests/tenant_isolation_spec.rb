@@ -51,9 +51,27 @@ RSpec.describe "Tenant isolation", type: :request do
     end
   end
 
+  describe "a collector's wantlist" do
+    let!(:bobs_want) { create(:want, user: bob, title: create(:title)) }
+
+    before { sign_in alice }
+
+    it "can't take a title off another collector's wantlist" do
+      expect { delete title_want_path(bobs_want.title) }.not_to change(Want, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "only adds to the signed-in collector's own wantlist" do
+      post title_want_path(title), params: { user_id: bob.id, want: { user_id: bob.id } }
+
+      expect(alice.wants.where(title: title)).to exist
+      expect(bob.wants.reload).to eq([ bobs_want ])
+    end
+  end
+
   describe "visitors" do
     it "can browse the public archive without an account" do
-      [ root_path, titles_path, polymorphic_path(title), collector_path(bob) ].each do |path|
+      [ root_path, titles_path, polymorphic_path(title), collector_path(bob), collector_wantlist_path(bob) ].each do |path|
         get path
         expect(response).to have_http_status(:ok), "expected #{path} to be public"
       end
@@ -76,10 +94,16 @@ RSpec.describe "Tenant isolation", type: :request do
       expect(response).to redirect_to(new_user_session_path)
 
       expect(bobs_copy.reload).to be_sealed
+
+      post title_want_path(title)
+      expect(response).to redirect_to(new_user_session_path)
+
+      delete title_want_path(title)
+      expect(response).to redirect_to(new_user_session_path)
     end
 
     it "never sees collectors' email addresses on public pages" do
-      [ root_path, titles_path, polymorphic_path(title), collector_path(bob) ].each do |path|
+      [ root_path, titles_path, polymorphic_path(title), collector_path(bob), collector_wantlist_path(bob) ].each do |path|
         get path
         expect(response.body).not_to include(bob.email)
       end
@@ -170,10 +194,13 @@ RSpec.describe "Tenant isolation", type: :request do
       expect(alice.reload).not_to be_superadmin
     end
 
-    it "deletes only the signed-in collector's account and copies" do
+    it "deletes only the signed-in collector's account, copies and wants" do
       create(:collection_item, user: alice, title: title)
+      create(:want, user: alice)
+      bobs_want = create(:want, user: bob)
 
-      expect { delete user_registration_path }.to change(User, :count).by(-1).and change(CollectionItem, :count).by(-1)
+      expect { delete user_registration_path }.to change(User, :count).by(-1).and change(CollectionItem, :count).by(-1).and change(Want, :count).by(-1)
+      expect(Want.exists?(bobs_want.id)).to be(true)
       expect(User.exists?(alice.id)).to be(false)
       expect(bobs_copy.reload).to be_persisted
     end
