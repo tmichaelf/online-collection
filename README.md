@@ -82,6 +82,31 @@ bin/rails titles:refresh_metadata
 
 It never overwrites anything, and lists the titles it couldn't match for certain so you can refresh those by hand.
 
+## Project tasks
+
+Planned work lives in [`backlog/`](backlog/) as plain Markdown files, one per task, tracked with [Backlog.md](https://github.com/MrLesk/Backlog.md) (free and open source). Tasks are committed with the code, so they show up in diffs and pull requests and can be edited in any text editor.
+
+Install the command line tool once (it needs Node.js, `brew install node` if you don't have it):
+
+```sh
+npm install -g backlog.md   # or: brew install backlog-md
+```
+
+Then, from the project folder:
+
+```sh
+backlog board                     # Kanban board in the terminal
+backlog browser                   # the same board in a web page at http://localhost:6420
+backlog task list --plain         # every task as text
+backlog task 1                    # show one task
+backlog task create "Add a wishlist" -l feature --priority medium
+backlog task edit 1 -s "In Progress" -a @tmichaelf
+backlog task edit 1 --check-ac 1  # tick an acceptance criterion
+backlog task edit 1 -s Done
+```
+
+Statuses are **To Do**, **In Progress** and **Done**. `backlog cleanup` archives old done tasks off the board. Commit the changed files under `backlog/` along with the work they describe.
+
 ## Tests
 
 ```sh
