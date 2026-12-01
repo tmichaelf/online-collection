@@ -33,6 +33,19 @@ RSpec.describe Title, type: :model do
     ])
   end
 
+  it "links to the game's Steam store page when it has one" do
+    expect(build(:title, steam_app_id: 517790).steam_url).to eq("https://store.steampowered.com/app/517790/")
+    expect(build(:title, steam_app_id: 517790).reference_links).to eq([ [ "Steam", "https://store.steampowered.com/app/517790/" ] ])
+    expect(build(:title).steam_url).to be_nil
+  end
+
+  it "takes the Steam app id from a pasted store link" do
+    expect(build(:title, steam_app_id: " https://store.steampowered.com/app/517790/Caesar_3/ ").steam_app_id).to eq(517790)
+    expect(build(:title, steam_app_id: "517790").steam_app_id).to eq(517790)
+    expect(build(:title, steam_app_id: "").steam_app_id).to be_nil
+    expect(build(:title, steam_app_id: 0)).not_to be_valid
+  end
+
   it "only links to the sites it names" do
     title = build(:title, wikipedia_url: "javascript:alert(1)", igdb_url: "https://example.com/games/loom", wikidata_id: "loom")
     expect(title).not_to be_valid

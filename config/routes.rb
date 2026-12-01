@@ -16,13 +16,14 @@ Rails.application.routes.draw do
   resources :collectors, only: :show, param: :username
 
   # The admin area is ActiveAdmin: app/admin registers the dashboard, titles, users and
-  # the metadata refresh page (GET /admin/titles/:title_id/metadata_refresh).
+  # the metadata refresh and Find on Steam pages (GET /admin/titles/:title_id/metadata_refresh and /steam_link).
   ActiveAdmin.routes(self)
 
   namespace :admin do
     resources :titles, only: [] do
       resources :faces, only: :destroy, module: :titles, param: :face
       post :metadata_refresh, to: "metadata_refresh#create"
+      post :steam_link, to: "steam_link#create"
     end
     resources :game_lookups, only: %i[ index show ]
     resources :title_searches, only: :index
