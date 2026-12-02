@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -98,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_040000) do
     t.string "composers"
     t.integer "critic_score"
     t.integer "critic_review_count"
+    t.integer "steam_app_id"
     t.index ["genre"], name: "index_titles_on_genre"
     t.index ["name"], name: "index_titles_on_name"
     t.index ["platform"], name: "index_titles_on_platform"

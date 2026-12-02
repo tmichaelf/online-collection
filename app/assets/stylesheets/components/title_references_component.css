@@ -1,4 +1,4 @@
-/* TitleReferencesComponent: small engraved tags linking out to Wikipedia, IGDB and Wikidata. */
+/* TitleReferencesComponent: small engraved tags linking out to Wikipedia, IGDB, Wikidata and the Steam store. */
 .title-references { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.25rem; }
 .title-references__label {
   font-family: var(--font-engraved);

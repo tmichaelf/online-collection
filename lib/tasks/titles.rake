@@ -14,4 +14,20 @@ namespace :titles do
 
     puts "#{counts[:updated]} updated, #{counts[:unchanged]} already complete, #{counts[:unmatched]} skipped, #{counts[:failed]} failed."
   end
+
+  desc "Link titles to their Steam store pages where one game matches for certain (never overwrites): bin/rails titles:link_steam"
+  task link_steam: :environment do
+    counts = Hash.new(0)
+
+    Title::SteamLink.link_all(Title.alphabetical) do |title, result, link|
+      counts[result] += 1
+      case result
+      when :linked then puts "Linked    #{title.name}: #{link.app.name} (#{link.app.url})"
+      when :unmatched then puts "Skipped   #{title.name}: not on Steam, or no certain match, so check its Find on Steam page"
+      when :failed then puts "Failed    #{title.name}: #{title.errors.full_messages.to_sentence.presence || "the Steam store didn't answer"}"
+      end
+    end
+
+    puts "#{counts[:linked]} linked, #{counts[:unmatched]} skipped, #{counts[:failed]} failed."
+  end
 end

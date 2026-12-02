@@ -48,7 +48,8 @@ RSpec.describe GameMetadata::Igdb do
           themes: [ { name: "Comedy" } ], game_modes: [ { name: "Single player" } ], player_perspectives: [ { name: "Third person" } ],
           game_engines: [ { name: "SCUMM" } ], aggregated_rating: 91.4, aggregated_rating_count: 7,
           collections: [ { name: "Maniac Mansion" } ], franchises: [ { name: "LucasArts adventures" } ],
-          websites: [ { url: "https://www.lucasarts.com" }, { url: "https://en.wikipedia.org/wiki/Day_of_the_Tentacle" } ],
+          websites: [ { url: "https://www.lucasarts.com" }, { url: "https://en.wikipedia.org/wiki/Day_of_the_Tentacle" },
+            { url: "https://store.steampowered.com/app/388210/Day_of_the_Tentacle_Remastered/" } ],
           involved_companies: [
             { company: { name: "LucasArts" }, developer: true, publisher: false },
             { company: { name: "LucasArts Entertainment" }, developer: false, publisher: true }
@@ -64,7 +65,8 @@ RSpec.describe GameMetadata::Igdb do
         storyline: "Purple Tentacle wants to take over the world.", alternative_names: "DOTT\nManiac Mansion II",
         themes: "Comedy", game_modes: "Single player", player_perspectives: "Third person", engine: "SCUMM",
         critic_score: 91, critic_review_count: 7,
-        igdb_url: "https://www.igdb.com/games/day-of-the-tentacle", wikipedia_url: "https://en.wikipedia.org/wiki/Day_of_the_Tentacle"
+        igdb_url: "https://www.igdb.com/games/day-of-the-tentacle", wikipedia_url: "https://en.wikipedia.org/wiki/Day_of_the_Tentacle",
+        steam_app_id: 388210
       )
       expect(game.url).to eq("https://www.igdb.com/games/day-of-the-tentacle")
     end
