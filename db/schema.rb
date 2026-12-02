@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_060000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -62,6 +62,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_040000) do
     t.index ["title_id"], name: "index_collection_items_on_title_id"
     t.index ["user_id", "title_id"], name: "index_collection_items_on_user_id_and_title_id", unique: true
     t.index ["user_id"], name: "index_collection_items_on_user_id"
+  end
+
+  create_table "history_time_issues", force: :cascade do |t|
+    t.bigint "publication_id", null: false
+    t.string "name", null: false
+    t.string "number", null: false
+    t.integer "volume"
+    t.integer "issue_number", null: false
+    t.string "slug", null: false
+    t.string "theme"
+    t.text "summary"
+    t.string "theme_articles", default: [], null: false, array: true
+    t.string "feature_articles", default: [], null: false, array: true
+    t.boolean "upcoming", default: false, null: false
+    t.datetime "listed_at"
+    t.bigint "shop_product_id", null: false
+    t.string "shop_url"
+    t.string "cover_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["publication_id", "slug"], name: "index_history_time_issues_on_publication_id_and_slug", unique: true
+    t.index ["publication_id"], name: "index_history_time_issues_on_publication_id"
+    t.index ["shop_product_id"], name: "index_history_time_issues_on_shop_product_id", unique: true
+  end
+
+  create_table "history_time_publications", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "publisher", null: false
+    t.string "shop_product_type", null: false
+    t.string "shop_url"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shop_product_type"], name: "index_history_time_publications_on_shop_product_type", unique: true
+    t.index ["slug"], name: "index_history_time_publications_on_slug", unique: true
   end
 
   create_table "titles", force: :cascade do |t|
@@ -128,4 +164,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_040000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "collection_items", "titles"
   add_foreign_key "collection_items", "users"
+  add_foreign_key "history_time_issues", "history_time_publications", column: "publication_id"
 end

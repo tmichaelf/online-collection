@@ -15,6 +15,14 @@ Rails.application.routes.draw do
   # The collectors directory (index) is hidden for now; add :index back to restore it.
   resources :collectors, only: :show, param: :username
 
+  # History Time, the magazine wing: /history-time lists the publications, /history-time/ancient-warfare
+  # one publication's issues and /history-time/ancient-warfare/xvii-6 a single issue.
+  scope "history-time", module: :history_time, as: :history_time do
+    resources :publications, path: "", only: %i[ index show ], param: :slug do
+      resources :issues, path: "", only: :show, param: :slug
+    end
+  end
+
   # The admin area is ActiveAdmin: app/admin registers the dashboard, titles, users and
   # the metadata refresh page (GET /admin/titles/:title_id/metadata_refresh).
   ActiveAdmin.routes(self)
