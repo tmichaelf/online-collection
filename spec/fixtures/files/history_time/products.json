@@ -1,0 +1,58 @@
+{
+  "products": [
+    {
+      "id": 9456303964489,
+      "title": "Ancient Warfare XVII.6",
+      "handle": "ancient-warfare-xvii-6",
+      "product_type": "Ancient Warfare single issue",
+      "published_at": "2024-12-18T17:08:15+01:00",
+      "body_html": "<p>Large armies were a necessity, yet single combat still won unmatched prestige.</p>\n<p><strong>Theme</strong>: Single combat in antiquity</p>\n<ul>\n<li>Ross Cowan, 'An introduction to single combat - Honorable scars'.</li>\n<li>Lindsay Powell, 'The end of single combat - A final blow'.</li>\n</ul>\n<p><strong>Features:</strong></p>\n<ul>\n<li>Pavel Vaverka, 'Asserting their independence - The Lamian War'.</li>\n</ul>\n<p> </p>",
+      "images": [ { "src": "https://cdn.shopify.com/s/files/1/0296/7067/0384/files/ancient-warfare-xvii6.jpg?v=1734693055" } ]
+    },
+    {
+      "id": 10427000000001,
+      "title": "Ancient Warfare 101",
+      "handle": "ancient-warfare-101",
+      "product_type": "Ancient Warfare single issue",
+      "published_at": "2025-02-10T10:00:00+01:00",
+      "body_html": "<p>The hundred and first issue.</p>",
+      "images": [ { "src": "https://cdn.shopify.com/s/files/1/0296/7067/0384/files/ancient-warfare-101.jpg?v=1" } ]
+    },
+    {
+      "id": 10525357179209,
+      "title": "Ancient History Magazine 62 (pre-order)",
+      "handle": "ancient-history-magazine-62",
+      "product_type": "Ancient History single issue",
+      "published_at": "2026-11-10T10:48:58+01:00",
+      "body_html": "<p><span>There is more to Greek mythology than the Golden Fleece.</span></p>\n<p><strong>Theme: Greek mythology</strong></p>\n<ul>\n<li>Ron Ruiters, 'Moral exempla - Heroes of Greek mythology'.</li>\n</ul>",
+      "images": [ { "src": "https://cdn.shopify.com/s/files/1/0296/7067/0384/files/ancient-history-magazine-62.jpg?v=1794337815" } ]
+    },
+    {
+      "id": 4583130234928,
+      "title": "Ancient History Magazine 1",
+      "handle": "ahm-issue-1",
+      "product_type": "Ancient History single issue",
+      "published_at": "2020-06-06T01:00:11+02:00",
+      "body_html": "Explorers and exploration in antiquity.<br>\n<p><strong><br>Theme: </strong>Explorers and exploration in antiquity<br></p>\n<ul>\n<li>Edwin de Vries, “Eudoxus, explorer extraordinaire”</li>\n<li>Joe Hall, “Pytheas”</li>\n</ul>\n<p><strong>Features:</strong></p>\n<ul>\n<li>Mark McCaffery, “The vigiles”</li>\n</ul>",
+      "images": []
+    },
+    {
+      "id": 4583111688240,
+      "title": "Ancient Warfare sample issue (PDF)",
+      "handle": "aw-issue-o",
+      "product_type": "Ancient Warfare single issue",
+      "published_at": "2020-06-06T00:35:31+02:00",
+      "body_html": "<p>The sample issue from 2007.</p>",
+      "images": []
+    },
+    {
+      "id": 7000000000001,
+      "title": "Wargames, Soldiers & Strategy 140",
+      "handle": "wss-140",
+      "product_type": "WSS single issue",
+      "published_at": "2025-01-01T00:00:00+01:00",
+      "body_html": "<p>Not one of ours.</p>",
+      "images": []
+    }
+  ]
+}

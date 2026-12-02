@@ -1,0 +1,20 @@
+<% content_for :title, "#{@publication.name} · History Time" %>
+
+<header class="history-time__header">
+  <p class="eyebrow"><%= link_to "History Time", history_time_publications_path %></p>
+  <h1><%= @publication.name %></h1>
+  <p class="history-time__intro">
+    <%= pluralize @publication.issues.size, "issue" %> published by <%= @publication.publisher %>.
+    <% if @publication.shop_url %>
+      <%= link_to "Back issues at the publisher", @publication.shop_url, rel: "noopener", target: "_blank" %>
+    <% end %>
+  </p>
+</header>
+
+<% @shelves.each do |label, issues| %>
+  <%= render HistoryTime::IssueShelfComponent.new(label: label, issues: issues, publication: @publication) %>
+<% end %>
+
+<% if @shelves.empty? %>
+  <p class="empty">No issues imported yet.</p>
+<% end %>
