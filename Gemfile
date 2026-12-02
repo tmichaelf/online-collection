@@ -75,3 +75,6 @@ end
 
 # Accounts: sign in, sign up, password resets, remember me and lockout after repeated failed sign-ins.
 gem "devise", "~> 5.0"
+# Sign in with Steam (OpenID 2.0). The CSRF gem makes OmniAuth's request phase POST-only with Rails' token.
+gem "omniauth-steam", "~> 1.0"
+gem "omniauth-rails_csrf_protection", "~> 2.0"

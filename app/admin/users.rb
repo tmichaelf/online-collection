@@ -16,6 +16,9 @@ ActiveAdmin.register User do
       link_to user.username, collector_path(user)
     end
     column :email
+    column "Steam" do |user|
+      user.steam? ? "Connected" : ""
+    end
     column "Titles" do |user|
       user.collection_items.size
     end

@@ -1,0 +1,46 @@
+/* Sign in with Steam: a dark slate button with Steam's blue, set apart from the bronze
+   submit buttons so it reads as "another way in". */
+.steam-sign-in-panel { max-width: 26rem; margin-bottom: 1rem; }
+.steam-sign-in-panel form { margin: 0; }
+
+.steam-sign-in {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--holo-400) 45%, transparent);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #1b2838, #171a21);
+  color: var(--holo-200);
+  font-family: var(--font-engraved);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.steam-sign-in:hover, .steam-sign-in:focus-visible {
+  outline: none;
+  border-color: var(--holo-300);
+  box-shadow: 0 0 0 1px var(--holo-400), 0 0 18px var(--holo-glow);
+}
+.steam-sign-in__icon { flex: none; color: var(--holo-300); }
+
+/* "or" between the Steam button and the email form. */
+.sign-in-divider {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1rem 0 0;
+  color: var(--color-muted);
+  font-family: var(--font-engraved);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.sign-in-divider::before, .sign-in-divider::after { content: ""; flex: 1; border-top: 1px solid var(--color-border); }
+
+/* The Steam section of the account page. */
+.account-steam { margin-top: 3rem; }

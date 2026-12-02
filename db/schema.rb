@@ -109,8 +109,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_190000) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "email", null: false
-    t.string "encrypted_password", null: false
+    t.string "email"
+    t.string "encrypted_password", default: "", null: false
     t.string "username", null: false
     t.boolean "superadmin", default: false, null: false
     t.datetime "created_at", null: false
@@ -120,8 +120,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_190000) do
     t.datetime "remember_created_at"
     t.integer "failed_attempts", default: 0, null: false
     t.datetime "locked_at"
+    t.string "steam_uid"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["steam_uid"], name: "index_users_on_steam_uid", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
