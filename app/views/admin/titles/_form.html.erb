@@ -158,6 +158,11 @@
       <%= form.label :wikidata_id, "Wikidata item" %>
       <%= form.text_field :wikidata_id, placeholder: "Q12345", pattern: "Q[0-9]+" %>
     </div>
+    <div class="field field--wide">
+      <%= form.label :steam_app_id, "Steam page" %>
+      <%= form.text_field :steam_app_id, value: title.steam_url, placeholder: "https://store.steampowered.com/app/…" %>
+      <p class="field__hint">Paste the store link or just the app number. Leave blank if the game isn't sold on Steam. <%= link_to "Find on Steam", admin_title_steam_link_path(title) if title.persisted? %></p>
+    </div>
   </fieldset>
 
   <%= render Admin::BulkFaceUploadComponent.new %>

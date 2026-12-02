@@ -80,7 +80,8 @@ module GameMetadata::Igdb
           engine: names(game, "game_engines").first,
           critic_score: game["aggregated_rating"]&.round,
           critic_review_count: game["aggregated_rating_count"],
-          wikipedia_url: game.fetch("websites", []).filter_map { |site| site["url"] }.find { |url| url.match?(%r{\Ahttps://en\.wikipedia\.org/wiki/}) }
+          wikipedia_url: website_urls(game).find { |url| url.match?(%r{\Ahttps://en\.wikipedia\.org/wiki/}) },
+          steam_app_id: website_urls(game).filter_map { |url| url[%r{\Ahttps://store\.steampowered\.com/app/(\d+)}, 1] }.first&.to_i
       end
 
       def client_id
@@ -127,6 +128,10 @@ module GameMetadata::Igdb
 
       def names(game, field)
         game.fetch(field, []).filter_map { |item| item["name"] }
+      end
+
+      def website_urls(game)
+        game.fetch("websites", []).filter_map { |site| site["url"] }
       end
 
       def platform_names(game)

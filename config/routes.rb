@@ -2,8 +2,12 @@ Rails.application.routes.draw do
   root "home#show"
 
   # Accounts are Devise: /users/sign_in, /users/sign_up, /users/password/new and the account
-  # settings page at /users/edit. The controllers only add rate limits and where to go next.
-  devise_for :users, controllers: { sessions: "users/sessions", registrations: "users/registrations", passwords: "users/passwords" }
+  # settings page at /users/edit. Sign in with Steam goes through /users/auth/steam and back
+  # to /users/auth/steam/callback. The controllers add rate limits and where to go next.
+  devise_for :users, controllers: {
+    sessions: "users/sessions", registrations: "users/registrations", passwords: "users/passwords",
+    omniauth_callbacks: "users/omniauth_callbacks"
+  }
 
   resources :titles, only: :index do
     resource :collection_item, only: %i[ create update destroy ], module: :titles
@@ -24,13 +28,14 @@ Rails.application.routes.draw do
   end
 
   # The admin area is ActiveAdmin: app/admin registers the dashboard, titles, users and
-  # the metadata refresh page (GET /admin/titles/:title_id/metadata_refresh).
+  # the metadata refresh and Find on Steam pages (GET /admin/titles/:title_id/metadata_refresh and /steam_link).
   ActiveAdmin.routes(self)
 
   namespace :admin do
     resources :titles, only: [] do
       resources :faces, only: :destroy, module: :titles, param: :face
       post :metadata_refresh, to: "metadata_refresh#create"
+      post :steam_link, to: "steam_link#create"
     end
     resources :game_lookups, only: %i[ index show ]
     resources :title_searches, only: :index

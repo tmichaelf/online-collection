@@ -2,6 +2,8 @@
 
 <h1>Sign in</h1>
 
+<%= render SteamSignInComponent.new(label: "Sign in with Steam", divider: true) %>
+
 <%= form_with model: resource, scope: resource_name, url: session_path(resource_name), class: "form" do |form| %>
   <%= form.label :email %>
   <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username" %>
