@@ -1,0 +1,9 @@
+/* HistoryTime::IssueCardComponent: a title card holding a magazine instead of a box. */
+.issue-card .title-card__name { font-size: 0.85rem; line-height: 1.35; }
+.issue-card__upcoming {
+  color: var(--holo-300);
+  font-family: var(--font-engraved);
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}

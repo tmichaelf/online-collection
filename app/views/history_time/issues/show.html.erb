@@ -1,0 +1,44 @@
+<% content_for :title, "#{@issue.name} · History Time" %>
+
+<article class="issue-detail">
+  <header class="title-detail__header">
+    <p class="eyebrow">
+      <%= link_to "History Time", history_time_publications_path %> ·
+      <%= link_to @publication.name, history_time_publication_path(@publication) %>
+    </p>
+    <h1><%= @issue.headline %></h1>
+    <% if @issue.theme.present? %>
+      <p class="title-detail__byline"><%= @issue.name %></p>
+    <% end %>
+  </header>
+
+  <div class="issue-detail__layout">
+    <div class="issue-detail__cover">
+      <%= render HistoryTime::IssueCoverComponent.new(issue: @issue, variant: :display, lazy: false) %>
+    </div>
+
+    <div class="title-detail__info">
+      <%= render HistoryTime::IssueFactsComponent.new(issue: @issue) %>
+      <% if @issue.summary.present? %>
+        <p class="issue-detail__summary"><%= @issue.summary %></p>
+      <% end %>
+      <% if @issue.shop_url %>
+        <p><%= link_to "View this issue at #{@publication.publisher}", @issue.shop_url, rel: "noopener", target: "_blank" %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="title-detail__sections">
+    <%= render ArchiveSectionComponent.new(heading: "Theme articles", lines: @issue.theme_articles.join("\n")) %>
+    <%= render ArchiveSectionComponent.new(heading: "Features", lines: @issue.feature_articles.join("\n")) %>
+  </div>
+
+  <nav class="issue-detail__pager" aria-label="Other issues">
+    <% if (previous_issue = @issue.previous_issue) %>
+      <%= link_to "← Issue #{previous_issue.number}", history_time_publication_issue_path(@publication, previous_issue), rel: "prev" %>
+    <% end %>
+    <% if (next_issue = @issue.next_issue) %>
+      <%= link_to "Issue #{next_issue.number} →", history_time_publication_issue_path(@publication, next_issue), rel: "next", class: "issue-detail__next" %>
+    <% end %>
+  </nav>
+</article>

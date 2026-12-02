@@ -10,6 +10,7 @@
   <% end %>
   <nav class="site-header__nav">
     <%= link_to "Titles", titles_path %>
+    <%= link_to "History Time", history_time_publications_path %>
     <% if user_signed_in? %>
       <%= link_to "My collection", collector_path(current_user) %>
       <%= link_to "Account", edit_user_registration_path %>

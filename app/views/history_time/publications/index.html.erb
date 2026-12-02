@@ -1,0 +1,24 @@
+<% content_for :title, "History Time" %>
+
+<header class="history-time__header">
+  <p class="eyebrow">The magazine wing</p>
+  <h1>History Time</h1>
+  <p class="history-time__intro">Back issues of history magazines from <%= HistoryTime::ShopImport::PUBLISHER %>, shelved by publication.</p>
+</header>
+
+<% @publications.each do |publication| %>
+  <section class="history-time__publication" aria-labelledby="<%= dom_id(publication) %>">
+    <div class="history-time__publication-header">
+      <h2 id="<%= dom_id(publication) %>"><%= link_to publication.name, history_time_publication_path(publication) %></h2>
+      <%= link_to "All #{pluralize publication.issues.size, 'issue'}", history_time_publication_path(publication), class: "history-time__all-link" %>
+    </div>
+    <%= render HistoryTime::IssueShelfComponent.new(label: "Latest issues", issues: publication.latest_issues(HistoryTime::PublicationsController::LATEST_ISSUES), publication: publication) %>
+    <% if publication.issues.none? %>
+      <p class="empty">No issues imported yet.</p>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @publications.none? %>
+  <p class="empty">No publications yet. Import them with <code>bin/rails history_time:import</code>.</p>
+<% end %>
