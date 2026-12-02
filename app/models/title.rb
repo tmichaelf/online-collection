@@ -21,6 +21,7 @@ class Title < ApplicationRecord
   validates :critic_review_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :wikidata_id, format: { with: /\AQ\d+\z/, message: "must look like Q12345" }, allow_nil: true
   validates :igdb_url, format: { with: %r{\Ahttps://(www\.)?igdb\.com/games/[^/\s]+\z}, message: "must be an igdb.com/games/ link" }, allow_nil: true
+  validates :steam_app_id, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :wikipedia_url, format: { with: %r{\Ahttps://[a-z-]+\.(m\.)?wikipedia\.org/wiki/\S+\z}, message: "must be a wikipedia.org/wiki/ link" }, allow_nil: true
 
   scope :alphabetical, -> { order(:name) }
@@ -44,9 +45,21 @@ class Title < ApplicationRecord
     "https://www.wikidata.org/wiki/#{wikidata_id}" if wikidata_id
   end
 
+  # The Steam app id, given as the number or as a store link such as
+  # https://store.steampowered.com/app/517790/Caesar_3/ pasted from the browser.
+  def steam_app_id=(value)
+    value = value.strip.then { |text| text[%r{steampowered\.com/app/(\d+)}, 1] || text } if value.is_a?(String)
+    super(value.presence)
+  end
+
+  # The game's page on the Steam store, for the many old games that are still sold there.
+  def steam_url
+    "https://store.steampowered.com/app/#{steam_app_id}/" if steam_app_id
+  end
+
   # Where to read more about the game, as [ label, url ] pairs.
   def reference_links
-    { "Wikipedia" => wikipedia_url, "IGDB" => igdb_url, "Wikidata" => wikidata_url }.compact.to_a
+    { "Wikipedia" => wikipedia_url, "IGDB" => igdb_url, "Wikidata" => wikidata_url, "Steam" => steam_url }.compact.to_a
   end
 
   private

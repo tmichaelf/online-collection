@@ -1,0 +1,31 @@
+<%# The Find on Steam page, rendered by app/admin/steam_link.rb. %>
+<% if @title.steam_app_id %>
+  <p class="steam-link__current">
+    Linked to <%= link_to "Steam app #{@title.steam_app_id}", @title.steam_url, target: "_blank", rel: "noopener" %>.
+    <%= button_to "Remove link", admin_title_steam_link_path(@title), params: { steam_app_id: "" }, class: "button button--ghost", form_class: "steam-link__remove" %>
+  </p>
+<% end %>
+
+<% if @failed %>
+  <p>Couldn't reach the Steam store just now. <%= link_to "Try again", admin_title_steam_link_path(@title) %>.</p>
+<% elsif @link.candidates.any? %>
+  <section class="steam-link__candidates">
+    <h2><%= @link.app ? "This looks like the one" : "Which of these is it?" %></h2>
+    <p>Searching the Steam store for “<%= @title.name %>” found these games. Many old games aren't sold on Steam, so it's fine if none of them is right.</p>
+    <ul>
+      <% @link.candidates.each do |app| %>
+        <li class="<%= "steam-link__match" if app == @link.app %>">
+          <%= link_to app.name, app.url, target: "_blank", rel: "noopener" %>
+          <% if app.companies.any? %><span class="steam-link__hint"><%= app.companies.uniq.join(" · ") %></span><% end %>
+          <% if app.app_id == @title.steam_app_id %>
+            <span class="steam-link__hint">Linked now</span>
+          <% else %>
+            <%= button_to "Link this", admin_title_steam_link_path(@title), params: { steam_app_id: app.app_id }, class: "button" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% else %>
+  <p>Nothing on the Steam store matched “<%= @title.name %>”, so it probably isn't sold there. If it is under another name, paste its store link into the title's Steam page field.</p>
+<% end %>

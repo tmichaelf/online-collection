@@ -6,7 +6,7 @@ module GameMetadata::Wikidata
   WIKIPEDIA_SUMMARY_URL = "https://en.wikipedia.org/api/rest_v1/page/summary"
 
   INSTANCE_OF, PUBLICATION_DATE, PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES, IGDB_ID = %w[ P31 P577 P123 P178 P400 P136 P179 P5794 ]
-  GAME_MODE, ENGINE, DESIGNER, COMPOSER = %w[ P404 P408 P287 P86 ]
+  GAME_MODE, ENGINE, DESIGNER, COMPOSER, STEAM_APP_ID = %w[ P404 P408 P287 P86 P1733 ]
   LINKED_PROPERTIES = [ PUBLISHER, DEVELOPER, PLATFORM, GENRE, SERIES, GAME_MODE, ENGINE, DESIGNER, COMPOSER ].freeze
   DAY_PRECISION = 11
 
@@ -69,7 +69,8 @@ module GameMetadata::Wikidata
         composers: labels.values_at(*values(entity, COMPOSER)).compact,
         wikidata_id: qid,
         wikipedia_url: wikipedia_url,
-        igdb_url: strings(entity, IGDB_ID).first&.then { |slug| "https://www.igdb.com/games/#{ERB::Util.url_encode(slug)}" }
+        igdb_url: strings(entity, IGDB_ID).first&.then { |slug| "https://www.igdb.com/games/#{ERB::Util.url_encode(slug)}" },
+        steam_app_id: strings(entity, STEAM_APP_ID).grep(/\A\d+\z/).first&.to_i
       )
     end
 

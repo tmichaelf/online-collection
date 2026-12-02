@@ -56,6 +56,7 @@ RSpec.describe GameMetadata::Wikidata do
           "P136" => [ wikidata_claim("Q15", rank: "deprecated"), wikidata_claim("Q16") ],
           "P179" => [ wikidata_claim("Q17") ],
           "P5794" => [ wikidata_string("doom--1") ],
+          "P1733" => [ wikidata_string("2280") ],
           "P404" => [ wikidata_claim("Q18"), wikidata_claim("Q19") ],
           "P408" => [ wikidata_claim("Q20") ],
           "P287" => [ wikidata_claim("Q21"), wikidata_claim("Q22") ],
@@ -80,7 +81,7 @@ RSpec.describe GameMetadata::Wikidata do
       series: "Doom", alternative_names: "Doom 1", game_modes: "Single-player, Multiplayer", engine: "Doom engine",
       designers: "John Romero, Sandy Petersen", composers: "Bobby Prince", genre: "First-person shooter", platform: "MS-DOS", description: "Doom is a 1993 first-person shooter.",
       wikidata_id: "Q513867", wikipedia_url: "https://en.wikipedia.org/wiki/Doom_%281993_video_game%29",
-      igdb_url: "https://www.igdb.com/games/doom--1"
+      igdb_url: "https://www.igdb.com/games/doom--1", steam_app_id: 2280
     )
     expect(game.url).to eq("https://en.wikipedia.org/wiki/Doom_%281993_video_game%29")
   end

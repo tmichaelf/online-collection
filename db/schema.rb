@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_190001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -98,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.string "composers"
     t.integer "critic_score"
     t.integer "critic_review_count"
+    t.integer "steam_app_id"
     t.index ["genre"], name: "index_titles_on_genre"
     t.index ["name"], name: "index_titles_on_name"
     t.index ["platform"], name: "index_titles_on_platform"
@@ -108,8 +109,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "email", null: false
-    t.string "encrypted_password", null: false
+    t.string "email"
+    t.string "encrypted_password", default: "", null: false
     t.string "username", null: false
     t.boolean "superadmin", default: false, null: false
     t.datetime "created_at", null: false
@@ -119,8 +120,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
     t.datetime "remember_created_at"
     t.integer "failed_attempts", default: 0, null: false
     t.datetime "locked_at"
+    t.string "steam_uid"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["steam_uid"], name: "index_users_on_steam_uid", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 

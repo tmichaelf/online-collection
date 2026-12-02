@@ -7,7 +7,7 @@ ActiveAdmin.register Title do
     :edition, :product_code, :media, :box_contents, :system_requirements,
     :storyline, :alternative_names, :themes, :game_modes, :player_perspectives, :engine, :designers, :composers,
     :critic_score, :critic_review_count,
-    :wikidata_id, :igdb_url, :wikipedia_url,
+    :wikidata_id, :igdb_url, :wikipedia_url, :steam_app_id,
     :box_width_mm, :box_height_mm, :box_depth_mm,
     :admin_notes,
     *Title::SCANNED_FACES.map { |face| Title.face_attribute(face) }
@@ -66,6 +66,10 @@ ActiveAdmin.register Title do
 
   action_item :refresh_metadata, only: :edit do
     link_to "Refresh metadata", admin_title_metadata_refresh_path(resource), class: "button button--ghost"
+  end
+
+  action_item :steam_link, only: :edit do
+    link_to "Find on Steam", admin_title_steam_link_path(resource), class: "button button--ghost"
   end
 
   action_item :view, only: :edit do

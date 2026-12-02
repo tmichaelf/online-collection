@@ -10,20 +10,44 @@
   <p class="field__hint">Your collection's public link is <%= collector_url(resource) %>. Changing your username changes it.</p>
 
   <%= form.label :email %>
-  <%= form.email_field :email, required: true, autocomplete: "username" %>
+  <%= form.email_field :email, required: !resource.steam?, autocomplete: "username" %>
+  <% if resource.steam? %>
+    <p class="field__hint">Optional, since you sign in with Steam. Add one to reset a forgotten password.</p>
+  <% end %>
 
-  <%= form.label :password, "New password" %>
-  <%= form.password_field :password, autocomplete: "new-password", maxlength: 72 %>
-  <p class="field__hint">Leave it empty to keep your password.</p>
+  <% if resource.password? %>
+    <%= form.label :password, "New password" %>
+    <%= form.password_field :password, autocomplete: "new-password", maxlength: 72 %>
+    <p class="field__hint">Leave it empty to keep your password.</p>
 
-  <%= form.label :password_confirmation, "Confirm new password" %>
-  <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72 %>
+    <%= form.label :password_confirmation, "Confirm new password" %>
+    <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72 %>
 
-  <%= form.label :current_password %>
-  <%= form.password_field :current_password, required: true, autocomplete: "current-password", maxlength: 72 %>
-  <p class="field__hint">Needed to save any change.</p>
+    <%= form.label :current_password %>
+    <%= form.password_field :current_password, required: true, autocomplete: "current-password", maxlength: 72 %>
+    <p class="field__hint">Needed to save any change.</p>
+  <% else %>
+    <%= form.label :password %>
+    <%= form.password_field :password, autocomplete: "new-password", maxlength: 72 %>
+    <p class="field__hint">Optional. With an email address and a password you can also sign in without Steam.</p>
+
+    <%= form.label :password_confirmation %>
+    <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72 %>
+  <% end %>
 
   <%= form.submit "Save" %>
+<% end %>
+
+<% if resource.steam? || SteamSignInComponent.available? %>
+<section class="account-steam">
+  <h2>Steam</h2>
+  <% if resource.steam? %>
+    <p>Your account is connected to Steam, so you can sign in with Steam.</p>
+  <% else %>
+    <p>Connect your Steam account to sign in with Steam as well as your email address.</p>
+    <%= render SteamSignInComponent.new(label: "Connect Steam") %>
+  <% end %>
+</section>
 <% end %>
 
 <section class="danger-zone">

@@ -1,9 +1,10 @@
 ---
 id: TASK-3
 title: Make the archive reachable from the internet
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-01T00:40:14Z'
+updated_date: '2026-12-01T18:06:08Z'
 labels:
   - deploy
 dependencies:
@@ -20,6 +21,6 @@ Expose the Mac mini through Cloudflare Tunnel or Tailscale Funnel. The Cloudflar
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The public archive loads from outside the home network over HTTPS
-- [ ] #2 Large scan uploads still work, or there is a documented way around the size cap
+- [x] #1 The public archive loads from outside the home network over HTTPS
+- [x] #2 Large scan uploads still work, or there is a documented way around the size cap
 <!-- AC:END -->
