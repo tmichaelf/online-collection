@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -135,6 +135,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_060000) do
     t.integer "critic_score"
     t.integer "critic_review_count"
     t.integer "steam_app_id"
+    t.bigint "base_title_id"
+    t.index ["base_title_id"], name: "index_titles_on_base_title_id"
     t.index ["genre"], name: "index_titles_on_genre"
     t.index ["name"], name: "index_titles_on_name"
     t.index ["platform"], name: "index_titles_on_platform"
@@ -177,6 +179,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_060000) do
   add_foreign_key "collection_items", "titles"
   add_foreign_key "collection_items", "users"
   add_foreign_key "history_time_issues", "history_time_publications", column: "publication_id"
+  add_foreign_key "titles", "titles", column: "base_title_id", on_delete: :nullify
   add_foreign_key "wants", "titles"
   add_foreign_key "wants", "users"
 end

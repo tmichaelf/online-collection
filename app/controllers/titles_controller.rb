@@ -9,7 +9,7 @@ class TitlesController < ApplicationController
   end
 
   def show
-    @title = Title.with_attached_faces.find(params.expect(:id))
+    @title = Title.with_attached_faces.includes(:base_title).find(params.expect(:id))
     return redirect_to(polymorphic_url(@title, request.query_parameters), status: :moved_permanently) unless canonical_title_url?
 
     if user_signed_in?
