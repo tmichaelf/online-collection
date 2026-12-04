@@ -101,6 +101,17 @@ RSpec.describe "Titles", type: :request do
     expect(response.body).to include('href="https://en.wikipedia.org/wiki/Wing_Commander_(video_game)"')
   end
 
+  it "links an expansion to its base game and shelves the expansions on the base game's page" do
+    ultima = create(:title, name: "Ultima VII")
+    forge = create(:title, name: "The Forge of Virtue", base_title: ultima)
+
+    get polymorphic_path(forge)
+    expect(response.body).to include("Expansion for", %(href="#{polymorphic_path(ultima)}"), "Ultima VII and its expansions")
+
+    get polymorphic_path(ultima)
+    expect(response.body).to include(%(id="expansions-heading">Expansions<), "The Forge of Virtue")
+  end
+
   it "leaves out sections a title has nothing for" do
     title = create(:title, publisher: "Solo", developer: nil)
     get polymorphic_path(title)

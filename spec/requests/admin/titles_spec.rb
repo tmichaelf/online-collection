@@ -96,6 +96,23 @@ RSpec.describe "Admin titles", type: :request do
       expect(response.body).to include("must be a JPEG, PNG, WebP or TIFF image")
     end
 
+    it "makes a title an expansion of a base game and lists it as one" do
+      ultima = create(:title, name: "Ultima VII")
+      forge = create(:title, name: "The Forge of Virtue")
+
+      get edit_admin_title_path(forge)
+      expect(response.body).to include("Expansion for", %(<option value="#{ultima.id}">Ultima VII</option>))
+
+      patch admin_title_path(forge), params: { title: { base_title_id: ultima.id } }
+      expect(forge.reload.base_title).to eq(ultima)
+
+      get admin_titles_path
+      expect(response.body).to include(">The Forge of Virtue</a>", "Expansion for Ultima VII")
+
+      get edit_admin_title_path(ultima)
+      expect(response.body).to include("This is a base game with 1 expansion", %(href="#{edit_admin_title_path(forge)}"))
+    end
+
     it "updates details and adds photos without removing existing ones" do
       title = create(:title, front_image: front)
       patch admin_title_path(title), params: { title: { genre: "Adventure", back_image: fixture_file_upload("front.png", "image/png") } }

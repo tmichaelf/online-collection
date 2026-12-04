@@ -7,7 +7,7 @@ ActiveAdmin.register Title do
     :edition, :product_code, :media, :box_contents, :system_requirements,
     :storyline, :alternative_names, :themes, :game_modes, :player_perspectives, :engine, :designers, :composers,
     :critic_score, :critic_review_count,
-    :wikidata_id, :igdb_url, :wikipedia_url, :steam_app_id,
+    :wikidata_id, :igdb_url, :wikipedia_url, :steam_app_id, :base_title_id,
     :box_width_mm, :box_height_mm, :box_depth_mm,
     :admin_notes,
     *Title::SCANNED_FACES.map { |face| Title.face_attribute(face) }
@@ -35,7 +35,8 @@ ActiveAdmin.register Title do
       render BoxCoverComponent.new(title: title)
     end
     column :name, sortable: :name do |title|
-      link_to title.name, edit_admin_title_path(title)
+      text_node link_to(title.name, edit_admin_title_path(title))
+      span "Expansion for #{title.base_title.name}", class: "muted admin-table__expansion" if title.base_title
     end
     column :publisher
     column "Year", :release_year, sortable: :release_year
@@ -82,7 +83,7 @@ ActiveAdmin.register Title do
 
   controller do
     def scoped_collection
-      super.with_attached_faces.with_rich_text_admin_notes
+      super.with_attached_faces.with_rich_text_admin_notes.includes(:base_title)
     end
 
     # Straight to the new title's edit page, which offers to add the next box.

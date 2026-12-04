@@ -65,6 +65,18 @@
       <%= form.text_field :platform, placeholder: "MS-DOS" %>
     </div>
     <div class="field field--wide">
+      <%= form.label :base_title_id, "Expansion for" %>
+      <% if title.persisted? && title.expansions.any? %>
+        <p class="field__hint">This is a base game with <%= pluralize title.expansions.size, "expansion" %>:
+          <%= safe_join(title.expansions.map { |expansion| link_to(expansion.name, edit_admin_title_path(expansion)) }, ", ") %>.
+          An expansion can't have expansions of its own.</p>
+      <% else %>
+        <%= form.collection_select :base_title_id, title.base_title_options, :id, :name,
+              { include_blank: "Not an expansion" }, aria: { describedby: "base-title-hint" } %>
+        <p class="field__hint" id="base-title-hint">Pick the base game if this box is an expansion or add-on for it. Its page then links to the base game, and the base game's page shows it among its expansions.</p>
+      <% end %>
+    </div>
+    <div class="field field--wide">
       <%= form.label :description %>
       <%= form.text_area :description, rows: 4 %>
     </div>

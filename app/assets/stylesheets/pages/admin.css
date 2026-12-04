@@ -79,4 +79,4 @@
 @media (max-width: 800px) { .admin-dashboard { grid-template-columns: minmax(0, 1fr); } }
 
 .admin-filter { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; margin: 0 0 1rem; }
-.admin-table__missing { display: block; font-size: 0.85rem; }
+.admin-table__missing, .admin-table__expansion { display: block; font-size: 0.85rem; }
