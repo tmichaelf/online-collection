@@ -17,6 +17,7 @@ ActiveAdmin.register_page "Dashboard" do
         @title_count = Title.count
         @user_count = User.count
         @copy_count = CollectionItem.count
+        @computer_count = Computer.count
         @need_counts = Title.need_counts
         @fully_photographed_count = @title_count - @need_counts["photos"]
         @flip_cover_count = Title.with_flip_cover.count

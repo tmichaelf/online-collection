@@ -30,6 +30,10 @@
     <dt>Collectors</dt>
     <dd><%= link_to number_with_delimiter(@user_count), admin_users_path %></dd>
   </div>
+  <div>
+    <dt>Computers</dt>
+    <dd><%= link_to number_with_delimiter(@computer_count), admin_computers_path %></dd>
+  </div>
 </dl>
 
 <%= render Admin::TitleSearchComponent.new %>

@@ -1,0 +1,67 @@
+/*
+ * ComputerCardComponent: a machine on the collector's bench. Wider than the box records, with the
+ * same bronze shelf beneath and the same holo light on hover.
+ */
+.computer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 2rem 1.25rem;
+}
+
+.computer-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.6rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(180deg, var(--stone-800), var(--stone-850) 60%, var(--stone-900));
+  box-shadow: var(--shadow-panel);
+  transition: transform 0.3s ease, border-color 0.3s, box-shadow 0.3s;
+}
+.computer-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -0.6rem -7px;
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--bronze-300), var(--bronze-500) 40%, var(--bronze-700));
+  box-shadow: 0 6px 14px -4px rgb(0 0 0 / 0.9), 0 -1px 10px -2px rgb(201 163 106 / 0.35);
+}
+.computer-card:hover, .computer-card:focus-within {
+  transform: translateY(-4px);
+  border-color: rgb(159 214 255 / 0.55);
+  box-shadow: 0 0 0 1px rgb(159 214 255 / 0.2), 0 0 28px -4px var(--holo-glow), 0 22px 40px -24px rgb(0 0 0 / 0.9);
+}
+.computer-card:focus-within:has(.computer-card__link:focus-visible) { box-shadow: var(--focus-ring), 0 0 28px -4px var(--holo-glow); }
+
+.computer-card__link { color: inherit; text-decoration: none; }
+.computer-card__link:hover { color: inherit; text-shadow: none; }
+.computer-card__link:focus-visible { box-shadow: none; }
+
+.computer-card__photo { display: block; overflow: hidden; border-radius: 2px; aspect-ratio: 4 / 3; background: var(--stone-900); }
+.computer-card__photo .computer-photo { width: 100%; height: 100%; object-fit: cover; }
+
+.computer-card__name {
+  margin: 0.7rem 0 0;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  color: var(--bronze-200);
+  overflow-wrap: anywhere;
+}
+.computer-card:hover .computer-card__name { color: var(--holo-200); text-shadow: 0 0 12px var(--holo-glow); }
+.computer-card__byline { margin: 0.25rem 0 0; color: var(--color-muted); font-size: 0.8rem; line-height: 1.4; }
+.computer-card__cpu {
+  margin: 0.35rem 0 0.6rem;
+  font-family: var(--font-engraved);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--holo-400);
+}
+.computer-card .badge { align-self: flex-start; margin-top: auto; }
+.computer-card__byline + .badge { margin-top: 0.6rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .computer-card, .computer-card:hover, .computer-card:focus-within { transform: none; transition: none; }
+}
