@@ -1,0 +1,10 @@
+/* ComputerStatusBadgeComponent: the .badge tag, glowing for working machines and muted for untested ones. */
+.badge.computer-status--working {
+  border-color: var(--holo-300);
+  color: var(--holo-200);
+  background: rgb(59 154 224 / 0.16);
+  box-shadow: 0 0 12px var(--holo-glow);
+}
+.badge.computer-status--needs-repair { border-color: rgb(255 138 115 / 0.55); color: var(--ember-400); background: rgb(255 138 115 / 0.08); }
+.badge.computer-status--untested { color: var(--color-muted); border-color: var(--stone-600); background: none; }
+.computer-status { white-space: nowrap; }

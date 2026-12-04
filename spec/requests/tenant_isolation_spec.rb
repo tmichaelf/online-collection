@@ -69,9 +69,64 @@ RSpec.describe "Tenant isolation", type: :request do
     end
   end
 
+  describe "a collector's computers" do
+    let!(:bobs_computer) { create(:computer, user: bob, name: "Bob's 486", cpu: "486DX2") }
+
+    before { sign_in alice }
+
+    it "can't open the add form for another collector" do
+      get new_collector_computer_path(bob)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "can't open the edit form for another collector's computer" do
+      get edit_collector_computer_path(bob, bobs_computer)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "can't add a computer to another collector's collection" do
+      expect { post collector_computers_path(bob), params: { computer: { name: "Planted" } } }.not_to change(Computer, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "can't change another collector's computer" do
+      patch collector_computer_path(bob, bobs_computer), params: { computer: { cpu: "Hijacked" } }
+      expect(response).to have_http_status(:not_found)
+      expect(bobs_computer.reload.cpu).to eq("486DX2")
+    end
+
+    it "can't remove another collector's computer" do
+      expect { delete collector_computer_path(bob, bobs_computer) }.not_to change(Computer, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "can't change another collector's computer through their own collection" do
+      patch collector_computer_path(alice, bobs_computer), params: { computer: { cpu: "Hijacked" } }
+      expect(response).to have_http_status(:not_found)
+      expect(bobs_computer.reload.cpu).to eq("486DX2")
+    end
+
+    it "can't remove another collector's computer through their own collection" do
+      expect { delete collector_computer_path(alice, bobs_computer) }.not_to change(Computer, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "ignores a user_id sent with a computer" do
+      post collector_computers_path(alice), params: { computer: { name: "Mine", user_id: bob.id } }
+      expect(alice.computers.pluck(:name)).to eq([ "Mine" ])
+
+      computer = alice.computers.first
+      patch collector_computer_path(alice, computer), params: { computer: { user_id: bob.id } }
+      expect(computer.reload.user).to eq(alice)
+      expect(bob.computers).to eq([ bobs_computer ])
+    end
+  end
+
   describe "visitors" do
     it "can browse the public archive without an account" do
-      [ root_path, titles_path, polymorphic_path(title), collector_path(bob), collector_wantlist_path(bob) ].each do |path|
+      computer = create(:computer, user: bob)
+      [ root_path, titles_path, polymorphic_path(title), collector_path(bob), collector_wantlist_path(bob),
+        collector_computers_path(bob), collector_computer_path(bob, computer) ].each do |path|
         get path
         expect(response).to have_http_status(:ok), "expected #{path} to be public"
       end
@@ -100,6 +155,15 @@ RSpec.describe "Tenant isolation", type: :request do
 
       delete title_want_path(title)
       expect(response).to redirect_to(new_user_session_path)
+
+      computer = create(:computer, user: bob, cpu: "486DX2")
+      [ [ :get, new_collector_computer_path(bob) ], [ :post, collector_computers_path(bob) ], [ :get, edit_collector_computer_path(bob, computer) ],
+        [ :patch, collector_computer_path(bob, computer) ], [ :delete, collector_computer_path(bob, computer) ] ].each do |verb, path|
+        send(verb, path, params: { computer: { name: "Visitor", cpu: "Hijacked" } })
+        expect(response).to redirect_to(new_user_session_path), "#{verb} #{path}"
+      end
+      expect(computer.reload.cpu).to eq("486DX2")
+      expect(Computer.count).to eq(1)
     end
 
     it "never sees collectors' email addresses on public pages" do
@@ -132,6 +196,7 @@ RSpec.describe "Tenant isolation", type: :request do
   end
 
   describe "the admin area" do
+    let!(:bobs_computer) { create(:computer, user: bob) }
     let(:admin_requests) do
       [
         [ :get, admin_root_path ],
@@ -148,6 +213,8 @@ RSpec.describe "Tenant isolation", type: :request do
         [ :get, edit_admin_user_path(bob) ],
         [ :patch, admin_user_path(bob), { user: { superadmin: "1", email: "taken@example.com" } } ],
         [ :delete, admin_user_path(bob) ],
+        [ :get, admin_computers_path ],
+        [ :delete, admin_computer_path(bobs_computer) ],
         [ :get, admin_game_lookups_path(q: "ultima") ],
         [ :get, admin_game_lookup_path("igdb:1") ],
         [ :get, admin_title_searches_path(q: "big"), {}, { "Turbo-Frame" => "title-search-results" } ]
@@ -172,7 +239,7 @@ RSpec.describe "Tenant isolation", type: :request do
 
     it "leaves the data untouched when a collector tries" do
       sign_in alice
-      expect { run_admin_requests { } }.not_to change { [ Title.count, User.count, CollectionItem.count ] }
+      expect { run_admin_requests { } }.not_to change { [ Title.count, User.count, CollectionItem.count, Computer.count ] }
 
       expect(title.reload.name).not_to eq("Renamed")
       expect(bob.reload).to have_attributes(superadmin: false, email: "bob@example.com")

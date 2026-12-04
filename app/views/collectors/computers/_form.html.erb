@@ -1,0 +1,96 @@
+<% content_for :modules do %>
+  <%# The rich text editor for the notes. %>
+  <%= javascript_import_module_tag "trix" %>
+  <%= javascript_import_module_tag "@rails/actiontext" %>
+<% end %>
+
+<%= form_with model: computer, url: computer.new_record? ? collector_computers_path(collector) : collector_computer_path(collector, computer), class: "computer-form" do |form| %>
+  <% if computer.errors.any? %>
+    <div class="form__errors" role="alert">
+      <p><%= pluralize computer.errors.count, "problem" %> stopped this computer from saving:</p>
+      <ul>
+        <% computer.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <fieldset class="computer-form__section">
+    <legend>The machine</legend>
+
+    <div class="field field--wide">
+      <%= form.label :name %>
+      <%= form.text_field :name, required: true, maxlength: 120, placeholder: "Packard Bell Legend 300" %>
+    </div>
+    <div class="field">
+      <%= form.label :manufacturer, "Maker" %>
+      <%= form.text_field :manufacturer, placeholder: "Packard Bell" %>
+    </div>
+    <div class="field">
+      <%= form.label :release_year, "Year" %>
+      <%= form.number_field :release_year, min: 1970, max: 2100, placeholder: "1994" %>
+    </div>
+    <div class="field">
+      <%= form.label :form_factor %>
+      <%= form.select :form_factor, Computer.form_factors.keys.map { |value| [ Computer.form_factor_label(value), value ] } %>
+    </div>
+    <div class="field">
+      <%= form.label :status %>
+      <%= form.select :status, ComputerStatusBadgeComponent.options %>
+    </div>
+    <div class="field">
+      <%= form.label :serial_number, "Serial number" %>
+      <%= form.text_field :serial_number %>
+    </div>
+    <div class="field">
+      <%= form.label :acquired_on, "Acquired" %>
+      <%= form.date_field :acquired_on, min: "1970-01-01", max: "2100-12-31" %>
+    </div>
+    <div class="field field--wide">
+      <%= form.label :photo %>
+      <%= form.file_field :photo, accept: Computer::PHOTO_CONTENT_TYPES.join(","), aria: { describedby: "computer-photo-hint" } %>
+      <p class="field__hint" id="computer-photo-hint">A JPEG, PNG, GIF or WebP picture of up to <%= Computer::PHOTO_MAX_BYTES / 1.megabyte %> MB.<%= " Choosing one replaces the current photo." if computer.photo.attached? %></p>
+      <% if computer.photo.attached? && computer.persisted? %>
+        <label class="checkbox"><%= form.check_box :remove_photo %> Remove the current photo</label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <fieldset class="computer-form__section" id="hardware">
+    <legend>Hardware</legend>
+    <p class="field__hint">Fill in what you know and leave the rest. For drives, cards, storage and ports, put each one on its own line.</p>
+
+    <% placeholders = {
+      cpu: "Intel 486DX2 66 MHz", motherboard: "Intel Batman's Revenge", memory: "16 MB (4 × 4 MB 72-pin SIMM)",
+      graphics: "Cirrus Logic GD5428, 1 MB VLB", sound: "Sound Blaster 16 (CT2230)",
+      storage: "Western Digital Caviar 540 MB", drives: "3.5\" 1.44 MB floppy\n5.25\" 1.2 MB floppy\nMitsumi 2× CD-ROM",
+      expansion_cards: "Roland MPU-401\nUSRobotics Sportster 14.4 modem", network: "14.4k modem",
+      ports: "2 × serial, 1 × parallel, game port", display: "14\" SVGA CRT", operating_system: "MS-DOS 6.22 and Windows 3.11"
+    } %>
+    <% Computer::HARDWARE.each do |field, label| %>
+      <div class="field">
+        <%= form.label field, label %>
+        <% if Computer::MULTILINE_HARDWARE.include?(field) %>
+          <%= form.text_area field, rows: 3, placeholder: placeholders[field] %>
+        <% else %>
+          <%= form.text_field field, placeholder: placeholders[field] %>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="computer-form__section">
+    <legend>Notes</legend>
+    <div class="field field--wide">
+      <%= form.label :notes, "Your notes", class: "visually-hidden" %>
+      <p class="field__hint" id="computer-notes-hint">Everyone who views this computer can read these. Where it came from, what you fixed, what runs best on it.</p>
+      <%= form.rich_text_area :notes, aria: { describedby: "computer-notes-hint" } %>
+    </div>
+  </fieldset>
+
+  <div class="computer-form__actions">
+    <%= form.submit computer.new_record? ? "Add computer" : "Save" %>
+    <%= link_to "Cancel", computer.new_record? ? collector_computers_path(collector) : collector_computer_path(collector, computer), class: "button-link" %>
+  </div>
+<% end %>

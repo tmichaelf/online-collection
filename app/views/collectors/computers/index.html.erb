@@ -1,0 +1,26 @@
+<% content_for :title, "#{@collector.username}'s computers" %>
+<% can_manage = current_user&.can_manage?(@collector) %>
+
+<div class="page-header">
+  <h1><%= @collector.username %>'s computers</h1>
+  <% if can_manage %>
+    <div class="page-header__actions">
+      <%= link_to "Add a computer", new_collector_computer_path(@collector), class: "button" %>
+    </div>
+  <% end %>
+</div>
+<%= render CollectorNavComponent.new(collector: @collector, current: :computers) %>
+
+<div class="computer-grid">
+  <%= render ComputerCardComponent.with_collection(@computers) %>
+</div>
+
+<% if @computers.empty? %>
+  <p class="empty">
+    <% if current_user == @collector %>
+      No computers here yet. Add the machines you play your big box games on, from the family 486 to the Pentium II you rebuilt.
+    <% else %>
+      No computers in this collection yet.
+    <% end %>
+  </p>
+<% end %>
