@@ -11,7 +11,7 @@ RSpec.describe "Collecting", type: :system do
     fill_in "Password confirmation", with: "password123"
     click_on "Create account"
 
-    click_on "Titles"
+    within(".site-header") { click_on "Titles" }
     click_on "Day of the Tentacle"
     select "Sealed", from: "Condition"
     click_on "Add to my collection"
@@ -42,7 +42,7 @@ RSpec.describe "Collecting", type: :system do
     click_on "Want"
     expect(page).to have_text("Added to your wantlist.")
 
-    click_on "Wantlist"
+    within(".site-header") { click_on "Wantlist" }
     expect(page).to have_css(".title-card__name", text: "Darklands")
 
     click_on "Darklands"

@@ -194,17 +194,6 @@ h2 a, h1 a { color: inherit; text-decoration: none; }
 .site-header__nav a:hover, .site-header__nav .button-link:hover { color: var(--holo-200); }
 .site-header__nav a[aria-current="page"] { color: var(--bronze-300); }
 
-.site-footer {
-  padding: 1.5rem 1rem 2rem;
-  border-top: 1px solid var(--color-border);
-  text-align: center;
-  font-family: var(--font-engraved);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
 /* Buttons */
 
 .button, input[type="submit"], button.button {
