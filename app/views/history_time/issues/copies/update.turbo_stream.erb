@@ -1,0 +1,9 @@
+<%= turbo_stream.replace dom_id(@issue, :copy_button) do %>
+  <%= render HistoryTime::CopyButtonComponent.new(issue: @issue, owned: @owned) %>
+<% end %>
+<%= turbo_stream.replace dom_id(@issue, :tracker) do %>
+  <%= render HistoryTime::TrackerIssueComponent.new(issue: @issue, publication: @publication, owned: @owned, editable: true) %>
+<% end %>
+<%= turbo_stream.replace dom_id(@publication, :progress) do %>
+  <%= render HistoryTime::ProgressComponent.new(publication: @publication, progress: @progress) %>
+<% end %>

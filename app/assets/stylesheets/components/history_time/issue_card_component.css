@@ -7,3 +7,16 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+
+/* The signed-in collector's own copies: a holo tick under the card and a lit edge. */
+.issue-card--owned { border-color: color-mix(in srgb, var(--holo-400) 45%, var(--color-border)); }
+.issue-card__owned {
+  margin: 0.2rem 0 0;
+  color: var(--holo-300);
+  font-family: var(--font-engraved);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.issue-card__owned::before { content: "✓ "; }

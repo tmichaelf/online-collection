@@ -46,4 +46,44 @@ RSpec.describe "History Time", type: :request do
     get "/history-time/ancient-warfare/xviii-1"
     expect(response).to have_http_status(:not_found)
   end
+
+  describe "for a signed-in collector" do
+    let(:collector) { create(:user, username: "michael") }
+
+    before do
+      create(:history_time_copy, user: collector, issue: issue)
+      sign_in collector
+    end
+
+    it "shows how much of each run they own and links their tracker" do
+      get history_time_publications_path
+      expect(response.body).to include("You own 1 of 2 issues.", "50%", "Track the issues you own", %(href="/collectors/michael/magazines"))
+
+      get history_time_publication_path(publication)
+      expect(response.body).to include("You own 1 of 2 issues.", "/collectors/michael/magazines#history_time_publication_#{publication.id}")
+    end
+
+    it "marks their own issues on the shelves" do
+      get history_time_publication_path(publication)
+
+      cards = Nokogiri::HTML(response.body).css(".issue-card")
+      expect(cards.map { |card| card.at_css(".issue-card__owned").present? }).to eq([ false, true ])
+    end
+
+    it "offers the owned toggle on an issue's page" do
+      get "/history-time/ancient-warfare/xvii-6"
+      expect(response.body).to include("In my magazines")
+
+      get "/history-time/ancient-warfare/101"
+      expect(response.body).to include("I own this issue")
+    end
+  end
+
+  it "shows visitors no progress or toggles" do
+    get history_time_publication_path(publication)
+    expect(response.body).not_to include("You own", "issue-card__owned")
+
+    get "/history-time/ancient-warfare/xvii-6"
+    expect(response.body).not_to include("I own this issue")
+  end
 end
