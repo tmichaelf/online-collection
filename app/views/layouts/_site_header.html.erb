@@ -13,6 +13,7 @@
     <%= link_to "History Time", history_time_publications_path %>
     <% if user_signed_in? %>
       <%= link_to "My collection", collector_path(current_user) %>
+      <%= link_to "Wantlist", collector_wantlist_path(current_user) %>
       <%= link_to "Account", edit_user_registration_path %>
       <%= link_to "Admin", admin_root_path if current_user.superadmin? %>
       <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "button-link" %>

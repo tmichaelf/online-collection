@@ -12,7 +12,10 @@ class TitlesController < ApplicationController
     @title = Title.with_attached_faces.find(params.expect(:id))
     return redirect_to(polymorphic_url(@title, request.query_parameters), status: :moved_permanently) unless canonical_title_url?
 
-    @collection_item = current_user.collection_items.find_by(title: @title) if user_signed_in?
+    if user_signed_in?
+      @collection_item = current_user.collection_items.find_by(title: @title)
+      @want = current_user.wants.find_by(title: @title) unless @collection_item
+    end
   end
 
   private

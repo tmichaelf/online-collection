@@ -31,4 +31,26 @@ RSpec.describe "Collecting", type: :system do
     expect(page).to have_text("The verb bar is so much friendlier")
     expect(page).not_to have_field("Condition")
   end
+
+  it "wants a title, then finds it and adds it to the collection" do
+    create(:title, name: "Darklands")
+    collector = create(:user, username: "michael")
+    sign_in_as collector
+
+    visit titles_path
+    click_on "Darklands"
+    click_on "Want"
+    expect(page).to have_text("Added to your wantlist.")
+
+    click_on "Wantlist"
+    expect(page).to have_css(".title-card__name", text: "Darklands")
+
+    click_on "Darklands"
+    click_on "Add to my collection"
+    expect(page).to have_text("Added to your collection.")
+    expect(page).not_to have_css(".want-button")
+
+    visit collector_wantlist_path(collector)
+    expect(page).to have_text("Nothing on your wantlist yet.")
+  end
 end

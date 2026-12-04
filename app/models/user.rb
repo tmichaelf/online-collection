@@ -8,6 +8,8 @@ class User < ApplicationRecord
 
   has_many :collection_items, dependent: :destroy
   has_many :titles, through: :collection_items
+  has_many :wants, dependent: :destroy
+  has_many :wanted_titles, through: :wants, source: :title
 
   # A blank email is stored as no email, so accounts made through Steam don't collide on "".
   normalizes :email, with: ->(e) { e.strip.downcase.presence }

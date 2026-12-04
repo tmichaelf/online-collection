@@ -185,4 +185,44 @@ RSpec.describe "Titles", type: :request do
     expect(response.body).to include("trix-editor", "Your notes", "Everyone who views this title can read these")
     expect(response.body).to match(/<script type="module">\s*import "trix"/)
   end
+
+  describe "wanting a title" do
+    let(:title) { create(:title, name: "Darklands") }
+    let(:collector) { create(:user, username: "michael") }
+
+    it "offers signed-in collectors a Want button, and visitors none" do
+      get polymorphic_path(title)
+      expect(response.body).not_to include("want-button")
+
+      sign_in collector
+      get polymorphic_path(title)
+      expect(response.body).to include("Add Darklands to my wantlist")
+    end
+
+    it "shows a wanted title as on the wantlist" do
+      create(:want, user: collector, title: title)
+      sign_in collector
+
+      get polymorphic_path(title)
+
+      expect(response.body).to include("Remove Darklands from my wantlist")
+    end
+
+    it "offers no Want button for a title the collector owns" do
+      create(:collection_item, user: collector, title: title)
+      sign_in collector
+
+      get polymorphic_path(title)
+
+      expect(response.body).not_to include("want-button")
+    end
+
+    it "lists who wants the title" do
+      create(:want, user: collector, title: title)
+
+      get polymorphic_path(title)
+
+      expect(Nokogiri::HTML(response.body).at_css("#section-wanted-by + .title-wants a[href='/collectors/michael/wantlist']")).to be_present
+    end
+  end
 end

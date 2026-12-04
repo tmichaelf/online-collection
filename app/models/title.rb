@@ -3,6 +3,8 @@ class Title < ApplicationRecord
 
   has_many :collection_items, dependent: :restrict_with_error
   has_many :collectors, through: :collection_items, source: :user
+  # Wanting a title is no reason to keep it in the archive, so deleting it clears it from wantlists.
+  has_many :wants, dependent: :delete_all
 
   # Working notes for superadmins, such as "Rescan bottom". Never shown to visitors.
   has_rich_text :admin_notes
