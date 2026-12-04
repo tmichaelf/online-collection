@@ -1,0 +1,34 @@
+/* HistoryTime::TrackerIssueComponent: a stone tile stamped with an issue number. Owned tiles light holo blue. */
+.tracker-issue, .tracker-issue form { display: flex; }
+.tracker-issue form { flex: 1; }
+.tracker-issue__tile {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.4rem;
+  border: 1px dashed var(--stone-600);
+  border-radius: var(--radius);
+  background: var(--stone-950);
+  color: var(--color-muted);
+  font: inherit;
+  font-family: var(--font-engraved);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.tracker-issue__tile:hover { border-color: var(--bronze-400); color: var(--color-accent-strong); text-shadow: none; }
+.tracker-issue__tile:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.tracker-issue--owned .tracker-issue__tile {
+  border: 1px solid var(--holo-400);
+  background: rgb(59 154 224 / 0.16);
+  color: var(--holo-200);
+  box-shadow: 0 0 10px -2px var(--holo-glow), inset 0 0 8px rgb(103 189 245 / 0.15);
+  text-shadow: 0 0 8px var(--holo-glow);
+}
+.tracker-issue--owned .tracker-issue__tile:hover { border-color: var(--holo-300); color: #fff; }

@@ -8,6 +8,7 @@ class HistoryTime::Issue < ApplicationRecord
   ISSUES_PER_SHELF = 12
 
   belongs_to :publication
+  has_many :copies, dependent: :delete_all
 
   has_one_attached :cover do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 320, 452 ], format: :webp, preprocessed: true
