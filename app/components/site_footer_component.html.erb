@@ -1,0 +1,46 @@
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <section class="site-footer__brand" aria-label="About the archive">
+      <%= link_to root_path, class: "site-footer__name" do %>
+        <%= render "layouts/emblem", class_name: "site-footer__emblem" %>
+        Big Box Archive
+      <% end %>
+      <p class="site-footer__tagline">Every side of every box, kept</p>
+      <p class="site-footer__about">A catalog of big box PC games, with scans of all six faces of each box to turn over in 3D.</p>
+    </section>
+
+    <nav class="site-footer__links" aria-label="Footer">
+      <div class="site-footer__group">
+        <h2 class="site-footer__heading">Explore</h2>
+        <ul>
+          <li><%= link_to "Titles", titles_path %></li>
+          <li><%= link_to "History Time", history_time_publications_path %></li>
+        </ul>
+      </div>
+      <div class="site-footer__group">
+        <h2 class="site-footer__heading">Your archive</h2>
+        <ul>
+          <% if user %>
+            <li><%= link_to "My collection", collector_path(user) %></li>
+            <li><%= link_to "Wantlist", collector_wantlist_path(user) %></li>
+            <li><%= link_to "Account", edit_user_registration_path %></li>
+          <% else %>
+            <li><%= link_to "Sign in", new_user_session_path %></li>
+            <li><%= link_to "Sign up", new_user_registration_path %></li>
+          <% end %>
+        </ul>
+      </div>
+    </nav>
+
+    <aside class="site-footer__cta" aria-labelledby="feature-request-heading">
+      <h2 class="site-footer__heading" id="feature-request-heading">Request a feature</h2>
+      <p>Missing a filter, a box detail or a whole section? Send your idea.</p>
+      <%= link_to "Email a feature request", feature_request_href, class: "button button--ghost site-footer__cta-button" %>
+      <p class="site-footer__email"><%= link_to feature_request_email, feature_request_href %></p>
+    </aside>
+  </div>
+
+  <p class="site-footer__legal">
+    © <%= year %> Big Box Archive. Box art and game names belong to their publishers.
+  </p>
+</footer>
