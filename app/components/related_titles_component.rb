@@ -1,7 +1,8 @@
 # Other titles from the same series, developer or publisher, as a shelf of title cards.
 class RelatedTitlesComponent < ApplicationComponent
-  def initialize(title:, limit: 6)
-    @related = title.related_titles(limit: limit)
+  # Only titles the viewer can see are shown: see Title::Visibility.
+  def initialize(title:, viewer: nil, limit: 6)
+    @related = title.related_titles(limit: limit, among: Title.visible_to(viewer))
   end
 
   def render?

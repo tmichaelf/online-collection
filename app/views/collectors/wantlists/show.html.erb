@@ -2,7 +2,7 @@
 <% own_wantlist = current_user == @collector %>
 
 <h1><%= @collector.username %>'s wantlist</h1>
-<%= render CollectorNavComponent.new(collector: @collector, current: :wantlist) %>
+<%= render CollectorNavComponent.new(collector: @collector, current: :wantlist, viewer: current_user) %>
 
 <div class="title-grid">
   <% @wants.each do |want| %>

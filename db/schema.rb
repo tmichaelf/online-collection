@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_180001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -133,6 +133,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_180001) do
     t.datetime "updated_at", null: false
     t.index ["shop_product_type"], name: "index_history_time_publications_on_shop_product_type", unique: true
     t.index ["slug"], name: "index_history_time_publications_on_slug", unique: true
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.string "title_visibility", default: "every_title", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "titles", force: :cascade do |t|

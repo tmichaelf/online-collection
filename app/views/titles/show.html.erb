@@ -13,8 +13,8 @@
   scan_record = ScanRecordComponent.new(title: @title)
   holdings = TitleHoldingsComponent.new(title: @title)
   wants = TitleWantsComponent.new(title: @title)
-  expansions = TitleExpansionsComponent.new(title: @title)
-  related_titles = RelatedTitlesComponent.new(title: @title)
+  expansions = TitleExpansionsComponent.new(title: @title, viewer: current_user)
+  related_titles = RelatedTitlesComponent.new(title: @title, viewer: current_user)
 %>
 
 <div class="section-nav-layout">
@@ -51,7 +51,7 @@
       <p class="title-detail__byline"><%= byline.join(" · ") %></p>
     <% end %>
     <% if @title.base_title %>
-      <p class="title-detail__base-title">Expansion for <%= link_to @title.base_title.name, @title.base_title %></p>
+      <p class="title-detail__base-title">Expansion for <%= link_to_if @title.base_title.visible_to?(current_user), @title.base_title.name, @title.base_title %></p>
     <% end %>
   </header>
 

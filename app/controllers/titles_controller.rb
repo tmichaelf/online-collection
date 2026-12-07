@@ -3,13 +3,14 @@ class TitlesController < ApplicationController
 
   def index
     @filters = filter_params
-    @filter_options = Title.filter_options
+    @filter_options = visible_titles.filter_options
     @pagination = Pagination.new(shelved_titles, page: params[:page])
     @titles = @pagination.records.with_attached_front_image.with_cover_face_attachments
   end
 
   def show
-    @title = Title.with_attached_faces.includes(:base_title).find(params.expect(:id))
+    # A title hidden by the Settings page is not found, as if it weren't in the archive.
+    @title = visible_titles.with_attached_faces.includes(:base_title).find(params.expect(:id))
     return redirect_to(polymorphic_url(@title, request.query_parameters), status: :moved_permanently) unless canonical_title_url?
 
     if user_signed_in?
@@ -19,6 +20,11 @@ class TitlesController < ApplicationController
   end
 
   private
+    # Every title for superadmins; for everyone else, those the Settings page lets visitors see.
+    def visible_titles
+      Title.visible_to(current_user)
+    end
+
     # Old /titles/2-caesar-iii links, and links with a missing or out-of-date slug, find the
     # title by its id and are sent on to the one canonical link.
     def canonical_title_url?
@@ -30,7 +36,7 @@ class TitlesController < ApplicationController
     end
 
     def shelved_titles
-      Title.search(**search_arguments).shelved_by_year(newest_first: @filters["sort"] == "newest")
+      visible_titles.search(**search_arguments).shelved_by_year(newest_first: @filters["sort"] == "newest")
     end
 
     def search_arguments
