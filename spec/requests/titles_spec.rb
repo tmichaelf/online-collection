@@ -75,6 +75,15 @@ RSpec.describe "Titles", type: :request do
     expect(response.body.scan("title-card__flip-cover--up").size).to eq(1)
   end
 
+  it "widens the layout on a title's page only" do
+    title = Title.first
+    get title_path(title, slug: title.slug)
+    expect(response.body).to include('<body class="page--wide">')
+
+    get titles_path
+    expect(response.body).not_to include("page--wide")
+  end
+
   it "shows the 3D viewer on a title with a front photo" do
     title = create(:title, front_image: fixture_file_upload("front.png", "image/png"))
     get polymorphic_path(title)
