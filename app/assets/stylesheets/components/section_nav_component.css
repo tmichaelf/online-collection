@@ -1,0 +1,99 @@
+/* SectionNavComponent: "On this page" jump links in a column down the left of a long page,
+   staying in view as it scrolls. The section being read is lit in holo blue with a bronze
+   tick. Below 960px the column folds into a strip of links along the top of the screen. */
+.section-nav-layout {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+.section-nav-layout__main { min-width: 0; }
+.section-nav-layout [id] { scroll-margin-top: 1.5rem; }
+
+.section-nav {
+  position: sticky;
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  padding: 0.25rem 0;
+}
+.section-nav__heading {
+  margin: 0 0 0.6rem;
+  padding-left: 0.85rem;
+  color: var(--color-accent);
+  font-family: var(--font-engraved);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.section-nav__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--color-border);
+}
+.section-nav__link {
+  display: block;
+  margin-left: -1px;
+  padding: 0.35rem 0.5rem 0.35rem 0.85rem;
+  border-left: 2px solid transparent;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.section-nav__link:hover { color: var(--holo-200); }
+.section-nav__link:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 2px; }
+.section-nav__link[aria-current] {
+  color: var(--color-holo);
+  border-left-color: var(--bronze-300);
+  background: linear-gradient(90deg, var(--holo-glow-soft), transparent);
+  text-shadow: 0 0 12px var(--holo-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.section-nav) { scroll-behavior: smooth; }
+}
+
+@media (max-width: 960px) {
+  .section-nav-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .section-nav-layout [id] { scroll-margin-top: 4rem; }
+
+  .section-nav {
+    top: 0;
+    z-index: 20;
+    max-height: none;
+    overflow: visible;
+    margin: 0 calc(-1 * var(--section-nav-bleed, 1rem));
+    padding: 0;
+    background: color-mix(in srgb, var(--stone-900) 92%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .section-nav__heading { display: none; }
+  .section-nav__list {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding: 0 var(--section-nav-bleed, 1rem);
+    border-left: 0;
+    scrollbar-width: none;
+  }
+  .section-nav__list::-webkit-scrollbar { display: none; }
+  .section-nav__item { flex: none; }
+  .section-nav__link {
+    margin: 0;
+    padding: 0.75rem 0.6rem 0.65rem;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+  .section-nav__link[aria-current] { border-bottom-color: var(--bronze-300); background: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-nav__link { transition: none; }
+}
