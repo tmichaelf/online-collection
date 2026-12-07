@@ -16,6 +16,8 @@
 .admin-table tbody tr:last-child td, .data-table tbody tr:last-child td { border-bottom: 0; }
 .admin-table__cover { width: 64px; }
 .admin-table__cover .box-cover { width: 44px; font-size: 1rem; }
+.admin-table__cover .computer-photo { width: 64px; }
+.admin-table__cover .computer-photo--placeholder svg { width: 80%; }
 .admin-table__actions { white-space: nowrap; }
 .admin-table__actions > * { display: inline; margin-right: 0.75rem; }
 .admin-table__notes { max-width: 18rem; color: var(--color-muted); font-size: 0.875rem; }
@@ -79,4 +81,4 @@
 @media (max-width: 800px) { .admin-dashboard { grid-template-columns: minmax(0, 1fr); } }
 
 .admin-filter { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; margin: 0 0 1rem; }
-.admin-table__missing { display: block; font-size: 0.85rem; }
+.admin-table__missing, .admin-table__expansion { display: block; font-size: 0.85rem; }

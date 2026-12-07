@@ -1,0 +1,51 @@
+/*
+ * ComputerHardwareComponent: the spec sheet, a grid of engraved cells like the plate on the back
+ * of a case. Each cell has a holo tick on its left edge, and parts with several entries list one per line.
+ */
+.computer-hardware {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+.computer-hardware__part {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.8rem 1rem 0.9rem 1.15rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--stone-850), var(--stone-900));
+}
+.computer-hardware__part::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.95rem;
+  width: 3px;
+  height: 0.9rem;
+  background: var(--holo-400);
+  box-shadow: 0 0 8px var(--holo-glow);
+}
+.computer-hardware__label {
+  font-family: var(--font-engraved);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bronze-300);
+}
+.computer-hardware__value { margin: 0; color: var(--color-text); line-height: 1.45; overflow-wrap: anywhere; }
+.computer-hardware__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+.computer-hardware__list li { position: relative; padding-left: 0.9rem; }
+.computer-hardware__list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 0.35rem;
+  height: 0.35rem;
+  border: 1px solid var(--holo-300);
+  transform: rotate(45deg);
+}

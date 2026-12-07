@@ -1,0 +1,69 @@
+/* A collector's computer: its photo on the left, the catalogue card on the right, the hardware below. */
+.computer-detail__header { margin-bottom: 1.5rem; }
+.computer-detail__header h1 { margin-bottom: 0.75rem; }
+.computer-detail__record { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.computer-detail__record .eyebrow { margin: 0; }
+.computer-detail__collector { color: inherit; text-decoration: none; }
+.computer-detail__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.computer-detail__edit {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+  color: var(--color-accent-strong);
+  font-family: var(--font-engraved);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.computer-detail__edit:hover { border-color: var(--holo-400); color: var(--holo-200); box-shadow: 0 0 12px var(--holo-glow-soft); }
+.computer-detail__byline { margin: 0; color: var(--color-muted); letter-spacing: 0.02em; }
+
+.computer-detail__layout { display: grid; gap: 2rem; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+@media (max-width: 760px) { .computer-detail__layout { grid-template-columns: minmax(0, 1fr); } }
+
+.computer-detail__photo {
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--stone-900);
+  box-shadow: var(--shadow-panel), 0 0 40px -24px var(--holo-glow);
+}
+.computer-detail__photo .computer-photo--placeholder { aspect-ratio: 16 / 10; }
+.computer-detail__info {
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow: var(--shadow-panel);
+}
+.computer-detail__info .facts { margin: 0; }
+
+.computer-detail__sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 2rem; }
+.computer-detail__hint { margin: 0; }
+
+/* Adding or editing a computer: the title form's fieldsets, in the public layout. */
+.computer-form { display: grid; gap: 1.5rem; }
+.computer-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-top-color: var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  box-shadow: var(--shadow-panel);
+}
+.computer-form legend { padding: 0.15rem 0.6rem; font-size: 0.85rem; border: 1px solid var(--color-border-bronze); border-radius: 2px; background: var(--stone-900); }
+.computer-form fieldset > .field__hint { grid-column: 1 / -1; }
+.computer-form .field { align-content: start; }
+.computer-form trix-editor { min-height: 8rem; }
+.computer-form__actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.computer-form .form__errors { padding: 1rem; border: 1px solid rgb(255 138 115 / 0.5); border-radius: var(--radius); background: rgb(255 138 115 / 0.08); }

@@ -19,9 +19,12 @@ Rails.application.routes.draw do
   resolve("Title") { |title, options| route_for(:title, title, slug: title.slug, **options) }
   # The collectors directory (index) is hidden for now; add :index back to restore it.
   # Each collector's wantlist is public like their collection: /collectors/:username/wantlist.
+  # So are the computers they own: /collectors/:username/computers and /collectors/:username/computers/3,
+  # which only that collector (or a superadmin) can add to, change or remove.
   resources :collectors, only: :show, param: :username do
     resource :wantlist, only: :show, module: :collectors
     resource :magazines, only: :show, module: :collectors
+    resources :computers, module: :collectors
   end
 
   # History Time, the magazine wing: /history-time lists the publications, /history-time/ancient-warfare

@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :wants, dependent: :destroy
   has_many :wanted_titles, through: :wants, source: :title
   has_many :history_time_copies, class_name: "HistoryTime::Copy", dependent: :delete_all
+  has_many :computers, dependent: :destroy
 
   # A blank email is stored as no email, so accounts made through Steam don't collide on "".
   normalizes :email, with: ->(e) { e.strip.downcase.presence }
@@ -47,6 +48,12 @@ class User < ApplicationRecord
 
     candidates = [ base ] + (2..99).map { |n| "#{base.first(26)}-#{n}" }
     candidates.find { |candidate| !exists?(username: candidate) } || "#{fallback.first(21)}-#{SecureRandom.hex(4)}"
+  end
+
+  # Whether this account may change what +collector+ keeps, such as their computers: its own
+  # things, or anyone's for a superadmin.
+  def can_manage?(collector)
+    superadmin? || collector == self
   end
 
   def steam?

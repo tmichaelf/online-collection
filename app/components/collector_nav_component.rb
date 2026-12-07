@@ -1,5 +1,5 @@
-# The tabs on a collector's public pages: what they hold, what they're looking for, and which
-# History Time magazines they own.
+# The tabs on a collector's public pages: what they hold, what they're looking for, the
+# History Time magazines and the computers they own.
 class CollectorNavComponent < ApplicationComponent
   def initialize(collector:, current:)
     @collector = collector
@@ -11,7 +11,8 @@ class CollectorNavComponent < ApplicationComponent
       safe_join([
         tab(:collection, "Collection", @collector.collection_items.size, helpers.collector_path(@collector)),
         tab(:wantlist, "Wantlist", @collector.wants.size, helpers.collector_wantlist_path(@collector)),
-        tab(:magazines, "Magazines", @collector.history_time_copies.size, helpers.collector_magazines_path(@collector))
+        tab(:magazines, "Magazines", @collector.history_time_copies.size, helpers.collector_magazines_path(@collector)),
+        tab(:computers, "Computers", @collector.computers.size, helpers.collector_computers_path(@collector))
       ])
     end
   end

@@ -1,0 +1,10 @@
+<% content_for :title, "Edit #{@computer.name}" %>
+
+<h1>Edit <%= @computer.name %></h1>
+<%= render "form", computer: @computer, collector: @collector %>
+
+<section class="danger-zone" aria-labelledby="remove-computer-heading">
+  <h2 id="remove-computer-heading">Remove this computer</h2>
+  <p>It comes off <%= current_user == @collector ? "your" : "#{@collector.username}'s" %> collection, with its photo and notes. This can't be undone.</p>
+  <%= button_to "Remove #{@computer.name}", collector_computer_path(@collector, @computer), method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "Remove #{@computer.name}? This can't be undone." } } %>
+</section>

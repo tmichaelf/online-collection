@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_180001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -62,6 +62,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
     t.index ["title_id"], name: "index_collection_items_on_title_id"
     t.index ["user_id", "title_id"], name: "index_collection_items_on_user_id_and_title_id", unique: true
     t.index ["user_id"], name: "index_collection_items_on_user_id"
+  end
+
+  create_table "computers", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "manufacturer"
+    t.integer "release_year"
+    t.string "form_factor", default: "desktop", null: false
+    t.string "status", default: "working", null: false
+    t.string "serial_number"
+    t.date "acquired_on"
+    t.string "cpu"
+    t.string "motherboard"
+    t.string "memory"
+    t.string "graphics"
+    t.string "sound"
+    t.text "storage"
+    t.text "drives"
+    t.text "expansion_cards"
+    t.string "network"
+    t.text "ports"
+    t.string "operating_system"
+    t.string "display"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_computers_on_user_id"
   end
 
   create_table "history_time_copies", force: :cascade do |t|
@@ -144,6 +170,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
     t.integer "critic_score"
     t.integer "critic_review_count"
     t.integer "steam_app_id"
+    t.bigint "base_title_id"
+    t.index ["base_title_id"], name: "index_titles_on_base_title_id"
     t.index ["genre"], name: "index_titles_on_genre"
     t.index ["name"], name: "index_titles_on_name"
     t.index ["platform"], name: "index_titles_on_platform"
@@ -185,9 +213,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_010000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "collection_items", "titles"
   add_foreign_key "collection_items", "users"
+  add_foreign_key "computers", "users"
   add_foreign_key "history_time_copies", "history_time_issues", column: "issue_id"
   add_foreign_key "history_time_copies", "users"
   add_foreign_key "history_time_issues", "history_time_publications", column: "publication_id"
+  add_foreign_key "titles", "titles", column: "base_title_id", on_delete: :nullify
   add_foreign_key "wants", "titles"
   add_foreign_key "wants", "users"
 end

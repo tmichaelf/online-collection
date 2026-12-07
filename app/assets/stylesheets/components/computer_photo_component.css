@@ -1,0 +1,13 @@
+/* ComputerPhotoComponent: the collector's photo, or a holo-line drawing of a beige box and CRT. */
+.computer-photo { display: block; width: 100%; height: auto; border-radius: 2px; }
+.computer-photo--placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  color: var(--holo-300);
+  background:
+    repeating-linear-gradient(0deg, rgb(159 214 255 / 0.05) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 45%, rgb(59 154 224 / 0.16), transparent 70%),
+    var(--stone-900);
+}
+.computer-photo--placeholder svg { width: 58%; max-width: 16rem; height: auto; filter: drop-shadow(0 0 6px var(--holo-glow)); opacity: 0.75; }
