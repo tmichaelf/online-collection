@@ -7,8 +7,34 @@
   <% end %>
 <% end %>
 
-<article class="title-detail">
-  <header class="title-detail__header">
+<%
+  admin_notes = AdminNotesComponent.new(title: @title, user: current_user)
+  collector_notes = CollectorNotesComponent.new(title: @title)
+  scan_record = ScanRecordComponent.new(title: @title)
+  holdings = TitleHoldingsComponent.new(title: @title)
+  wants = TitleWantsComponent.new(title: @title)
+  expansions = TitleExpansionsComponent.new(title: @title)
+  related_titles = RelatedTitlesComponent.new(title: @title)
+%>
+
+<div class="section-nav-layout">
+<%= render SectionNavComponent.new(links: [
+      [ "overview", "Overview" ],
+      ([ "admin-notes-heading", "Admin notes" ] if admin_notes.render?),
+      ([ "section-about-the-game", "About the game" ] if @title.description.present? || @title.storyline.present? || @title.alternative_names.present?),
+      ([ "section-collector-notes", "Collector notes" ] if collector_notes.render?),
+      ([ "section-in-the-box", "In the box" ] if @title.box_contents.present?),
+      ([ "section-system-requirements", "System requirements" ] if @title.system_requirements.present?),
+      ([ "section-scan-record", "Scan record" ] if scan_record.render?),
+      ([ "section-held-in-collections", "Held in collections" ] if holdings.render?),
+      ([ "section-wanted-by", "Wanted by" ] if wants.render?),
+      ([ "my-copy", "Your copy" ] if user_signed_in?),
+      ([ "expansions-heading", "Expansions" ] if expansions.render?),
+      ([ "related-titles-heading", "Related titles" ] if related_titles.render?)
+    ]) %>
+
+<article class="title-detail section-nav-layout__main">
+  <header class="title-detail__header" id="overview">
     <div class="title-detail__record">
       <p class="eyebrow">Record No. <%= @title.record_number %></p>
       <div class="title-detail__actions">
@@ -29,7 +55,7 @@
     <% end %>
   </header>
 
-  <%= render AdminNotesComponent.new(title: @title, user: current_user) %>
+  <%= render admin_notes %>
 
   <div class="title-detail__layout">
     <%= render BoxViewerComponent.new(title: @title) %>
@@ -53,22 +79,22 @@
     <% end %>
 
     <%= render ArchiveSectionComponent.new(heading: "Collector notes", modifier: "wide") do %>
-      <%= render CollectorNotesComponent.new(title: @title) %>
+      <%= render collector_notes %>
     <% end %>
 
     <%= render ArchiveSectionComponent.new(heading: "In the box", lines: @title.box_contents) %>
     <%= render ArchiveSectionComponent.new(heading: "System requirements", lines: @title.system_requirements) %>
 
     <%= render ArchiveSectionComponent.new(heading: "Scan record", modifier: "wide") do %>
-      <%= render ScanRecordComponent.new(title: @title) %>
+      <%= render scan_record %>
     <% end %>
 
     <%= render ArchiveSectionComponent.new(heading: "Held in collections") do %>
-      <%= render TitleHoldingsComponent.new(title: @title) %>
+      <%= render holdings %>
     <% end %>
 
     <%= render ArchiveSectionComponent.new(heading: "Wanted by") do %>
-      <%= render TitleWantsComponent.new(title: @title) %>
+      <%= render wants %>
     <% end %>
   </div>
 
@@ -100,6 +126,7 @@
     </section>
   <% end %>
 
-  <%= render TitleExpansionsComponent.new(title: @title) %>
-  <%= render RelatedTitlesComponent.new(title: @title) %>
+  <%= render expansions %>
+  <%= render related_titles %>
 </article>
+</div>

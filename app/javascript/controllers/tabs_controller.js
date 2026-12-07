@@ -16,8 +16,11 @@ export default class extends Controller {
     history.replaceState(history.state, "", id === this.#defaultId ? location.pathname + location.search : `#${id}`)
   }
 
-  showFromHash() {
+  // A jump to some other part of the page (#section-scan-record) leaves the tabs as they are.
+  showFromHash(event) {
     const id = location.hash.slice(1)
+    if (event && id && !this.#panelIds.includes(id)) return
+
     this.#select(this.#panelIds.includes(id) ? id : this.#defaultId)
   }
 
