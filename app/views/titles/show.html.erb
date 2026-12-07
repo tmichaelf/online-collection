@@ -55,6 +55,13 @@
     <% end %>
   </header>
 
+  <% if hidden_from_visitors.exists?(@title.id) %>
+    <p class="hidden-titles-note">
+      Hidden from visitors: this title has too few box photos for <%= link_to "the admin Settings page", admin_settings_path %>.
+      You see it because you're a superadmin.
+    </p>
+  <% end %>
+
   <%= render admin_notes %>
 
   <div class="title-detail__layout">

@@ -129,3 +129,23 @@
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
   pointer-events: none;
 }
+
+/* Tags, for superadmins, a title the Settings page hides from visitors. */
+.title-card__hidden {
+  position: absolute;
+  z-index: 1;
+  left: 0.4rem;
+  top: 0.4rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid rgb(255 138 115 / 0.6);
+  border-radius: var(--radius);
+  background: rgb(12 14 18 / 0.85);
+  color: rgb(255 170 150);
+  font-family: var(--font-engraved);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}

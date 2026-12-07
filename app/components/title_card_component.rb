@@ -4,10 +4,12 @@ class TitleCardComponent < ApplicationComponent
   # Expansions carry an "Expansion" tag on their cover, on every shelf.
   # show_flip_cover marks titles whose box cover opens in the 3D viewer. Load the titles
   # with_cover_face_attachments to keep that to one query per kind of cover photo.
-  def initialize(title:, condition: nil, show_flip_cover: false)
+  # hidden tags a title that visitors can't see (see Title::Visibility), for superadmins, who still do.
+  def initialize(title:, condition: nil, show_flip_cover: false, hidden: false)
     @title = title
     @condition = condition
     @show_flip_cover = show_flip_cover
+    @hidden = hidden
   end
 
   private

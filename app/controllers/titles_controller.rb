@@ -6,6 +6,7 @@ class TitlesController < ApplicationController
     @filter_options = visible_titles.filter_options
     @pagination = Pagination.new(shelved_titles, page: params[:page])
     @titles = @pagination.records.with_attached_front_image.with_cover_face_attachments
+    @hidden_title_ids = hidden_from_visitors.where(id: @titles.map(&:id)).ids
   end
 
   def show
@@ -20,6 +21,12 @@ class TitlesController < ApplicationController
   end
 
   private
+    # The titles visitors can't see, which superadmins still do, so their pages tag them.
+    def hidden_from_visitors
+      current_user&.superadmin? ? Title.where.not(id: Title.visible_to(nil).select(:id)) : Title.none
+    end
+    helper_method :hidden_from_visitors
+
     # Every title for superadmins; for everyone else, those the Settings page lets visitors see.
     def visible_titles
       Title.visible_to(current_user)

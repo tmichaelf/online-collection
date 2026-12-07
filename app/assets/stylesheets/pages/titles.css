@@ -74,3 +74,15 @@
 /* Wantlist: each card, and on your own wantlist the button that takes it off. */
 .wantlist__entry { display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
 .wantlist__entry > .title-card { width: 100%; }
+
+/* For superadmins: titles the Settings page hides from visitors are still shown to them, so say so. */
+.hidden-titles-note {
+  margin: 1rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgb(255 138 115 / 0.45);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  background: rgb(255 138 115 / 0.07);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
