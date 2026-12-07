@@ -1,4 +1,6 @@
 class HistoryTime::IssuesController < ApplicationController
+  include HistoryTimeCopies
+
   skip_before_action :authenticate_user!
 
   def show

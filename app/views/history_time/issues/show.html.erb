@@ -18,6 +18,9 @@
     </div>
 
     <div class="title-detail__info">
+      <% if user_signed_in? %>
+        <%= render HistoryTime::CopyButtonComponent.new(issue: @issue, owned: owned_issue_ids.include?(@issue.id)) %>
+      <% end %>
       <%= render HistoryTime::IssueFactsComponent.new(issue: @issue) %>
       <% if @issue.summary.present? %>
         <p class="issue-detail__summary"><%= @issue.summary %></p>

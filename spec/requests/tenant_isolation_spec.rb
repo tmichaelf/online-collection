@@ -69,6 +69,34 @@ RSpec.describe "Tenant isolation", type: :request do
     end
   end
 
+  describe "a collector's magazines" do
+    let(:issue) { create(:history_time_issue) }
+    let!(:bobs_issue) { create(:history_time_copy, user: bob, issue: issue) }
+
+    before { sign_in alice }
+
+    it "can't take an issue off another collector's magazines" do
+      expect { delete history_time_publication_issue_copy_path(issue.publication, issue) }.not_to change(HistoryTime::Copy, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "only adds to the signed-in collector's own magazines" do
+      other_issue = create(:history_time_issue)
+      post history_time_publication_issue_copy_path(other_issue.publication, other_issue), params: { user_id: bob.id, copy: { user_id: bob.id } }
+
+      expect(alice.history_time_copies.where(issue: other_issue)).to exist
+      expect(bob.history_time_copies.reload).to eq([ bobs_issue ])
+    end
+
+    it "only offers toggles on the signed-in collector's own tracker" do
+      create(:history_time_issue, publication: issue.publication)
+      get collector_magazines_path(bob)
+
+      expect(response.body).not_to include(history_time_publication_issue_copy_path(issue.publication, issue))
+      expect(response.body).to include("bob owns 1 of 2 issues.")
+    end
+  end
+
   describe "a collector's computers" do
     let!(:bobs_computer) { create(:computer, user: bob, name: "Bob's 486", cpu: "486DX2") }
 
@@ -126,7 +154,7 @@ RSpec.describe "Tenant isolation", type: :request do
     it "can browse the public archive without an account" do
       computer = create(:computer, user: bob)
       [ root_path, titles_path, polymorphic_path(title), collector_path(bob), collector_wantlist_path(bob),
-        collector_computers_path(bob), collector_computer_path(bob, computer) ].each do |path|
+        collector_computers_path(bob), collector_computer_path(bob, computer), collector_magazines_path(bob) ].each do |path|
         get path
         expect(response).to have_http_status(:ok), "expected #{path} to be public"
       end
@@ -156,6 +184,14 @@ RSpec.describe "Tenant isolation", type: :request do
       delete title_want_path(title)
       expect(response).to redirect_to(new_user_session_path)
 
+      issue = create(:history_time_issue)
+      post history_time_publication_issue_copy_path(issue.publication, issue)
+      expect(response).to redirect_to(new_user_session_path)
+
+      delete history_time_publication_issue_copy_path(issue.publication, issue)
+      expect(response).to redirect_to(new_user_session_path)
+      expect(HistoryTime::Copy.count).to eq(0)
+
       computer = create(:computer, user: bob, cpu: "486DX2")
       [ [ :get, new_collector_computer_path(bob) ], [ :post, collector_computers_path(bob) ], [ :get, edit_collector_computer_path(bob, computer) ],
         [ :patch, collector_computer_path(bob, computer) ], [ :delete, collector_computer_path(bob, computer) ] ].each do |verb, path|
@@ -167,7 +203,7 @@ RSpec.describe "Tenant isolation", type: :request do
     end
 
     it "never sees collectors' email addresses on public pages" do
-      [ root_path, titles_path, polymorphic_path(title), collector_path(bob), collector_wantlist_path(bob) ].each do |path|
+      [ root_path, titles_path, polymorphic_path(title), collector_path(bob), collector_wantlist_path(bob), collector_magazines_path(bob) ].each do |path|
         get path
         expect(response.body).not_to include(bob.email)
       end
@@ -261,13 +297,17 @@ RSpec.describe "Tenant isolation", type: :request do
       expect(alice.reload).not_to be_superadmin
     end
 
-    it "deletes only the signed-in collector's account, copies and wants" do
+    it "deletes only the signed-in collector's account, copies, wants and magazines" do
       create(:collection_item, user: alice, title: title)
       create(:want, user: alice)
       bobs_want = create(:want, user: bob)
+      create(:history_time_copy, user: alice)
+      bobs_magazine = create(:history_time_copy, user: bob)
 
-      expect { delete user_registration_path }.to change(User, :count).by(-1).and change(CollectionItem, :count).by(-1).and change(Want, :count).by(-1)
+      expect { delete user_registration_path }.to change(User, :count).by(-1).and change(CollectionItem, :count).by(-1)
+        .and change(Want, :count).by(-1).and change(HistoryTime::Copy, :count).by(-1)
       expect(Want.exists?(bobs_want.id)).to be(true)
+      expect(HistoryTime::Copy.exists?(bobs_magazine.id)).to be(true)
       expect(User.exists?(alice.id)).to be(false)
       expect(bobs_copy.reload).to be_persisted
     end

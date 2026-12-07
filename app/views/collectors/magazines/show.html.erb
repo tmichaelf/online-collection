@@ -1,0 +1,51 @@
+<% content_for :title, "#{@collector.username}'s magazines" %>
+<% own_tracker = current_user == @collector %>
+
+<h1><%= @collector.username %>'s magazines</h1>
+<%= render CollectorNavComponent.new(collector: @collector, current: :magazines) %>
+
+<div class="magazine-tracker magazine-tracker--<%= @filter %>">
+  <div class="magazine-tracker__intro">
+    <p class="history-time__intro">
+      <% if own_tracker %>
+        Every <%= link_to "History Time", history_time_publications_path %> issue, lit where you own it. Press an issue to tick it off, or press it again to take it back.
+      <% else %>
+        Every <%= link_to "History Time", history_time_publications_path %> issue, lit where <%= @collector.username %> owns it.
+      <% end %>
+    </p>
+    <nav class="magazine-tracker__filters" aria-label="Show issues">
+      <% { "all" => "All", "missing" => "Missing", "owned" => "Owned" }.each do |filter, label| %>
+        <%= link_to label, collector_magazines_path(@collector, show: (filter unless filter == "all")),
+              class: [ "magazine-tracker__filter", { "magazine-tracker__filter--current": @filter == filter } ],
+              aria: { current: (@filter == filter ? "page" : nil) } %>
+      <% end %>
+    </nav>
+  </div>
+
+  <% @publications.each do |publication| %>
+    <% issues = @issues.fetch(publication.id, []) %>
+    <section class="magazine-tracker__publication" id="<%= dom_id(publication) %>" aria-labelledby="<%= dom_id(publication, :heading) %>">
+      <h2 id="<%= dom_id(publication, :heading) %>"><%= link_to publication.name, history_time_publication_path(publication) %></h2>
+      <%= render HistoryTime::ProgressComponent.new(publication: publication, progress: @progress.fetch(publication.id), owner: (@collector.username unless own_tracker)) %>
+
+      <% HistoryTime::Issue.shelve(issues).each do |label, shelf| %>
+        <div class="magazine-tracker__shelf">
+          <h3 class="magazine-tracker__shelf-label"><%= label %></h3>
+          <ol class="magazine-tracker__issues">
+            <% shelf.each do |issue| %>
+              <%= render HistoryTime::TrackerIssueComponent.new(issue: issue, publication: publication, owned: @owned_issue_ids.include?(issue.id), editable: own_tracker) %>
+            <% end %>
+          </ol>
+        </div>
+      <% end %>
+
+      <% if issues.empty? %>
+        <p class="empty">No issues imported yet.</p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @publications.empty? %>
+    <p class="empty">No History Time publications yet.</p>
+  <% end %>
+</div>

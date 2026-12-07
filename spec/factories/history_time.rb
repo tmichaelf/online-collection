@@ -15,4 +15,9 @@ FactoryBot.define do
     slug { number.parameterize }
     sequence(:shop_product_id) { |n| 1_000_000 + n }
   end
+
+  factory :history_time_copy, class: "HistoryTime::Copy" do
+    user
+    association :issue, factory: :history_time_issue
+  end
 end

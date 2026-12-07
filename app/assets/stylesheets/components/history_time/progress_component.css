@@ -1,0 +1,30 @@
+/* HistoryTime::ProgressComponent: a recessed bronze gauge that fills with holo light as a run comes together. */
+.issue-progress { max-width: 32rem; margin: 0.25rem 0 1.25rem; }
+.issue-progress__text { margin: 0 0 0.4rem; color: var(--color-muted); font-size: 0.9rem; }
+.issue-progress__percent {
+  margin-left: 0.35rem;
+  color: var(--color-accent-strong);
+  font-family: var(--font-engraved);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.issue-progress__gauge {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-bronze);
+  border-radius: 999px;
+  background: var(--stone-950);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.8);
+}
+.issue-progress__fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--holo-500), var(--holo-300));
+  box-shadow: 0 0 10px var(--holo-glow);
+  transition: width 0.4s ease;
+}
+.issue-progress--complete .issue-progress__percent { color: var(--holo-200); text-shadow: 0 0 10px var(--holo-glow); }
+.issue-progress--complete .issue-progress__gauge { border-color: var(--holo-400); }

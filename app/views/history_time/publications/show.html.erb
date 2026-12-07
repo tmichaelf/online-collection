@@ -9,10 +9,14 @@
       <%= link_to "Back issues at the publisher", @publication.shop_url, rel: "noopener", target: "_blank" %>
     <% end %>
   </p>
+  <% if @progress %>
+    <%= render HistoryTime::ProgressComponent.new(publication: @publication, progress: @progress) %>
+    <p class="history-time__tracker-link"><%= link_to "Tick off issues on your tracker", collector_magazines_path(current_user, anchor: dom_id(@publication)) %></p>
+  <% end %>
 </header>
 
 <% @shelves.each do |label, issues| %>
-  <%= render HistoryTime::IssueShelfComponent.new(label: label, issues: issues, publication: @publication) %>
+  <%= render HistoryTime::IssueShelfComponent.new(label: label, issues: issues, publication: @publication, owned_issue_ids: owned_issue_ids) %>
 <% end %>
 
 <% if @shelves.empty? %>
