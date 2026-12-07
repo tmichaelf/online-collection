@@ -2,9 +2,11 @@
 # Titles with no known year share a final "Undated" shelf. Each title whose box cover opens
 # is marked with a small badge on its cover.
 class TitleShelfComponent < ApplicationComponent
-  def initialize(year:, titles:)
+  # hidden_title_ids are the titles to tag as hidden from visitors, for superadmins.
+  def initialize(year:, titles:, hidden_title_ids: [])
     @year = year
     @titles = titles
+    @hidden_title_ids = hidden_title_ids
   end
 
   def render?
@@ -15,7 +17,9 @@ class TitleShelfComponent < ApplicationComponent
     tag.section class: "title-shelf", aria: { labelledby: heading_id } do
       safe_join([
         tag.h2(tag.span(label, class: "title-shelf__plaque"), id: heading_id, class: "title-shelf__label"),
-        tag.div(class: "title-grid title-shelf__titles") { render TitleCardComponent.with_collection(@titles, show_flip_cover: true) }
+        tag.div(class: "title-grid title-shelf__titles") do
+          safe_join(@titles.map { |title| render TitleCardComponent.new(title: title, show_flip_cover: true, hidden: title.id.in?(@hidden_title_ids)) })
+        end
       ])
     end
   end

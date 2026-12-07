@@ -40,6 +40,34 @@ RSpec.describe "Titles hidden for want of photos", type: :request do
     expect(response).to have_http_status(:ok)
   end
 
+  it "tags hidden titles for superadmins, on the index and the title page" do
+    sign_in create(:user, :superadmin)
+
+    get titles_path
+    expect(response.body).to include("1 title tagged Hidden is left out for visitors")
+    expect(response.body.scan('class="title-card__hidden"').size).to eq(1)
+
+    get polymorphic_path(hidden)
+    expect(response.body).to include("Hidden from visitors")
+
+    get polymorphic_path(shown)
+    expect(response.body).not_to include("Hidden from visitors")
+  end
+
+  it "tags nothing for superadmins while every title is shown" do
+    Setting.instance.update!(title_visibility: "every_title")
+    sign_in create(:user, :superadmin)
+
+    get titles_path
+    expect(response.body).not_to include("title-card__hidden")
+    expect(response.body).not_to include("tagged Hidden")
+  end
+
+  it "tags nothing for visitors" do
+    get titles_path
+    expect(response.body).not_to include("tagged Hidden")
+  end
+
   it "shows every title again once the setting is back to every title" do
     Setting.instance.update!(title_visibility: "every_title")
 

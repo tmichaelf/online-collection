@@ -4,11 +4,18 @@
 
 <%= render TitleFiltersComponent.new(filters: @filters, options: @filter_options) %>
 
+<% if (hidden_count = hidden_from_visitors.count).positive? %>
+  <p class="hidden-titles-note">
+    <%= pluralize hidden_count, "title" %> tagged Hidden <%= hidden_count == 1 ? "is" : "are" %> left out for visitors by
+    <%= link_to "the admin Settings page", admin_settings_path %>. You see them because you're a superadmin.
+  </p>
+<% end %>
+
 <%= turbo_frame_tag "titles", target: "_top" do %>
   <p class="result-count" aria-live="polite"><%= pluralize @pagination.total_count, "title" %></p>
 
   <% @titles.group_by(&:release_year).each do |year, titles| %>
-    <%= render TitleShelfComponent.new(year: year, titles: titles) %>
+    <%= render TitleShelfComponent.new(year: year, titles: titles, hidden_title_ids: @hidden_title_ids) %>
   <% end %>
 
   <% if @titles.empty? %>
