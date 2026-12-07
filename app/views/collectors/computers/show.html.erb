@@ -1,0 +1,51 @@
+<% content_for :title, "#{@computer.name} · #{@collector.username}'s computers" %>
+<% can_manage = current_user&.can_manage?(@collector) %>
+
+<article class="computer-detail">
+  <header class="computer-detail__header">
+    <div class="computer-detail__record">
+      <p class="eyebrow">
+        Computer · <%= link_to "#{@collector.username}'s collection", collector_computers_path(@collector), class: "computer-detail__collector" %>
+      </p>
+      <% if can_manage %>
+        <div class="computer-detail__actions">
+          <%= link_to "Edit", edit_collector_computer_path(@collector, @computer), class: "computer-detail__edit" %>
+        </div>
+      <% end %>
+    </div>
+    <h1><%= @computer.name %></h1>
+    <p class="computer-detail__byline"><%= @computer.byline %></p>
+  </header>
+
+  <div class="computer-detail__layout">
+    <figure class="computer-detail__photo">
+      <%= render ComputerPhotoComponent.new(computer: @computer, variant: :display) %>
+    </figure>
+
+    <div class="computer-detail__info">
+      <%= render FactsComponent.new({
+        "Status" => render(ComputerStatusBadgeComponent.new(status: @computer.status)),
+        "Maker" => @computer.manufacturer,
+        "Year" => @computer.release_year,
+        "Form factor" => Computer.form_factor_label(@computer.form_factor),
+        "Serial no." => @computer.serial_number,
+        "Acquired" => @computer.acquired_on&.to_fs(:long),
+        "Kept by" => link_to(@collector.username, collector_path(@collector))
+      }) %>
+    </div>
+  </div>
+
+  <div class="computer-detail__sections">
+    <%= render ArchiveSectionComponent.new(heading: "Hardware", modifier: "wide") do %>
+      <%= render ComputerHardwareComponent.new(computer: @computer) %>
+    <% end %>
+
+    <% if @computer.hardware.empty? && can_manage %>
+      <p class="empty computer-detail__hint">No hardware listed yet. <%= link_to "Add the processor, memory, cards and drives", edit_collector_computer_path(@collector, @computer, anchor: "hardware") %>.</p>
+    <% end %>
+
+    <%= render ArchiveSectionComponent.new(heading: "Collector notes", modifier: "wide") do %>
+      <%= @computer.notes if @computer.notes.present? %>
+    <% end %>
+  </div>
+</article>
