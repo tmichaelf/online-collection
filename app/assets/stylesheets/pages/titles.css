@@ -22,6 +22,16 @@
 .title-detail__admin-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 .title-detail__byline { margin: 0; color: var(--color-muted); letter-spacing: 0.02em; }
+/* On an expansion's page, the way back to the game it adds to. */
+.title-detail__base-title {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-engraved);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.title-detail__base-title a { letter-spacing: 0.08em; }
 
 .title-detail__layout { display: grid; gap: 2rem; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
 @media (max-width: 760px) { .title-detail__layout { grid-template-columns: minmax(0, 1fr); } }

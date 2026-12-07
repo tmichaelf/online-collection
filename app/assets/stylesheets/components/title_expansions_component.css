@@ -1,0 +1,14 @@
+/* TitleExpansionsComponent: a base game and its expansions, shelved together on the title page. */
+.title-expansions { margin-top: 1rem; }
+.title-expansions__grid { margin: 0; padding: 0; list-style: none; }
+.title-expansions__item { display: flex; flex-direction: column; }
+.title-expansions__item .title-card { flex: 1; }
+.title-expansions__role {
+  margin: 1rem 0 0;
+  font-family: var(--font-engraved);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-muted);
+}

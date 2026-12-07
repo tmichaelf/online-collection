@@ -2,6 +2,9 @@
   <%= link_to title, class: "title-card__link" do %>
     <span class="title-card__cover">
       <%= render BoxCoverComponent.new(title: title) %>
+      <% if title.expansion? %>
+        <span class="title-card__expansion">Expansion</span>
+      <% end %>
       <% if flip_cover %>
         <span class="title-card__flip-cover title-card__flip-cover--<%= flip_cover %>">
           <%= render FlipCoverIconComponent.new(direction: flip_cover, size: 18) %>

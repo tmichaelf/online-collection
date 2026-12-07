@@ -9,6 +9,15 @@ RSpec.describe TitleCardComponent, type: :component do
     expect(page).to have_text("Maxis · 1993")
   end
 
+  it "tags expansions, and only expansions" do
+    render_inline(described_class.new(title: title))
+    expect(page).not_to have_css(".title-card__expansion")
+
+    title.base_title_id = 1
+    render_inline(described_class.new(title: title))
+    expect(page).to have_css(".title-card__expansion", text: "Expansion")
+  end
+
   it "shows a zero-padded archive record number" do
     title.id = 42
     render_inline(described_class.new(title: title))

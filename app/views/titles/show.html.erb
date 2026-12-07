@@ -24,6 +24,9 @@
     <% if (byline = [ @title.developer.presence && "by #{@title.developer}", @title.release_year, @title.platform ].compact_blank).any? %>
       <p class="title-detail__byline"><%= byline.join(" · ") %></p>
     <% end %>
+    <% if @title.base_title %>
+      <p class="title-detail__base-title">Expansion for <%= link_to @title.base_title.name, @title.base_title %></p>
+    <% end %>
   </header>
 
   <%= render AdminNotesComponent.new(title: @title, user: current_user) %>
@@ -97,5 +100,6 @@
     </section>
   <% end %>
 
+  <%= render TitleExpansionsComponent.new(title: @title) %>
   <%= render RelatedTitlesComponent.new(title: @title) %>
 </article>
