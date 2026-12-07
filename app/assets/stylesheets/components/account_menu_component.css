@@ -1,0 +1,92 @@
+/* The signed in visitor's username in the site header, opening a dropdown of account links. */
+
+.account-menu { position: relative; }
+
+.account-menu__toggle {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: rgb(11 15 20 / 0.6);
+  font-family: var(--font-engraved);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--bronze-200);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.account-menu__toggle::-webkit-details-marker { display: none; }
+.account-menu__toggle:hover,
+.account-menu[open] .account-menu__toggle {
+  border-color: var(--holo-400);
+  color: var(--holo-200);
+  box-shadow: 0 0 12px -4px var(--holo-glow);
+}
+
+.account-menu__username { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.account-menu__caret { flex: none; transition: transform 150ms ease; }
+.account-menu[open] .account-menu__caret { transform: rotate(180deg); }
+
+.account-menu__list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: linear-gradient(180deg, var(--stone-800), var(--stone-850));
+  border: 1px solid var(--color-border-bronze);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel), 0 12px 30px -16px var(--holo-glow);
+}
+
+.account-menu__form { display: block; margin: 0; }
+
+.site-header__nav .account-menu__item {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  font-family: var(--font-engraved);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.site-header__nav .account-menu__item:hover,
+.site-header__nav .account-menu__item:focus-visible {
+  background: var(--holo-glow-soft);
+  color: var(--holo-200);
+  text-shadow: none;
+}
+.account-menu__list li + li:last-child {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* On phones the header's links wrap, so the menu spans the header instead of hanging off the
+   toggle, where it could run past the screen's edge. The header's backdrop-filter makes it the
+   containing block, and top: auto keeps the list just below the toggle. */
+@media (max-width: 600px) {
+  .account-menu__list { position: fixed; top: auto; left: 1rem; right: 1rem; min-width: 0; margin-top: 0.5rem; }
+  .site-header__nav .account-menu__item { padding-block: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-menu__toggle, .account-menu__caret { transition: none; }
+}

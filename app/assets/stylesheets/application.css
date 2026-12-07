@@ -164,6 +164,9 @@ h2 a, h1 a { color: inherit; text-decoration: none; }
   backdrop-filter: blur(6px);
 }
 
+/* Above the page so the account menu's dropdown (and anything else that hangs off the header) isn't covered. */
+.site-header { z-index: 10; }
+
 .site-header__brand {
   display: inline-flex;
   gap: 0.6rem;

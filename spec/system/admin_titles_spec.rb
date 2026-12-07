@@ -21,7 +21,7 @@ RSpec.describe "Managing titles", type: :system do
     expect(page).to have_field("Name")
     visit edit_admin_title_path(Title.find_by!(name: "Day of the Tentacle"))
 
-    click_on "Sign out"
+    within_account_menu { click_on "Sign out" }
     visit titles_path
     click_on "Day of the Tentacle"
     expect(page).to have_css("figcaption", text: "Front")
