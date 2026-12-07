@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_180001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -88,6 +88,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_computers_on_user_id"
+  end
+
+  create_table "history_time_copies", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "issue_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issue_id"], name: "index_history_time_copies_on_issue_id"
+    t.index ["user_id", "issue_id"], name: "index_history_time_copies_on_user_id_and_issue_id", unique: true
   end
 
   create_table "history_time_issues", force: :cascade do |t|
@@ -205,6 +214,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
   add_foreign_key "collection_items", "titles"
   add_foreign_key "collection_items", "users"
   add_foreign_key "computers", "users"
+  add_foreign_key "history_time_copies", "history_time_issues", column: "issue_id"
+  add_foreign_key "history_time_copies", "users"
   add_foreign_key "history_time_issues", "history_time_publications", column: "publication_id"
   add_foreign_key "titles", "titles", column: "base_title_id", on_delete: :nullify
   add_foreign_key "wants", "titles"

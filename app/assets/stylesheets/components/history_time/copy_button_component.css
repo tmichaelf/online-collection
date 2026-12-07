@@ -1,0 +1,34 @@
+/* HistoryTime::CopyButtonComponent: an engraved tag with a ledger box. Hollow until owned, then the tick lights holo blue. */
+.copy-button { margin-bottom: 1.25rem; }
+.copy-button__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-border-bronze);
+  border-radius: var(--radius);
+  background: var(--color-surface-raised);
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-family: var(--font-engraved);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.copy-button__button:hover { border-color: var(--holo-400); color: var(--holo-200); box-shadow: 0 0 12px var(--holo-glow-soft); }
+.copy-button__button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.copy-button__icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.copy-button__icon path { opacity: 0; }
+
+.copy-button__button--owned { border-color: var(--holo-300); color: var(--holo-200); background: rgb(59 154 224 / 0.12); }
+.copy-button__button--owned .copy-button__icon { stroke: var(--holo-200); filter: drop-shadow(0 0 4px var(--holo-glow)); }
+.copy-button__button--owned .copy-button__icon path { opacity: 1; stroke-width: 1.8; }
+
+/* Owned, the button reads "In my magazines"; hovered or focused, it says what a press does. */
+.copy-button__action { display: none; }
+.copy-button__button--owned:hover .copy-button__label, .copy-button__button--owned:focus-visible .copy-button__label { display: none; }
+.copy-button__button--owned:hover .copy-button__action, .copy-button__button--owned:focus-visible .copy-button__action { display: inline; }

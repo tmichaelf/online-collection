@@ -10,6 +10,7 @@ class User < ApplicationRecord
   has_many :titles, through: :collection_items
   has_many :wants, dependent: :destroy
   has_many :wanted_titles, through: :wants, source: :title
+  has_many :history_time_copies, class_name: "HistoryTime::Copy", dependent: :delete_all
   has_many :computers, dependent: :destroy
 
   # A blank email is stored as no email, so accounts made through Steam don't collide on "".

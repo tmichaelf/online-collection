@@ -16,3 +16,53 @@
 
 .issue-detail__pager { display: flex; gap: 1rem; justify-content: space-between; margin-top: 2.5rem; font-family: var(--font-engraved); letter-spacing: 0.08em; }
 .issue-detail__next { margin-left: auto; }
+
+.history-time__tracker-link { margin: 0.75rem 0 0; font-family: var(--font-engraved); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.history-time__header .issue-progress { margin-top: 1rem; }
+
+/* The magazine tracker: each publication's issues as rows of numbered tiles, shelf by shelf. */
+.magazine-tracker__intro { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-end; justify-content: space-between; margin-bottom: 1.5rem; }
+.magazine-tracker__intro .history-time__intro { max-width: 40rem; }
+.magazine-tracker__filters { display: flex; border: 1px solid var(--color-border-bronze); border-radius: var(--radius); overflow: hidden; }
+.magazine-tracker__filter {
+  padding: 0.4rem 0.9rem;
+  color: var(--color-muted);
+  font-family: var(--font-engraved);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.magazine-tracker__filter + .magazine-tracker__filter { border-left: 1px solid var(--color-border-bronze); }
+.magazine-tracker__filter:hover { color: var(--holo-200); text-shadow: none; }
+.magazine-tracker__filter--current { background: rgb(201 163 106 / 0.16); color: var(--color-accent-strong); }
+
+.magazine-tracker__publication { margin-bottom: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); scroll-margin-top: 1rem; }
+.magazine-tracker__publication h2 { margin-bottom: 0.5rem; }
+.magazine-tracker__shelf { margin-bottom: 1rem; }
+.magazine-tracker__shelf-label {
+  margin: 0 0 0.45rem;
+  color: var(--color-accent);
+  font-family: var(--font-engraved);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.magazine-tracker__issues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 480px) { .magazine-tracker__issues { grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); } }
+
+/* Filters hide tiles with CSS, so a tile ticked off under "Missing" steps out of the list at once. */
+.magazine-tracker--missing .tracker-issue--owned,
+.magazine-tracker--owned .tracker-issue:not(.tracker-issue--owned) { display: none; }
+.magazine-tracker--missing .magazine-tracker__shelf:not(:has(.tracker-issue:not(.tracker-issue--owned))),
+.magazine-tracker--owned .magazine-tracker__shelf:not(:has(.tracker-issue--owned)) { display: none; }
+.magazine-tracker__intro + .magazine-tracker__publication { padding-top: 0; border-top: 0; }

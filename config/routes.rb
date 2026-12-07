@@ -23,14 +23,19 @@ Rails.application.routes.draw do
   # which only that collector (or a superadmin) can add to, change or remove.
   resources :collectors, only: :show, param: :username do
     resource :wantlist, only: :show, module: :collectors
+    resource :magazines, only: :show, module: :collectors
     resources :computers, module: :collectors
   end
 
   # History Time, the magazine wing: /history-time lists the publications, /history-time/ancient-warfare
-  # one publication's issues and /history-time/ancient-warfare/xvii-6 a single issue.
+  # one publication's issues and /history-time/ancient-warfare/xvii-6 a single issue. A collector
+  # marks an issue as owned at /history-time/ancient-warfare/xvii-6/copy, and their magazine tracker
+  # is public at /collectors/:username/magazines.
   scope "history-time", module: :history_time, as: :history_time do
     resources :publications, path: "", only: %i[ index show ], param: :slug do
-      resources :issues, path: "", only: :show, param: :slug
+      resources :issues, path: "", only: :show, param: :slug do
+        resource :copy, only: %i[ create destroy ], module: :issues
+      end
     end
   end
 
