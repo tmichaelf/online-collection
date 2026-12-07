@@ -1,0 +1,11 @@
+<details class="account-menu" data-controller="account-menu" data-action="keydown->account-menu#closeOnEscape focusout->account-menu#closeOnFocusOut click@window->account-menu#closeOnClickOutside">
+  <summary class="account-menu__toggle" aria-label="Account menu for <%= user.username %>" data-account-menu-target="toggle">
+    <span class="account-menu__username"><%= user.username %></span>
+    <svg class="account-menu__caret" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </summary>
+  <ul class="account-menu__list">
+    <li><%= link_to "Account", helpers.edit_user_registration_path, class: "account-menu__item" %></li>
+    <li><%= link_to "Wantlist", helpers.collector_wantlist_path(user), class: "account-menu__item" %></li>
+    <li><%= button_to "Sign out", helpers.destroy_user_session_path, method: :delete, class: "account-menu__item account-menu__item--button", form_class: "account-menu__form" %></li>
+  </ul>
+</details>

@@ -22,7 +22,7 @@ RSpec.describe "Collecting", type: :system do
     click_on "Save"
     expect(page).to have_css(".collector-notes__body em", text: "so")
 
-    click_on "Sign out"
+    within_account_menu { click_on "Sign out" }
     visit collector_path("tentaclefan")
     expect(page).to have_text("Day of the Tentacle")
     expect(page).to have_text("Sealed")
@@ -42,7 +42,7 @@ RSpec.describe "Collecting", type: :system do
     click_on "Want"
     expect(page).to have_text("Added to your wantlist.")
 
-    within(".site-header") { click_on "Wantlist" }
+    within_account_menu { click_on "Wantlist" }
     expect(page).to have_css(".title-card__name", text: "Darklands")
 
     click_on "Darklands"
