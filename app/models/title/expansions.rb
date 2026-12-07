@@ -25,10 +25,13 @@ module Title::Expansions
   end
 
   # The base game and every expansion of it, other than this title, in the order shown on
-  # the title page: the base game first, then its expansions by release.
-  def expansion_family
+  # the title page: the base game first, then its expansions by release. Only those among the
+  # given titles are included (such as only those the visitor can see).
+  def expansion_family(among: Title.all)
     base = base_title || self
-    [ base, *base.expansions.with_attached_front_image ].without(self)
+    family = [ base, *base.expansions.with_attached_front_image ].without(self)
+    included = among.where(id: family.map(&:id)).ids
+    family.select { |title| title.id.in?(included) }
   end
 
   private

@@ -10,15 +10,16 @@ module Title::Related
     publisher: "Same publisher"
   }.freeze
 
-  # [ title, reason ] pairs, closest relation first, then by release within each.
-  def related_titles(limit: 6)
+  # [ title, reason ] pairs, closest relation first, then by release within each, picked from
+  # among the given titles (such as only those the visitor can see).
+  def related_titles(limit: 6, among: Title.all)
     shown_elsewhere = [ id, *expansion_family.map(&:id) ]
 
     RELATIONS.each_with_object({}) do |(attribute, reason), related|
       break related if related.size >= limit
       next if self[attribute].blank?
 
-      Title.where(attribute => self[attribute]).where.not(id: [ *shown_elsewhere, *related.keys.map(&:id) ])
+      among.where(attribute => self[attribute]).where.not(id: [ *shown_elsewhere, *related.keys.map(&:id) ])
         .order(Arel.sql("release_year IS NULL"), :release_year, :name)
         .limit(limit - related.size)
         .with_attached_front_image

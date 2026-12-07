@@ -9,7 +9,7 @@
     </div>
   <% end %>
 </div>
-<%= render CollectorNavComponent.new(collector: @collector, current: :computers) %>
+<%= render CollectorNavComponent.new(collector: @collector, current: :computers, viewer: current_user) %>
 
 <div class="computer-grid">
   <%= render ComputerCardComponent.with_collection(@computers) %>

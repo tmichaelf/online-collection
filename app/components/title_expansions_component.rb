@@ -1,9 +1,10 @@
 # The shelf of a game's expansions on its title page. A base game shows its expansions;
 # an expansion shows its base game first, then the base game's other expansions.
 class TitleExpansionsComponent < ApplicationComponent
-  def initialize(title:)
+  # Only titles the viewer can see are shown: see Title::Visibility.
+  def initialize(title:, viewer: nil)
     @title = title
-    @family = title.expansion_family
+    @family = title.expansion_family(among: Title.visible_to(viewer))
   end
 
   def render?

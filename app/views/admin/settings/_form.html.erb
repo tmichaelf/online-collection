@@ -1,0 +1,23 @@
+<%# The admin Settings page, rendered by app/admin/settings.rb. %>
+<%= form_with model: setting, url: admin_settings_update_path, method: :patch, class: "title-form settings-form" do |form| %>
+  <fieldset id="settings-public-archive">
+    <legend>Public archive</legend>
+
+    <div class="field field--wide">
+      <%= form.label :title_visibility, "Titles visitors can see" %>
+      <%= form.select :title_visibility, Setting.title_visibility_options, {}, aria: { describedby: "title-visibility-hint" } %>
+      <p class="field__hint" id="title-visibility-hint">
+        Hidden titles leave the title list, home page, collections, wantlists and related shelves, and their pages
+        show as not found. Superadmins still see every title, and the admin area is unaffected.
+        <% hidden = Title.count - Title.visible_to(nil).count %>
+        <% if hidden.positive? %>
+          <strong><%= pluralize hidden, "title" %></strong> hidden from visitors right now.
+        <% end %>
+      </p>
+    </div>
+  </fieldset>
+
+  <div class="title-form__actions">
+    <%= form.submit "Save settings", class: "button" %>
+  </div>
+<% end %>

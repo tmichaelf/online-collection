@@ -2,7 +2,7 @@
 <% own_tracker = current_user == @collector %>
 
 <h1><%= @collector.username %>'s magazines</h1>
-<%= render CollectorNavComponent.new(collector: @collector, current: :magazines) %>
+<%= render CollectorNavComponent.new(collector: @collector, current: :magazines, viewer: current_user) %>
 
 <div class="magazine-tracker magazine-tracker--<%= @filter %>">
   <div class="magazine-tracker__intro">

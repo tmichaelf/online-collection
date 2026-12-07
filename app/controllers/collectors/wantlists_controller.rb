@@ -4,6 +4,6 @@ class Collectors::WantlistsController < ApplicationController
 
   def show
     @collector = User.find_by!(username: params.expect(:collector_username))
-    @wants = @collector.wants.includes(title: { front_image_attachment: :blob }).by_title_name
+    @wants = @collector.wants.includes(title: { front_image_attachment: :blob }).where(title: Title.visible_to(current_user)).by_title_name
   end
 end

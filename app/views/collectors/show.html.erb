@@ -1,7 +1,7 @@
 <% content_for :title, "#{@collector.username}'s collection" %>
 
 <h1><%= @collector.username %>'s collection</h1>
-<%= render CollectorNavComponent.new(collector: @collector, current: :collection) %>
+<%= render CollectorNavComponent.new(collector: @collector, current: :collection, viewer: current_user) %>
 
 <div class="title-grid">
   <% @collection_items.each do |item| %>
