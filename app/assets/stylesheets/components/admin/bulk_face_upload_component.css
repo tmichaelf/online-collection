@@ -24,3 +24,42 @@
 @media (prefers-reduced-motion: reduce) {
   .bulk-face-upload { transition: none; }
 }
+
+/* Save, and a progress bar beside each matched file once the form uploads them. */
+.bulk-face-upload__save { padding: 0.3rem 0.9rem; font-size: 0.7rem; }
+.bulk-face-upload:not(.bulk-face-upload--pending) .bulk-face-upload__save { filter: saturate(0.6) brightness(0.85); }
+.bulk-face-upload__added { list-style: none; padding-left: 0; display: grid; gap: 0.2rem; }
+.bulk-face-upload__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 9rem) 4.5rem;
+  gap: 0.6rem;
+  align-items: center;
+}
+.bulk-face-upload__mapping { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bulk-face-upload__progress {
+  appearance: none;
+  width: 100%;
+  height: 0.4rem;
+  border: 1px solid var(--stone-700);
+  border-radius: 999px;
+  background: var(--stone-850);
+  overflow: hidden;
+}
+.bulk-face-upload__progress::-webkit-progress-bar { background: var(--stone-850); border-radius: 999px; }
+.bulk-face-upload__progress::-webkit-progress-value { background: linear-gradient(90deg, var(--holo-500), var(--holo-300)); border-radius: 999px; box-shadow: 0 0 8px var(--holo-glow); transition: width 0.2s; }
+.bulk-face-upload__progress::-moz-progress-bar { background: linear-gradient(90deg, var(--holo-500), var(--holo-300)); border-radius: 999px; }
+.bulk-face-upload__status { color: var(--color-muted); font-size: 0.7rem; font-variant-numeric: tabular-nums; text-align: right; }
+.bulk-face-upload__row[data-state="uploading"] .bulk-face-upload__status { color: var(--color-holo); }
+.bulk-face-upload__row[data-state="done"] .bulk-face-upload__status { color: var(--bronze-300); }
+.bulk-face-upload__row[data-state="done"] .bulk-face-upload__progress::-webkit-progress-value { background: linear-gradient(90deg, var(--bronze-500), var(--bronze-300)); box-shadow: none; }
+.bulk-face-upload__row[data-state="done"] .bulk-face-upload__progress::-moz-progress-bar { background: linear-gradient(90deg, var(--bronze-500), var(--bronze-300)); }
+.bulk-face-upload__row[data-state="failed"] .bulk-face-upload__status { color: var(--color-danger); }
+.bulk-face-upload__row[data-state="replaced"] { opacity: 0.55; }
+
+@media (max-width: 600px) {
+  .bulk-face-upload__row { grid-template-columns: minmax(0, 1fr) 3.5rem; }
+  .bulk-face-upload__progress { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bulk-face-upload__progress::-webkit-progress-value { transition: none; }
+}

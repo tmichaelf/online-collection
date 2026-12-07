@@ -4,11 +4,34 @@ import { Controller } from "@hotwired/stimulus"
 // matched to a photo slot by its name without the extension ("Front.TIF" is front,
 // "inner-left.jpg" is inner_left) and handed to that slot's face-upload drop zone,
 // which previews and checks it. Anything that doesn't match is listed and skipped.
+// Once the form is saved, each matched file's row shows its direct upload progress.
 const IGNORED = /^(\.|thumbs\.db$|desktop\.ini$)/i
 
 export default class extends Controller {
-  static targets = [ "report" ]
+  static targets = [ "report", "save" ]
   static values = { faces: String }
+
+  connect() {
+    this.rows = new Map()
+    this.form = this.element.closest("form")
+    if (!this.form) return
+
+    this.form.addEventListener("direct-uploads:start", this.#queueUploads)
+    this.form.addEventListener("direct-upload:start", this.#startUpload)
+    this.form.addEventListener("direct-upload:progress", this.#showProgress)
+    this.form.addEventListener("direct-upload:error", this.#failUpload)
+    this.form.addEventListener("direct-upload:end", this.#finishUpload)
+  }
+
+  disconnect() {
+    if (!this.form) return
+
+    this.form.removeEventListener("direct-uploads:start", this.#queueUploads)
+    this.form.removeEventListener("direct-upload:start", this.#startUpload)
+    this.form.removeEventListener("direct-upload:progress", this.#showProgress)
+    this.form.removeEventListener("direct-upload:error", this.#failUpload)
+    this.form.removeEventListener("direct-upload:end", this.#finishUpload)
+  }
 
   pick(event) {
     this.#place(Array.from(event.target.files))
@@ -62,7 +85,7 @@ export default class extends Controller {
       const file = placed.get(face)
       const problem = this.#hand(face, file)
       if (problem) skipped.push([ file.name, problem ])
-      else added.push([ file.name, face ])
+      else added.push([ file, face ])
     })
 
     this.#report(files.length, added, skipped)
@@ -90,17 +113,102 @@ export default class extends Controller {
     const report = this.reportTarget
     report.replaceChildren()
     report.hidden = false
+    this.rows.clear()
 
     const summary = document.createElement("p")
     summary.className = "bulk-face-upload__summary"
     summary.textContent = total === 0
       ? "That folder has no files in it."
       : `${count(added.length, "photo")} added${skipped.length ? `, ${count(skipped.length, "file")} skipped` : ""}.` +
-        (added.length ? " Save the title to upload them." : "")
+        (added.length ? " Press Save to upload them." : "")
     report.append(summary)
 
-    if (added.length) report.append(list("bulk-face-upload__added", added.map(([ name, face ]) => `${name} → ${label(face)}`)))
+    if (added.length) {
+      const ul = document.createElement("ul")
+      ul.className = "bulk-face-upload__added"
+      added.forEach(([ file, face ]) => ul.append(this.#row(file, face)))
+      report.append(ul)
+    }
     if (skipped.length) report.append(list("bulk-face-upload__skipped", skipped.map(([ name, reason ]) => `${name}: ${reason}`)))
+
+    this.element.classList.toggle("bulk-face-upload--pending", added.length > 0)
+  }
+
+  // One matched file: its name and photo, a progress bar and a short status.
+  #row(file, face) {
+    const li = document.createElement("li")
+    li.className = "bulk-face-upload__row"
+
+    const name = document.createElement("span")
+    name.className = "bulk-face-upload__mapping"
+    name.textContent = `${file.name} → ${label(face)}`
+
+    const progress = document.createElement("progress")
+    progress.className = "bulk-face-upload__progress"
+    progress.max = 100
+    progress.value = 0
+    progress.setAttribute("aria-label", `Upload of ${file.name}`)
+
+    const status = document.createElement("span")
+    status.className = "bulk-face-upload__status"
+    status.textContent = "Ready"
+
+    li.append(name, progress, status)
+    this.rows.set(face, { file, li, progress, status })
+    return li
+  }
+
+  // The row for an upload event, as long as that slot still holds the file this list put
+  // there (it's left alone if the photo was swapped by hand afterwards).
+  #rowFor(event) {
+    const face = event.target.closest?.("[data-face]")?.dataset.face
+    const row = this.rows.get(face)
+    if (!row) return null
+    const file = event.detail?.file || event.target.files?.[0]
+    return file === row.file ? row : null
+  }
+
+  #setRow(row, state, text, value) {
+    row.li.dataset.state = state
+    row.status.textContent = text
+    if (value !== undefined) row.progress.value = value
+  }
+
+  #queueUploads = () => {
+    this.rows.forEach((row, face) => {
+      const input = this.form.querySelector(`[data-face="${face}"] input[type=file]`)
+      if (input?.files[0] === row.file) this.#setRow(row, "waiting", "Waiting", 0)
+      else this.#setRow(row, "replaced", "Replaced by hand", 0)
+    })
+    if (!this.rows.size) return
+    if (this.hasSaveTarget) this.saveTarget.textContent = "Saving…"
+    const summary = this.reportTarget.querySelector(".bulk-face-upload__summary")
+    if (summary) summary.textContent = `Uploading ${count(this.rows.size, "photo")}. Keep this page open until it's saved.`
+  }
+
+  #startUpload = (event) => {
+    const row = this.#rowFor(event)
+    if (row) this.#setRow(row, "uploading", "0%", 0)
+  }
+
+  // Active Storage keeps sending made-up progress for a moment after an upload ends,
+  // so a finished row stays finished.
+  #showProgress = (event) => {
+    const row = this.#rowFor(event)
+    if (!row || [ "done", "failed" ].includes(row.li.dataset.state)) return
+    const percent = Math.floor(event.detail.progress)
+    this.#setRow(row, "uploading", `${percent}%`, percent)
+  }
+
+  #failUpload = (event) => {
+    const row = this.#rowFor(event)
+    if (row) this.#setRow(row, "failed", "Failed")
+    if (this.hasSaveTarget) this.saveTarget.textContent = "Save"
+  }
+
+  #finishUpload = (event) => {
+    const row = this.#rowFor(event)
+    if (row && row.li.dataset.state !== "failed") this.#setRow(row, "done", "Uploaded", 100)
   }
 }
 

@@ -17,4 +17,8 @@ RSpec.describe Admin::BulkFaceUploadComponent, type: :component do
     end
     expect(page).to have_css("[data-bulk-face-upload-faces-value='#{Title::SCANNED_FACES.join(",")}']")
   end
+
+  it "has a Save button that submits the title form" do
+    expect(page).to have_css("button[type=submit][data-bulk-face-upload-target='save']", text: "Save")
+  end
 end
