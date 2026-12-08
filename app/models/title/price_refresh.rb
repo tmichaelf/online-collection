@@ -4,6 +4,14 @@ class Title::PriceRefresh
   # Seconds to wait between titles in refresh_all, to go easy on the sources.
   class_attribute :pause_between_titles, default: 1.0
 
+  # What each per-source result means, for the admin flash and the rake task.
+  RESULT_MESSAGES = {
+    updated: "prices updated",
+    unmatched: "no game close enough to the title's name",
+    no_prices: "no recent prices for this game",
+    failed: "couldn't be reached, so its earlier prices were kept"
+  }.freeze
+
   # Refreshes every title, yielding each with what happened: :updated, :unmatched or :failed.
   def self.refresh_all(titles)
     titles.find_each.with_index do |title, index|
@@ -27,7 +35,11 @@ class Title::PriceRefresh
   def save
     @sources.each do |source|
       quotes = source.quotes_for(title)
-      @results[source.name] = quotes.present? ? :updated : :unmatched
+      @results[source.name] =
+        if quotes.nil? then :unmatched
+        elsif quotes.empty? then :no_prices
+        else :updated
+        end
       replace(source.name, quotes.to_a) if quotes
     rescue PriceGuide::Error => error
       Rails.logger.warn("[PriceRefresh] #{title.name} from #{source.name}: #{error.message}")
@@ -36,6 +48,16 @@ class Title::PriceRefresh
 
     title.prices.reset
     @results.value?(:updated)
+  end
+
+  # "PriceCharting: prices updated and Mercari sales: no recent prices for this game".
+  def summary
+    results.map { |source, result| "#{TitlePrice.source_label(source)}: #{RESULT_MESSAGES.fetch(result)}" }.to_sentence
+  end
+
+  # Whether PriceCharting found no game close enough, so the admin should pick one.
+  def needs_pricecharting_pick?
+    results["pricecharting"] == :unmatched
   end
 
   # :updated when any source had prices, :failed when every source failed, else :unmatched.

@@ -106,7 +106,7 @@ Each title page has a **Market value** section listing what the game sells for i
   bin/rails titles:refresh_prices
   ```
 
-  The first refresh links each title to the single PriceCharting PC game with its name. When it can't tell, paste the game's pricecharting.com link into **PriceCharting page** under References. Mercari has no "complete in box" field, so its sales are sorted by the words in each listing's title (sealed, box only, disks only, and so on).
+  The first refresh links each title to the PriceCharting PC game closest to its name, ignoring punctuation, a leading "The" and edition brackets, and preferring the edition on the box, then a "[Big Box]" listing. When nothing is close enough, **Refresh prices** opens **Find on PriceCharting**, which lists the nearest games to pick from or takes a pasted pricecharting.com link. The dashboard's **Link games on PriceCharting** to-do lists every title still unlinked. Mercari has no "complete in box" field, so its sales are sorted by the words in each listing's title (sealed, box only, disks only, and so on); a game with no recent sales there just shows no Mercari row.
 
 ## Project tasks
 

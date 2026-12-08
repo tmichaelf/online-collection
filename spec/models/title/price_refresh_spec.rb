@@ -35,6 +35,17 @@ RSpec.describe Title::PriceRefresh do
 
     expect(refresh.results).to eq("mercari" => :failed, "pricecharting" => :unmatched)
     expect(refresh.result).to eq(:unmatched)
+    expect(refresh).to be_needs_pricecharting_pick
+    expect(refresh.summary).to eq("Mercari sales: couldn't be reached, so its earlier prices were kept and PriceCharting: no game close enough to the title's name")
     expect(kept.reload.amount_cents).to eq(4000)
+  end
+
+  it "tells a source with no recent prices apart from one that found no game" do
+    refresh = described_class.new(title, sources: [ source("mercari") { [] } ])
+    refresh.save
+
+    expect(refresh.results).to eq("mercari" => :no_prices)
+    expect(refresh.summary).to eq("Mercari sales: no recent prices for this game")
+    expect(refresh).not_to be_needs_pricecharting_pick
   end
 end

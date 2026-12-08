@@ -48,6 +48,7 @@ Rails.application.routes.draw do
       resources :faces, only: :destroy, module: :titles, param: :face
       post :metadata_refresh, to: "metadata_refresh#create"
       post :steam_link, to: "steam_link#create"
+      post :pricecharting_link, to: "pricecharting_link#create"
       resource :price_refresh, only: :create, module: :titles
     end
     resources :game_lookups, only: %i[ index show ]

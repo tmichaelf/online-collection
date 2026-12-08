@@ -14,8 +14,9 @@ class Admin::TodoListComponent < ApplicationComponent
       task("measurements", "Measure boxes"),
       task(nil, "Fill in details", steps: Title::DETAIL_FIELDS.map(&:to_s)),
       task("references", "Add reference links"),
+      (task("pricecharting", "Link games on PriceCharting") if PriceGuide::PriceCharting.available?),
       task("notes", "Follow up on admin notes")
-    ].select { |task| task.count.positive? }
+    ].compact.select { |task| task.count.positive? }
   end
 
   def titles_label(count)
