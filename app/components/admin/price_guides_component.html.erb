@@ -24,10 +24,10 @@
 
   <% if available? %>
     <p class="field__hint">
-      Fetches PriceCharting and the other sources for this title now. Save any changes on this page first.
-      <%= link_to "Find on PriceCharting", helpers.admin_title_pricecharting_link_path(@title) %> to pick a different game.
+      Fetches <%= PriceGuide.sources.map { |source| TitlePrice.source_label(source.name) }.to_sentence %> for this title now. Save any changes on this page first.
+      <% if PriceGuide::PriceCharting.available? %><%= link_to "Find on PriceCharting", helpers.admin_title_pricecharting_link_path(@title) %> to pick a different game.<% end %>
     </p>
   <% else %>
-    <p class="field__hint">Add the Scrappa key with <code>bin/rails credentials:edit</code> (<code>scrappa: key: …</code>) and restart the app to fetch prices.</p>
+    <p class="field__hint">Add the Scrappa key (<code>scrappa: key: …</code>) or eBay keys (<code>ebay: client_id: …, client_secret: …</code>) with <code>bin/rails credentials:edit</code> and restart the app to fetch prices.</p>
   <% end %>
 </div>

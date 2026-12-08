@@ -4,6 +4,7 @@
   --price-manual: var(--bronze-300);
   --price-pricecharting: var(--holo-300);
   --price-mercari: #c9a2e8;
+  --price-ebay: #8fd3a3;
 }
 
 .title-prices__cards {
@@ -114,6 +115,7 @@
 .price-card__mark--manual, .price-card__swatch--manual { --mark: var(--price-manual); }
 .price-card__mark--pricecharting, .price-card__swatch--pricecharting { --mark: var(--price-pricecharting); }
 .price-card__mark--mercari, .price-card__swatch--mercari { --mark: var(--price-mercari); }
+.price-card__mark--ebay, .price-card__swatch--ebay { --mark: var(--price-ebay); }
 
 .title-prices__footnote {
   display: flex;

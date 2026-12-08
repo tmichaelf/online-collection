@@ -84,6 +84,9 @@ class TitlePricesComponent < ApplicationComponent
       elsif price.sample_size == 1 then "1 recent sale"
       else "recent sales"
       end
+    when "ebay"
+      count = price.sample_size.to_i
+      count > 1 ? "median of #{count} asking prices" : "asking price"
     when "pricecharting" then "price guide"
     else "set by hand"
     end

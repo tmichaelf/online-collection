@@ -31,9 +31,9 @@ namespace :titles do
     puts "#{counts[:linked]} linked, #{counts[:unmatched]} skipped, #{counts[:failed]} failed."
   end
 
-  desc "Fetch what each title sells for from PriceCharting and Mercari through Scrappa (needs scrappa.key): bin/rails titles:refresh_prices"
+  desc "Fetch what each title sells for from PriceCharting, Mercari (needs scrappa.key) and eBay (needs ebay.client_id and client_secret): bin/rails titles:refresh_prices"
   task refresh_prices: :environment do
-    abort "No price sources: add the Scrappa key with bin/rails credentials:edit (scrappa: key: ...)" if PriceGuide.sources.empty?
+    abort "No price sources: add the Scrappa key or eBay keys with bin/rails credentials:edit (see README, Market value)" if PriceGuide.sources.empty?
 
     counts = Hash.new(0)
     Title::PriceRefresh.refresh_all(Title.alphabetical) do |title, result, refresh|

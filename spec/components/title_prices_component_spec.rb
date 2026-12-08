@@ -49,6 +49,12 @@ RSpec.describe TitlePricesComponent, type: :component do
     expect(page).to have_css(".price-card__copy", text: "Your copy", count: 1)
   end
 
+  it "says an eBay figure is an asking price" do
+    create(:title_price, title: title, source: "ebay", amount_cents: 9500, sample_size: 4)
+    render_inline(described_class.new(title: title))
+    expect(page).to have_css(".price-card__source", text: /eBay listings\s+median of 4 asking prices\s+\$95/)
+  end
+
   it "lists when each source was checked" do
     render_inline(described_class.new(title: title))
     expect(page).to have_css(".title-prices__checked", count: 3)

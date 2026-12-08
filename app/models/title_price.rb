@@ -5,7 +5,8 @@ class TitlePrice < ApplicationRecord
   SOURCES = {
     "manual" => "Archive estimate",
     "pricecharting" => "PriceCharting",
-    "mercari" => "Mercari sales"
+    "mercari" => "Mercari sales",
+    "ebay" => "eBay listings"
   }.freeze
 
   belongs_to :title
