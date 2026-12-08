@@ -168,7 +168,7 @@ RSpec.describe "Admin titles", type: :request do
       expect(flash[:alert]).to include("PriceCharting: no game close enough")
 
       get admin_title_pricecharting_link_path(title)
-      expect(response.body).to include("Which of these is it?", "Ultima VII The Black Gate", "Ultima VII Part Two Serpent Isle")
+      expect(response.body).to include("Search PriceCharting", "2 PC games for", "Ultima VII The Black Gate", "Ultima VII Part Two Serpent Isle")
 
       post admin_title_pricecharting_link_path(title), params: { pricecharting_id: "pc-games/ultima-vii-the-black-gate" }
       expect(response).to redirect_to(edit_admin_title_path(title, anchor: "title-market-value"))

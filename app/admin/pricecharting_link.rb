@@ -1,6 +1,7 @@
 # Links a title to its game on PriceCharting, at /admin/titles/:title_id/pricecharting_link.
-# GET searches PriceCharting's PC games (through Scrappa) and lists the closest; POST saves the
-# game picked, or a pasted link, and refreshes the title's prices from it.
+# GET shows a live search of PriceCharting's PC games (through Scrappa), closest to the title
+# first, with a price preview for each; ?q= searches that instead of the title's name. POST
+# saves the game picked, or a pasted link, and refreshes the title's prices from it.
 ActiveAdmin.register_page "PriceCharting Link" do
   belongs_to :title
   navigation_menu :default
@@ -18,10 +19,12 @@ ActiveAdmin.register_page "PriceCharting Link" do
     before_action :set_title
 
     def index
-      @candidates = PriceGuide::PriceCharting.candidates(@title).first(15)
-      @match = PriceGuide::PriceCharting.product_for(@title.dup.tap { |title| title.pricecharting_id = nil }, candidates: @candidates)
+      @suggestions = PriceGuide::PriceCharting.suggested_queries(@title)
+      @query = params[:q].to_s.squish.presence || @suggestions.first
+      @candidates = PriceGuide::PriceCharting.candidates(@title, query: params[:q].presence)
     rescue PriceGuide::Error => error
       Rails.logger.warn("[PriceChartingLink] #{@title.name}: #{error.message}")
+      @candidates = []
       @failed = true
     end
 

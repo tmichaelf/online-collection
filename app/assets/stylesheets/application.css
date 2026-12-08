@@ -229,13 +229,13 @@ body.page--wide { --page-width: 1600px; }
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 0 0 1px var(--holo-300), 0 0 22px var(--holo-glow);
 }
 
-.button--ghost {
+.button--ghost, button.button--ghost {
   background: transparent;
   color: var(--bronze-300);
   border-color: var(--color-border-bronze);
   box-shadow: none;
 }
-.button--ghost:hover { color: var(--holo-200); background: var(--holo-glow-soft); }
+.button--ghost:hover, button.button--ghost:hover { color: var(--holo-200); background: var(--holo-glow-soft); }
 
 .button--danger, button.button--danger {
   background: linear-gradient(180deg, #d9614c, #9c3324);

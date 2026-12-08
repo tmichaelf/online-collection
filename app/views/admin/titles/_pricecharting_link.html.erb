@@ -1,36 +1,59 @@
-<%# The Find on PriceCharting page, rendered by app/admin/pricecharting_link.rb. %>
-<% if @title.pricecharting_id %>
-  <p class="steam-link__current">
-    Linked to <%= link_to @title.pricecharting_id.delete_prefix(PriceGuide::PriceCharting::PC_GAMES), @title.pricecharting_url, target: "_blank", rel: "noopener" %>.
-    <%= button_to "Remove link", admin_title_pricecharting_link_path(@title), params: { pricecharting_id: "" }, class: "button button--ghost", form_class: "steam-link__remove" %>
-  </p>
-<% end %>
-
-<% if @failed %>
-  <p>Couldn't reach PriceCharting just now. <%= link_to "Try again", admin_title_pricecharting_link_path(@title) %>.</p>
-<% elsif @candidates.any? %>
-  <section class="steam-link__candidates">
-    <h2><%= @match ? "This looks like the one" : "Which of these is it?" %></h2>
-    <p>Searching PriceCharting's PC games for “<%= @title.name %>” found these, closest first. If none is right, paste the game's pricecharting.com link below, or leave it unlinked.</p>
-    <ul>
-      <% @candidates.each do |product| %>
-        <li class="<%= "steam-link__match" if product == @match %>">
-          <%= link_to product.name, product.url, target: "_blank", rel: "noopener" %>
-          <% if product.id == @title.pricecharting_id %>
-            <span class="steam-link__hint">Linked now</span>
-          <% else %>
-            <%= button_to "Link this", admin_title_pricecharting_link_path(@title), params: { pricecharting_id: product.id }, class: "button" %>
+<%# The Find on PriceCharting page, rendered by app/admin/pricecharting_link.rb. ActiveAdmin turns
+    Turbo off on <body>, so the search form and its results frame turn it back on with data-turbo="true". %>
+<div class="pc-finder">
+  <section class="pc-finder__current" aria-labelledby="pc-current-heading">
+    <h2 id="pc-current-heading" class="pc-finder__heading">Linked game</h2>
+    <% if @title.pricecharting_id %>
+      <div class="pc-finder__linked">
+        <div>
+          <%= turbo_frame_tag "pricecharting_preview_linked", src: admin_title_pricecharting_preview_path(@title, id: @title.pricecharting_id, frame: "pricecharting_preview_linked", named: 1),
+                loading: :lazy, class: "pc-result__preview", data: { turbo: true } do %>
+            <%= link_to @title.pricecharting_id.delete_prefix(PriceGuide::PriceCharting::PC_GAMES), @title.pricecharting_url, target: "_blank", rel: "noopener", class: "pc-result__link" %>
+            <p class="pc-preview pc-preview--empty">Loading its prices…</p>
           <% end %>
-        </li>
-      <% end %>
-    </ul>
+        </div>
+        <%= button_to "Remove link", admin_title_pricecharting_link_path(@title), params: { pricecharting_id: "" }, class: "button button--ghost" %>
+      </div>
+    <% else %>
+      <p class="pc-results__status">Not linked yet. Search below and press <strong>Link this</strong> on the right game; its prices are fetched straight away.</p>
+    <% end %>
   </section>
-<% else %>
-  <p>PriceCharting has no PC game matching “<%= @title.name %>”. If it is listed under another name, paste its link below.</p>
-<% end %>
 
-<%= form_with url: admin_title_pricecharting_link_path(@title), class: "form pricecharting-link__paste" do |form| %>
-  <%= form.label :pricecharting_id, "PriceCharting link" %>
-  <%= form.url_field :pricecharting_id, placeholder: "https://www.pricecharting.com/game/pc-games/…", required: true %>
-  <%= form.submit "Link" %>
-<% end %>
+  <section class="pc-finder__search" aria-labelledby="pc-search-heading">
+    <h2 id="pc-search-heading" class="pc-finder__heading">Search PriceCharting</h2>
+    <%= form_with url: admin_title_pricecharting_search_path(@title), method: :get, class: "pc-search", html: { role: "search" },
+          data: { turbo: true, turbo_frame: Admin::PricechartingResultsComponent::FRAME, controller: "pricecharting-search",
+                  action: "submit->pricecharting-search#cancelPending" } do |form| %>
+      <%= form.label :q, "PC game name", for: "pc-search-q", class: "visually-hidden" %>
+      <div class="pc-search__control">
+        <%= form.search_field :q, value: @query, id: "pc-search-q", autocomplete: "off", spellcheck: false, placeholder: "Type a game name",
+              aria: { controls: Admin::PricechartingResultsComponent::FRAME, describedby: "pc-search-hint" },
+              data: { pricecharting_search_target: "input", action: "input->pricecharting-search#search" } %>
+        <span class="pc-search__spinner" aria-hidden="true"></span>
+        <%= form.submit "Search", class: "button button--ghost" %>
+      </div>
+      <% if @suggestions.many? %>
+        <p class="pc-search__suggestions">
+          Try:
+          <% @suggestions.each do |suggestion| %>
+            <button type="button" class="pc-search__chip" data-action="pricecharting-search#use" data-query="<%= suggestion %>"><%= suggestion %></button>
+          <% end %>
+        </p>
+      <% end %>
+      <p id="pc-search-hint" class="field__hint">Results update as you type. Each new search or price preview uses one Scrappa credit; the same one again within a day is free.</p>
+    <% end %>
+
+    <%= turbo_frame_tag Admin::PricechartingResultsComponent::FRAME, class: "pc-finder__results", data: { turbo: true }, aria: { live: "polite" } do %>
+      <%= render Admin::PricechartingResultsComponent.new(title: @title, query: @query, candidates: @candidates, failed: @failed) %>
+    <% end %>
+  </section>
+
+  <section class="pc-finder__paste" aria-labelledby="pc-paste-heading">
+    <h2 id="pc-paste-heading" class="pc-finder__heading">Or paste a link</h2>
+    <%= form_with url: admin_title_pricecharting_link_path(@title), class: "pc-paste" do |form| %>
+      <%= form.label :pricecharting_id, "PriceCharting link", class: "visually-hidden" %>
+      <%= form.url_field :pricecharting_id, placeholder: "https://www.pricecharting.com/game/pc-games/…", required: true %>
+      <%= form.submit "Link", class: "button" %>
+    <% end %>
+  </section>
+</div>

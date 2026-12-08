@@ -69,6 +69,29 @@ RSpec.describe PriceGuide::PriceCharting do
     expect(described_class.candidates(title).map(&:name)).to eq([ "Ultima Underworld: The Stygian Abyss" ])
   end
 
+  it "searches exactly what the admin typed, still closest first" do
+    stub_search([ product("ultima-vii-part-two", "Ultima VII Part Two: Serpent Isle"), product("ultima-vii-the-black-gate", "Ultima VII The Black Gate") ], query: "ultima 7")
+
+    expect(described_class.candidates(title, query: "  ultima   7 ").map(&:id)).to eq([ "pc-games/ultima-vii-the-black-gate", "pc-games/ultima-vii-part-two" ])
+  end
+
+  it "suggests the name on the box, its core name and the edition as searches" do
+    magic = create(:title, name: "Scholastic's The Magic School Bus Explores the Ocean CD-ROM", edition: "Deluxe")
+
+    expect(described_class.suggested_queries(magic)).to eq([ magic.name, "The Magic School Bus Explores the Ocean", "The Magic School Bus Explores the Ocean Deluxe" ])
+    expect(described_class.suggested_queries(create(:title, name: "Doom"))).to eq([ "Doom" ])
+  end
+
+  it "reads a game's name and values together, naming it from its id when PriceCharting doesn't" do
+    stub_scrappa("/pricecharting/product", { product: { prices: { cib: { amount: 70, currency: "USD" } } } }, query: { "id" => "pc-games/ultima-vii" })
+
+    named, quotes = described_class.details(PriceGuide::PriceCharting::Product.new(id: "pc-games/ultima-vii", name: nil))
+
+    expect(named.name).to eq("Ultima Vii")
+    expect(quotes.map(&:amount_cents)).to eq([ 7000 ])
+    expect(described_class.match_percent(title, named)).to be_between(0, 100)
+  end
+
   it "says when Scrappa refuses" do
     stub_request(:get, %r{scrappa\.co/api/pricecharting/search}).to_return(status: 401)
     expect { described_class.quotes_for(title) }.to raise_error(PriceGuide::Error)

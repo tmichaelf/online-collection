@@ -55,6 +55,8 @@ Rails.application.routes.draw do
       post :metadata_refresh, to: "metadata_refresh#create"
       post :steam_link, to: "steam_link#create"
       post :pricecharting_link, to: "pricecharting_link#create"
+      resource :pricecharting_search, only: :show, module: :titles
+      resource :pricecharting_preview, only: :show, module: :titles
       resource :price_refresh, only: :create, module: :titles
     end
     resources :game_lookups, only: %i[ index show ]
