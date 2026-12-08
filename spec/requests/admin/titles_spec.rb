@@ -148,8 +148,44 @@ RSpec.describe "Admin titles", type: :request do
 
       post admin_title_price_refresh_path(title)
       expect(response).to redirect_to(edit_admin_title_path(title, anchor: "title-market-value"))
-      expect(flash[:notice]).to eq("PriceCharting: prices updated and Mercari sales: no matching game found")
+      expect(flash[:notice]).to eq("PriceCharting: prices updated and Mercari sales: no recent prices for this game")
       expect(title.prices.sole).to have_attributes(source: "pricecharting", amount_cents: 7000)
+    end
+
+    it "sends a title PriceCharting can't place to Find on PriceCharting, and links the game picked there" do
+      with_scrappa_key
+      title = create(:title, name: "Ultima VII")
+      stub_scrappa("/pricecharting/search", { items: [
+        { id: "pc-games/ultima-vii-the-black-gate", name: "Ultima VII The Black Gate" },
+        { id: "pc-games/ultima-vii-part-two-serpent-isle", name: "Ultima VII Part Two Serpent Isle" }
+      ] })
+      stub_scrappa("/mercari/search", { items: [] })
+      stub_scrappa("/pricecharting/product", { product: { prices: { cib: { amount: 80, currency: "USD" } } } }, query: { "id" => "pc-games/ultima-vii-the-black-gate" })
+
+      post admin_title_price_refresh_path(title)
+      expect(response).to redirect_to(admin_title_pricecharting_link_path(title))
+      expect(flash[:alert]).to include("PriceCharting: no game close enough")
+
+      get admin_title_pricecharting_link_path(title)
+      expect(response.body).to include("Which of these is it?", "Ultima VII The Black Gate", "Ultima VII Part Two Serpent Isle")
+
+      post admin_title_pricecharting_link_path(title), params: { pricecharting_id: "pc-games/ultima-vii-the-black-gate" }
+      expect(response).to redirect_to(edit_admin_title_path(title, anchor: "title-market-value"))
+      expect(title.reload.pricecharting_id).to eq("pc-games/ultima-vii-the-black-gate")
+      expect(title.prices.sole).to have_attributes(source: "pricecharting", amount_cents: 8000)
+
+      post admin_title_pricecharting_link_path(title), params: { pricecharting_id: "" }
+      expect(title.reload.pricecharting_id).to be_nil
+      expect(title.prices).to be_empty
+    end
+
+    it "lists titles not yet linked to PriceCharting" do
+      create(:title, name: "Ultima VII")
+      create(:title, name: "Doom", pricecharting_id: "pc-games/doom")
+
+      get admin_titles_path(q: { needing: "pricecharting" })
+      expect(response.body).to include("Ultima VII", "Find on PriceCharting")
+      expect(response.body).not_to include("Doom")
     end
 
     it "adds photos of the inside of the front cover" do

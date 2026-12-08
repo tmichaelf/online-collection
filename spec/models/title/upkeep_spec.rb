@@ -60,6 +60,12 @@ RSpec.describe Title::Upkeep do
       expect(Title.needing("notes")).to contain_exactly(noted)
     end
 
+    it "finds titles not yet linked to PriceCharting" do
+      unlinked = create(:title)
+      create(:title, pricecharting_id: "pc-games/doom")
+      expect(Title.needing("pricecharting")).to contain_exactly(unlinked)
+    end
+
     it "returns every title for an unknown need" do
       title = create(:title)
       expect(Title.needing("nonsense")).to contain_exactly(title)

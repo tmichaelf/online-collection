@@ -37,4 +37,13 @@ RSpec.describe Admin::TodoListComponent, type: :component do
     render_inline(described_class.new(need_counts: counts))
     expect(page).to have_text("Nothing to do")
   end
+
+  it "asks for PriceCharting links only when prices can be fetched" do
+    render_inline(described_class.new(need_counts: counts(pricecharting: 4)))
+    expect(page).not_to have_text("Link games on PriceCharting")
+
+    with_scrappa_key
+    render_inline(described_class.new(need_counts: counts(pricecharting: 4)))
+    expect(page).to have_link("Link games on PriceCharting", href: "/admin/titles?q%5Bneeding%5D=pricecharting")
+  end
 end

@@ -38,12 +38,12 @@ namespace :titles do
     counts = Hash.new(0)
     Title::PriceRefresh.refresh_all(Title.alphabetical) do |title, result, refresh|
       counts[result] += 1
-      details = refresh.results.map { |source, outcome| "#{TitlePrice.source_label(source)} #{outcome}" }.join(", ")
       case result
-      when :updated then puts "Updated   #{title.name}: #{details}"
-      when :unmatched then puts "Skipped   #{title.name}: no single matching game (#{details}); paste its PriceCharting link on the admin form"
-      when :failed then puts "Failed    #{title.name}: #{details}"
+      when :updated then puts "Updated   #{title.name}: #{refresh.summary}"
+      when :unmatched then puts "Skipped   #{title.name}: #{refresh.summary}"
+      when :failed then puts "Failed    #{title.name}: #{refresh.summary}"
       end
+      puts "          Pick its game on #{title.name}'s Find on PriceCharting page in the admin" if refresh.needs_pricecharting_pick?
     end
 
     puts "#{counts[:updated]} updated, #{counts[:unmatched]} skipped, #{counts[:failed]} failed."

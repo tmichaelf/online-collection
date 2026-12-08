@@ -5,12 +5,18 @@ RSpec.describe PriceGuide::PriceCharting do
 
   let(:title) { create(:title, name: "Ultima VII: The Black Gate") }
 
-  it "finds the single PC game with the title's name, links it and reads its values by condition" do
-    stub_scrappa("/pricecharting/search", { items: [
-      { id: "pc-games/ultima-vii-the-black-gate", name: "Ultima VII The Black Gate", url: "https://www.pricecharting.com/game/pc-games/ultima-vii-the-black-gate" },
+  def product(id, name) = { id: "pc-games/#{id}", name:, url: "https://www.pricecharting.com/game/pc-games/#{id}" }
+
+  def stub_search(items, query: nil)
+    stub_scrappa("/pricecharting/search", { items: }, query: query ? hash_including("query" => query) : hash_including({}))
+  end
+
+  it "picks the closest PC game, links it and reads its values by condition" do
+    stub_search([
+      product("ultima-vii-part-two-serpent-isle", "Ultima VII Part Two: Serpent Isle"),
       { id: "super-nintendo/ultima-vii-the-black-gate", name: "Ultima VII The Black Gate" },
-      { id: "pc-games/ultima-vii-part-two-serpent-isle", name: "Ultima VII Part Two Serpent Isle" }
-    ] }, query: hash_including("query" => "Ultima VII: The Black Gate PC"))
+      product("ultima-vii-the-black-gate", "Ultima VII The Black Gate")
+    ], query: "Ultima VII: The Black Gate")
     stub_scrappa("/pricecharting/product", { product: { id: "pc-games/ultima-vii-the-black-gate", prices: {
       used: { amount: 24.5, currency: "USD" }, cib: { amount: 89.99, currency: "USD" }, new: nil, boxonly: { amount: 40, currency: "USD" }, graded: { amount: 999, currency: "USD" }
     } } }, query: { "id" => "pc-games/ultima-vii-the-black-gate" })
@@ -22,6 +28,33 @@ RSpec.describe PriceGuide::PriceCharting do
     expect(title.reload.pricecharting_id).to eq("pc-games/ultima-vii-the-black-gate")
   end
 
+  it "matches names that drop The or keep the punctuation differently" do
+    oblivion = create(:title, name: "The Elder Scrolls IV: Oblivion")
+    stub_search([ product("elder-scrolls-iv-oblivion", "Elder Scrolls IV: Oblivion") ])
+    expect(described_class.product_for(oblivion).id).to eq("pc-games/elder-scrolls-iv-oblivion")
+
+    stalker = create(:title, name: "STALKER: Shadow of Chernobyl")
+    stub_search([ product("stalker-shadow-of-chernobyl", "S.T.A.L.K.E.R.: Shadow of Chernobyl") ])
+    expect(described_class.product_for(stalker).id).to eq("pc-games/stalker-shadow-of-chernobyl")
+  end
+
+  it "prefers the edition on the box, then a big box, then the plain listing" do
+    stub_search([ product("diablo", "Diablo"), product("diablo-big-box", "Diablo [Big Box]"), product("diablo-jewel", "Diablo [Jewel Case]") ])
+    expect(described_class.product_for(create(:title, name: "Diablo")).id).to eq("pc-games/diablo-big-box")
+    expect(described_class.product_for(create(:title, name: "Diablo", edition: "Jewel case")).id).to eq("pc-games/diablo-jewel")
+
+    stub_search([ product("doom", "Doom"), product("doom-jewel", "Doom [Jewel Case]") ])
+    expect(described_class.product_for(create(:title, name: "Doom")).id).to eq("pc-games/doom")
+  end
+
+  it "searches the core name when the name on the box finds no PC game" do
+    magic = create(:title, name: "Scholastic's The Magic School Bus Explores the Ocean CD-ROM")
+    stub_search([], query: magic.name)
+    stub_search([ product("magic-school-bus-explores-the-ocean", "Magic School Bus Explores The Ocean") ], query: "The Magic School Bus Explores the Ocean")
+
+    expect(described_class.product_for(magic).id).to eq("pc-games/magic-school-bus-explores-the-ocean")
+  end
+
   it "uses the linked product without searching" do
     title.update!(pricecharting_id: "https://www.pricecharting.com/game/pc-games/ultima-vii")
     stub_scrappa("/pricecharting/product", { product: { prices: { cib: { amount: 70, currency: "USD" } } } }, query: { "id" => "pc-games/ultima-vii" })
@@ -29,10 +62,11 @@ RSpec.describe PriceGuide::PriceCharting do
     expect(described_class.quotes_for(title).map(&:amount_cents)).to eq([ 7000 ])
   end
 
-  it "finds nothing when no single PC game has the title's name" do
-    stub_scrappa("/pricecharting/search", { items: [ { id: "pc-games/ultima-underworld", name: "Ultima Underworld" } ] })
+  it "finds nothing when no PC game is close enough, but still lists the candidates" do
+    stub_search([ product("ultima-underworld", "Ultima Underworld: The Stygian Abyss") ])
     expect(described_class.quotes_for(title)).to be_nil
     expect(title.reload.pricecharting_id).to be_nil
+    expect(described_class.candidates(title).map(&:name)).to eq([ "Ultima Underworld: The Stygian Abyss" ])
   end
 
   it "says when Scrappa refuses" do

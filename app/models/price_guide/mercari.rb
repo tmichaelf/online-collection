@@ -18,11 +18,14 @@ module PriceGuide::Mercari
 
     def available? = PriceGuide::Scrappa.available?
 
+    # Tries "<name> PC big box" first, then the broader "<name> PC" when that finds no sales of
+    # this game. An empty list means no recent sales, not a failure.
     def quotes_for(title)
-      sales = sold_listings(title)
+      query, sales = queries(title).lazy.map { |query| [ query, sold_listings(title, query) ] }.find { |_, sales| sales.any? }
+      return [] unless sales
 
       sales.group_by { |listing| condition_of(listing) }.except(nil).map do |condition, listings|
-        PriceGuide::Quote.new(condition:, amount_cents: median(listings.map { |listing| listing["price"] }), url: search_url(title), sample_size: listings.size)
+        PriceGuide::Quote.new(condition:, amount_cents: median(listings.map { |listing| listing["price"] }), url: search_url(query), sample_size: listings.size)
       end
     end
 
@@ -36,17 +39,16 @@ module PriceGuide::Mercari
     end
 
     private
-      def query(title)
-        "#{title.name} PC big box"
+      def queries(title)
+        name = GameMetadata::SearchTerms.new(title.name).core || title.name
+        [ "#{name} PC big box", "#{name} PC" ]
       end
 
-      def sold_listings(title)
-        name = Title::SteamLink.comparable(title.name)
-        data = PriceGuide::Scrappa.get("/mercari/search", market: "us", query: query(title), status: "sold", sort: "newest", page: 1)
+      def sold_listings(title, query)
+        data = PriceGuide::Scrappa.get("/mercari/search", market: "us", query:, status: "sold", sort: "newest", page: 1)
 
         data["items"].to_a.select do |listing|
-          listing["currency"].to_s.in?([ "", "USD" ]) && listing["price"].to_f.positive? &&
-            " #{Title::SteamLink.comparable(listing["title"])} ".include?(" #{name} ")
+          listing["currency"].to_s.in?([ "", "USD" ]) && listing["price"].to_f.positive? && PriceGuide::Names.mentions?(listing["title"], title.name)
         end
       end
 
@@ -56,8 +58,8 @@ module PriceGuide::Mercari
         sorted.size.odd? ? sorted[middle] : ((sorted[middle - 1] + sorted[middle]) / 2.0).round
       end
 
-      def search_url(title)
-        "#{SEARCH_URL}?#{URI.encode_www_form(keyword: query(title), itemStatuses: 2)}"
+      def search_url(query)
+        "#{SEARCH_URL}?#{URI.encode_www_form(keyword: query, itemStatuses: 2)}"
       end
   end
 end

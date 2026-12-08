@@ -8,9 +8,9 @@ module Title::Upkeep
   REFERENCES = %i[ wikipedia_url igdb_url wikidata_id ].freeze
 
   # Everything a title can still need, from photos of each side to the details on its record,
-  # plus admin notes, which are reminders of work left to do on a title. A flip-up cover with
+  # a PriceCharting game to price it from, plus admin notes, which are reminders of work left to do on a title. A flip-up cover with
   # only one of its two photos needs the other before the 3D box can open it.
-  NEEDS = [ "photos", *Title::BoxFaces::FACES, "flip_up_cover", *DETAIL_FIELDS.map(&:to_s), "measurements", "references", "notes" ].freeze
+  NEEDS = [ "photos", *Title::BoxFaces::FACES, "flip_up_cover", *DETAIL_FIELDS.map(&:to_s), "measurements", "references", "pricecharting", "notes" ].freeze
 
   included do
     scope :needing, ->(need) {
@@ -21,6 +21,7 @@ module Title::Upkeep
       when *DETAIL_FIELDS.map(&:to_s) then where(need => [ nil, "" ])
       when "measurements" then where(MEASUREMENTS.map { |field| arel_table[field].eq(nil) }.inject(:or))
       when "references" then where(REFERENCES.index_with(nil))
+      when "pricecharting" then where(pricecharting_id: nil)
       when "notes" then where(id: ActionText::RichText.where(record_type: base_class.name, name: "admin_notes").where.not(body: [ nil, "" ]).select(:record_id))
       else all
       end
@@ -36,6 +37,7 @@ module Title::Upkeep
       when "flip_up_cover" then "Flip-up cover missing a photo"
       when "measurements" then "Box not measured"
       when "references" then "No reference links"
+      when "pricecharting" then "Not linked to PriceCharting"
       when "notes" then "Admin notes"
       else "No #{human_attribute_name(need).downcase}"
       end

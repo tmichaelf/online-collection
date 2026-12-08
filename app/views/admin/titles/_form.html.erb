@@ -192,7 +192,7 @@
     <div class="field field--wide">
       <%= form.label :pricecharting_id, "PriceCharting page" %>
       <%= form.text_field :pricecharting_id, value: title.pricecharting_url, placeholder: "https://www.pricecharting.com/game/pc-games/…" %>
-      <p class="field__hint">Filled in by the first price refresh that finds a single PC game with this name. Paste the link yourself when it can't tell.</p>
+      <p class="field__hint">Filled in by the first price refresh that finds a PC game close to this name. <%= link_to "Find on PriceCharting", admin_title_pricecharting_link_path(title) if title.persisted? && PriceGuide::PriceCharting.available? %></p>
     </div>
   </fieldset>
 

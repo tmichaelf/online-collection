@@ -1,0 +1,36 @@
+<%# The Find on PriceCharting page, rendered by app/admin/pricecharting_link.rb. %>
+<% if @title.pricecharting_id %>
+  <p class="steam-link__current">
+    Linked to <%= link_to @title.pricecharting_id.delete_prefix(PriceGuide::PriceCharting::PC_GAMES), @title.pricecharting_url, target: "_blank", rel: "noopener" %>.
+    <%= button_to "Remove link", admin_title_pricecharting_link_path(@title), params: { pricecharting_id: "" }, class: "button button--ghost", form_class: "steam-link__remove" %>
+  </p>
+<% end %>
+
+<% if @failed %>
+  <p>Couldn't reach PriceCharting just now. <%= link_to "Try again", admin_title_pricecharting_link_path(@title) %>.</p>
+<% elsif @candidates.any? %>
+  <section class="steam-link__candidates">
+    <h2><%= @match ? "This looks like the one" : "Which of these is it?" %></h2>
+    <p>Searching PriceCharting's PC games for “<%= @title.name %>” found these, closest first. If none is right, paste the game's pricecharting.com link below, or leave it unlinked.</p>
+    <ul>
+      <% @candidates.each do |product| %>
+        <li class="<%= "steam-link__match" if product == @match %>">
+          <%= link_to product.name, product.url, target: "_blank", rel: "noopener" %>
+          <% if product.id == @title.pricecharting_id %>
+            <span class="steam-link__hint">Linked now</span>
+          <% else %>
+            <%= button_to "Link this", admin_title_pricecharting_link_path(@title), params: { pricecharting_id: product.id }, class: "button" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% else %>
+  <p>PriceCharting has no PC game matching “<%= @title.name %>”. If it is listed under another name, paste its link below.</p>
+<% end %>
+
+<%= form_with url: admin_title_pricecharting_link_path(@title), class: "form pricecharting-link__paste" do |form| %>
+  <%= form.label :pricecharting_id, "PriceCharting link" %>
+  <%= form.url_field :pricecharting_id, placeholder: "https://www.pricecharting.com/game/pc-games/…", required: true %>
+  <%= form.submit "Link" %>
+<% end %>

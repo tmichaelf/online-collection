@@ -53,6 +53,7 @@ ActiveAdmin.register Title do
     actions defaults: false, class: "admin-table__actions" do |title|
       item "Edit", edit_admin_title_path(title)
       item "Refresh", admin_title_metadata_refresh_path(title), title: "Refresh metadata"
+      item "Find on PriceCharting", admin_title_pricecharting_link_path(title) if need == "pricecharting"
       item "View", title_path(title)
       item "Delete", admin_title_path(title), method: :delete, data: { confirm: "Delete #{title.name} and all its photos?" }
     end
@@ -72,6 +73,10 @@ ActiveAdmin.register Title do
 
   action_item :steam_link, only: :edit do
     link_to "Find on Steam", admin_title_steam_link_path(resource), class: "button button--ghost"
+  end
+
+  action_item :pricecharting_link, only: :edit, if: -> { PriceGuide::PriceCharting.available? } do
+    link_to "Find on PriceCharting", admin_title_pricecharting_link_path(resource), class: "button button--ghost"
   end
 
   action_item :refresh_prices, only: :edit, if: -> { PriceGuide.sources.any? } do
