@@ -19,7 +19,7 @@ module Title::Companies
 
       company = company.to_s.squish
       like = sanitize_sql_like(company)
-      where(column => company).or(where("titles.#{column} ILIKE ANY (ARRAY[?, ?, ?])", "#{like},%", "%, #{like}", "%, #{like},%"))
+      where(column => company).or(where(arel_table[column].matches_any([ "#{like},%", "%, #{like}", "%, #{like},%" ])))
     end
   end
 
