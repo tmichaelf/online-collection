@@ -1,0 +1,33 @@
+<div class="price-guides field--wide">
+  <div class="price-guides__header">
+    <h3 class="price-guides__heading">From price guides</h3>
+    <% if available? %>
+      <button type="submit" form="<%= FORM_ID %>" class="button price-guides__refresh">Refresh prices now</button>
+    <% end %>
+  </div>
+
+  <% if rows.any? %>
+    <table class="price-guides__table">
+      <tbody>
+        <% rows.each do |source, values, checked_at| %>
+          <tr>
+            <th scope="row"><%= source %></th>
+            <td><%= values %></td>
+            <td class="price-guides__checked"><%= checked(checked_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="field__hint">No prices fetched for this title yet.</p>
+  <% end %>
+
+  <% if available? %>
+    <p class="field__hint">
+      Fetches <%= PriceGuide.sources.map { |source| TitlePrice.source_label(source.name) }.to_sentence %> for this title now. Save any changes on this page first.
+      <% if PriceGuide::PriceCharting.available? %><%= link_to "Find on PriceCharting", helpers.admin_title_pricecharting_link_path(@title) %> to pick a different game.<% end %>
+    </p>
+  <% else %>
+    <p class="field__hint">Add the Scrappa key (<code>scrappa: key: …</code>) or eBay keys (<code>ebay: client_id: …, client_secret: …</code>) with <code>bin/rails credentials:edit</code> and restart the app to fetch prices.</p>
+  <% end %>
+</div>

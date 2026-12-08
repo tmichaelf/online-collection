@@ -198,7 +198,7 @@
 
   <fieldset class="title-form__details" id="title-market-value">
     <legend>Market value</legend>
-    <p class="field__hint">Your own estimate of what a copy sells for, in US dollars, with a link to where it came from such as a sold listing. Leave a condition blank to skip it, or clear one to remove it. Values from price guides are filled in by <code>bin/rails titles:refresh_prices</code>.</p>
+    <p class="field__hint">Your own estimate of what a copy sells for, in US dollars, with a link to where it came from such as a sold listing. Leave a condition blank to skip it, or clear one to remove it.</p>
 
     <%= form.fields_for :prices, title.manual_prices_for_form do |price_form| %>
       <div class="field title-form__price">
@@ -210,12 +210,7 @@
       </div>
     <% end %>
 
-    <% if (fetched = title.prices.reject(&:manual?).select(&:persisted?)).any? %>
-      <p class="field__hint">
-        From price guides:
-        <%= fetched.map { |price| "#{price.source_label} #{price.condition_label.downcase} #{number_to_currency(price.amount)}" }.to_sentence %>.
-      </p>
-    <% end %>
+    <%= render Admin::PriceGuidesComponent.new(title: title) %>
   </fieldset>
 
   <%= render Admin::TitlePhotosComponent.new(form: form) %>
@@ -243,6 +238,7 @@
     <%= link_to "Add another title", new_admin_title_path, class: "button button--ghost" if title.persisted? %>
   </div>
 <% end %>
+<%= Admin::PriceGuidesComponent.refresh_form(title, self) if title.persisted? %>
 
 <% if title.persisted? %>
   <section class="danger-zone" id="delete-title">

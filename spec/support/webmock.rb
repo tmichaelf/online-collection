@@ -4,5 +4,8 @@ require "webmock/rspec"
 WebMock.disable_net_connect!(allow_localhost: true)
 
 RSpec.configure do |config|
-  config.before { GameMetadata::Igdb.reset_access_token }
+  config.before do
+    GameMetadata::Igdb.reset_access_token
+    PriceGuide::Ebay.reset_access_token
+  end
 end

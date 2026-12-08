@@ -144,7 +144,8 @@ RSpec.describe "Admin titles", type: :request do
       stub_scrappa("/mercari/search", { items: [] })
 
       get edit_admin_title_path(title)
-      expect(response.body).to include("Refresh prices", "https://www.pricecharting.com/game/pc-games/ultima-vii")
+      expect(response.body).to include("Refresh prices now", "https://www.pricecharting.com/game/pc-games/ultima-vii")
+      expect(Nokogiri::HTML(response.body).at_css("form#price-refresh-form")["action"]).to eq(admin_title_price_refresh_path(title))
 
       post admin_title_price_refresh_path(title)
       expect(response).to redirect_to(edit_admin_title_path(title, anchor: "title-market-value"))
