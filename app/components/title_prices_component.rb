@@ -1,89 +1,95 @@
-# What the title sells for, from each source side by side: one row per source, one column per
-# condition any source has a value for, and when each was last checked. Above the table, the
-# spread of values for a complete boxed copy, the condition most collectors care about.
+# What the title sells for. One card per condition, complete in box first: a typical value (the
+# median across sources), the spread on a small scale with a mark for each source, and each
+# source's own figure with what it is based on. A signed-in collector's own condition is marked
+# "Your copy". The sources, with links and when they were checked, are listed underneath.
 class TitlePricesComponent < ApplicationComponent
-  def initialize(title:)
+  # Which card a collector's copy belongs to: an incomplete copy is valued like a loose one.
+  COPY_CONDITIONS = { "sealed" => "sealed", "complete" => "complete", "incomplete" => "loose", "box_only" => "box_only" }.freeze
+  CARD_ORDER = %w[ complete sealed loose box_only ].freeze
+
+  # One condition's values across sources.
+  Card = Data.define(:condition, :prices) do
+    def label = TitlePrice.condition_label(condition)
+    def amounts = prices.map(&:amount_cents).sort
+
+    def typical
+      middle = amounts.size / 2
+      amounts.size.odd? ? amounts[middle] : ((amounts[middle - 1] + amounts[middle]) / 2.0).round
+    end
+
+    def low = amounts.first
+    def high = amounts.last
+    def spread? = low != high
+
+    # Where +cents+ sits on the card's scale, as a percentage. The scale runs a little past the
+    # lowest and highest value so their marks aren't cut off at the ends.
+    def position(cents)
+      return 50 unless spread?
+
+      padding = (high - low) * 0.08
+      ((cents - low + padding) / (high - low + 2 * padding) * 100).round(1)
+    end
+  end
+
+  def initialize(title:, copy_condition: nil)
     @title = title
     @prices = title.prices.to_a.select(&:persisted?)
+    @copy_condition = COPY_CONDITIONS[copy_condition.to_s]
   end
 
   def render?
     @prices.any?
   end
 
-  def call
-    safe_join([ summary, table, note ].compact)
+  def cards
+    @cards ||= @prices.group_by(&:condition)
+      .sort_by { |condition, _| CARD_ORDER.index(condition) }
+      .map { |condition, prices| Card.new(condition:, prices: prices.sort_by { |price| TitlePrice::SOURCES.keys.index(price.source) }) }
   end
 
-  private
-    def conditions
-      @conditions ||= TitlePrice.conditions.keys & @prices.map(&:condition)
+  def copy?(card) = card.condition == @copy_condition
+
+  def sources
+    @prices.group_by(&:source).sort_by { |source, _| TitlePrice::SOURCES.keys.index(source) }.map do |source, prices|
+      [ source, prices.filter_map(&:url).first, prices.map(&:checked_at).max ]
     end
+  end
 
-    def rows
-      @prices.group_by(&:source).sort_by { |source, _| TitlePrice::SOURCES.keys.index(source) }
+  # The card's headline: one value when the sources agree or there is only one, the range when
+  # there are just two to go on, and the typical (median) value when three or more do.
+  def headline(card)
+    if !card.spread? then money(card.typical)
+    elsif card.prices.size == 2 then "#{money(card.low)}–#{money(card.high)}"
+    else money(card.typical)
     end
+  end
 
-    def summary
-      condition = (%w[ complete sealed loose box_only ] & conditions).first
-      range = @title.price_range(condition)
-      sources = @prices.count { |price| price.condition == condition }
+  def range_note(card)
+    if !card.spread? && card.prices.many? then "#{card.prices.size} sources agree"
+    elsif !card.spread? then "From #{card.prices.first.source_label} only"
+    elsif card.prices.size == 2 then "From #{card.prices.map(&:source_label).to_sentence}"
+    else "Typical of #{card.prices.size} sources, #{money(card.low)} to #{money(card.high)}"
+    end
+  end
 
-      tag.p(class: "title-prices__summary") do
-        safe_join([
-          tag.span(TitlePrice.condition_label(condition), class: "title-prices__summary-label"),
-          tag.strong(range.minmax.uniq.map { |cents| money(cents) }.join(" – "), class: "title-prices__summary-value"),
-          tag.span(sources == 1 ? "from 1 source" : "across #{sources} sources", class: "title-prices__summary-sources")
-        ], " ")
+  def money(cents)
+    helpers.number_to_currency(cents / 100.0, precision: cents % 100 == 0 ? 0 : 2)
+  end
+
+  # What a source's figure is based on: "price guide", "median of 3 recent sales" or "set by hand".
+  def basis(price)
+    case price.source
+    when "mercari"
+      if price.sample_size.to_i > 1 then "median of #{price.sample_size} recent sales"
+      elsif price.sample_size == 1 then "1 recent sale"
+      else "recent sales"
       end
+    when "pricecharting" then "price guide"
+    else "set by hand"
     end
+  end
 
-    def table
-      tag.div(class: "title-prices__scroll") do
-        tag.table(class: "title-prices") do
-          safe_join([
-            tag.thead(tag.tr(safe_join([
-              tag.th("Source", scope: "col"),
-              *conditions.map { |condition| tag.th(TitlePrice.condition_label(condition), scope: "col", class: "title-prices__amount") },
-              tag.th("Checked", scope: "col")
-            ]))),
-            tag.tbody(safe_join(rows.map { |source, prices| row(source, prices) }))
-          ])
-        end
-      end
-    end
-
-    def row(source, prices)
-      by_condition = prices.index_by(&:condition)
-      url = prices.filter_map(&:url).first
-      checked_at = prices.map(&:checked_at).max
-
-      tag.tr do
-        safe_join([
-          tag.th(source_cell(source, url, prices), scope: "row"),
-          *conditions.map { |condition| tag.td(amount_cell(by_condition[condition]), class: "title-prices__amount", data: { label: TitlePrice.condition_label(condition) }) },
-          tag.td(tag.time(checked_at.strftime("%b %-d, %Y"), datetime: checked_at.iso8601, title: "#{helpers.time_ago_in_words(checked_at)} ago"), class: "title-prices__checked", data: { label: "Checked" })
-        ])
-      end
-    end
-
-    def source_cell(source, url, prices)
-      label = url ? link_to(TitlePrice.source_label(source), url, rel: "noopener external", target: "_blank") : TitlePrice.source_label(source)
-      samples = prices.filter_map(&:sample_size).max
-      return label unless samples
-
-      safe_join([ label, " ", tag.span("#{samples} #{"sale".pluralize(samples)}", class: "title-prices__samples") ])
-    end
-
-    def amount_cell(price)
-      price ? money(price.amount_cents) : tag.span("—", class: "title-prices__none", aria: { label: "No value" })
-    end
-
-    def money(cents)
-      helpers.number_to_currency(cents / 100.0, precision: cents % 100 == 0 ? 0 : 2)
-    end
-
-    def note
-      tag.p("Prices are in US dollars and change over time: a guide to what copies sell for, not an offer.", class: "title-prices__note")
-    end
+  def checked(time)
+    tag.time(time.strftime("%b %-d, %Y"), datetime: time.iso8601, title: "#{helpers.time_ago_in_words(time)} ago")
+  end
 end
