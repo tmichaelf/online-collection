@@ -6,8 +6,10 @@
 class HistoryTime::ShopImport
   PUBLISHER = "Karwansaray Publishers"
 
+  # issue_zero names the shop product (by its handle) that is the magazine's issue 0, which the
+  # shop lists as a free sample rather than by number.
   PUBLICATIONS = [
-    { name: "Ancient History", slug: "ancient-history", shop_product_type: "Ancient History single issue", collection: "ancient-history-paper-back-issues" },
+    { name: "Ancient History", slug: "ancient-history", shop_product_type: "Ancient History single issue", collection: "ancient-history-paper-back-issues", issue_zero: "ahm-issue-o" },
     { name: "Ancient Warfare", slug: "ancient-warfare", shop_product_type: "Ancient Warfare single issue", collection: "ancient-warfare-paper-back-issues" },
     { name: "Medieval Warfare", slug: "medieval-warfare", shop_product_type: "Medieval Warfare single issue", collection: "medieval-warfare-back-issues" },
     { name: "Medieval World", slug: "medieval-world", shop_product_type: "Medieval World single issue", collection: "medieval-world-paper-back-issues" }
@@ -27,7 +29,7 @@ class HistoryTime::ShopImport
 
     @shop.each_product do |product|
       publication = publications[product["product_type"]] or next
-      shop_product = HistoryTime::ShopProduct.new(product, publication:)
+      shop_product = HistoryTime::ShopProduct.new(product, publication:, issue_zero: product["handle"] == issue_zero_handles[product["product_type"]])
       next yield(:skipped, shop_product.title) unless shop_product.issue?
 
       yield(*import(publication, shop_product))
@@ -35,6 +37,10 @@ class HistoryTime::ShopImport
   end
 
   private
+    def issue_zero_handles
+      @issue_zero_handles ||= PUBLICATIONS.to_h { |details| [ details[:shop_product_type], details[:issue_zero] ] }.compact
+    end
+
     def ensure_publications
       PUBLICATIONS.each_with_index.map do |details, position|
         HistoryTime::Publication.find_or_initialize_by(slug: details[:slug]).tap do |publication|

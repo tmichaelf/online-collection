@@ -3,7 +3,8 @@
 #
 # Numbers come in two styles. Older issues are numbered by volume, as in Ancient Warfare XVII.6
 # (volume 17, issue 6); later ones simply count on, as in Ancient Warfare 109 or Medieval World 24.
-# Issues with a plain number always came after the ones numbered by volume.
+# Issues with a plain number always came after the ones numbered by volume. Ancient History also
+# has an issue 0, a free preview published before issue 1.
 class HistoryTime::Issue < ApplicationRecord
   ISSUES_PER_SHELF = 12
 
@@ -16,7 +17,7 @@ class HistoryTime::Issue < ApplicationRecord
   end
 
   validates :name, :number, presence: true
-  validates :issue_number, numericality: { only_integer: true, greater_than: 0 }
+  validates :issue_number, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :volume, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :slug, presence: true, uniqueness: { scope: :publication_id }
   validates :shop_product_id, presence: true, uniqueness: true
@@ -51,8 +52,9 @@ class HistoryTime::Issue < ApplicationRecord
     HistoryTime::RomanNumeral.format(volume) if volume
   end
 
+  # Issue 0 shares the first shelf with issues 1 to 12.
   def shelf_key
-    volume ? [ :volume, volume ] : [ :run, (issue_number - 1) / ISSUES_PER_SHELF ]
+    volume ? [ :volume, volume ] : [ :run, ([ issue_number, 1 ].max - 1) / ISSUES_PER_SHELF ]
   end
 
   # The theme names the issue better than its number does, when the publisher gave one.
