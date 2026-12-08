@@ -1,0 +1,32 @@
+<fieldset class="title-form__photos title-photos" id="title-photos"
+          data-controller="tabs" data-tabs-default-value="<%= selected_tab.id %>"
+          data-action="hashchange@window->tabs#showFromHash">
+  <legend>Photos</legend>
+
+  <%= render Admin::BulkFaceUploadComponent.new %>
+
+  <nav class="title-photos__tabs" role="tablist" aria-label="Photos">
+    <% tabs.each do |tab| %>
+      <% selected = tab == selected_tab %>
+      <a href="#<%= tab.id %>" id="<%= tab.id %>-tab" class="title-photos__tab" role="tab" aria-controls="<%= tab.id %>"
+         aria-selected="<%= selected %>" tabindex="<%= selected ? 0 : -1 %>"
+         data-tabs-target="tab" data-action="tabs#show keydown->tabs#navigate">
+        <%= tab.label %>
+        <span class="title-photos__count" aria-label="<%= photo_count(tab) %> of <%= tab.faces.size %> added"><%= photo_count(tab) %>/<%= tab.faces.size %></span>
+      </a>
+    <% end %>
+  </nav>
+
+  <% tabs.each do |tab| %>
+    <div id="<%= tab.id %>" class="title-photos__panel" role="tabpanel" aria-labelledby="<%= tab.id %>-tab"
+         data-tabs-target="panel" <%= "hidden" unless tab == selected_tab %>>
+      <p class="field__hint"><%= hint(tab) %></p>
+
+      <div class="face-grid">
+        <% tab.faces.each do |face| %>
+          <%= render Admin::FaceUploadComponent.new(form: form, face: face) %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</fieldset>
