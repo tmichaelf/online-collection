@@ -10,4 +10,10 @@ RSpec.describe TitleFiltersComponent, type: :component do
     expect(page).to have_select("Decade", selected: "1990s")
     expect(page).to have_select("Sort by", options: [ "Best match", "Name", "Newest release", "Oldest release", "Recently added" ])
   end
+
+  it "drops matching titles down beneath the search box as you type" do
+    render_inline(described_class.new(filters: {}.with_indifferent_access, options: options))
+    expect(page).to have_css(%([data-controller="title-search"][data-title-search-url-value="/title_searches"] input#title-filters-q))
+    expect(page).to have_css("turbo-frame#title_search_results[target='_top']", visible: :all)
+  end
 end

@@ -25,6 +25,12 @@ export default class extends Controller {
     setTimeout(() => blanks.forEach((field) => field.disabled = false))
   }
 
+  // For a search box whose matches show as you type: the form only goes when the box is
+  // emptied, so the shelves stop being filtered by the old search.
+  submitWhenCleared(event) {
+    if (event.target.value === "") this.submitLater()
+  }
+
   submitLater() {
     clearTimeout(this.timeout)
     this.timeout = setTimeout(() => this.element.requestSubmit(), this.delayValue)
