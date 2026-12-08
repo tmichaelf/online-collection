@@ -30,4 +30,22 @@ namespace :titles do
 
     puts "#{counts[:linked]} linked, #{counts[:unmatched]} skipped, #{counts[:failed]} failed."
   end
+
+  desc "Fetch what each title sells for from PriceCharting and Mercari through Scrappa (needs scrappa.key): bin/rails titles:refresh_prices"
+  task refresh_prices: :environment do
+    abort "No price sources: add the Scrappa key with bin/rails credentials:edit (scrappa: key: ...)" if PriceGuide.sources.empty?
+
+    counts = Hash.new(0)
+    Title::PriceRefresh.refresh_all(Title.alphabetical) do |title, result, refresh|
+      counts[result] += 1
+      details = refresh.results.map { |source, outcome| "#{TitlePrice.source_label(source)} #{outcome}" }.join(", ")
+      case result
+      when :updated then puts "Updated   #{title.name}: #{details}"
+      when :unmatched then puts "Skipped   #{title.name}: no single matching game (#{details}); paste its PriceCharting link on the admin form"
+      when :failed then puts "Failed    #{title.name}: #{details}"
+      end
+    end
+
+    puts "#{counts[:updated]} updated, #{counts[:unmatched]} skipped, #{counts[:failed]} failed."
+  end
 end

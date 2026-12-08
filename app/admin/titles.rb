@@ -7,10 +7,11 @@ ActiveAdmin.register Title do
     :edition, :product_code, :media, :box_contents, :system_requirements,
     :storyline, :alternative_names, :themes, :game_modes, :player_perspectives, :engine, :designers, :composers,
     :critic_score, :critic_review_count,
-    :wikidata_id, :igdb_url, :wikipedia_url, :steam_app_id, :base_title_id,
+    :wikidata_id, :igdb_url, :wikipedia_url, :steam_app_id, :pricecharting_id, :base_title_id,
     :box_width_mm, :box_height_mm, :box_depth_mm,
     :admin_notes,
-    *Title::SCANNED_FACES.map { |face| Title.face_attribute(face) }
+    *Title::SCANNED_FACES.map { |face| Title.face_attribute(face) },
+    prices_attributes: %i[ id condition amount url ]
 
   # The dashboard's to-do list links here with q[needing]=photos and the like.
   filter :needing, label: "Still needs", as: :select, collection: -> { Title::NEEDS.map { |need| [ Title.need_label(need), need ] } }
@@ -71,6 +72,10 @@ ActiveAdmin.register Title do
 
   action_item :steam_link, only: :edit do
     link_to "Find on Steam", admin_title_steam_link_path(resource), class: "button button--ghost"
+  end
+
+  action_item :refresh_prices, only: :edit, if: -> { PriceGuide.sources.any? } do
+    button_to "Refresh prices", admin_title_price_refresh_path(resource), class: "button button--ghost", form: { class: "button_to--inline" }
   end
 
   action_item :view, only: :edit do
