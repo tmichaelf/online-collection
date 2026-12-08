@@ -1,9 +1,16 @@
 <%= form_with url: titles_path, method: :get, class: "title-filters", role: "search",
       data: { controller: "autosubmit", action: "submit->autosubmit#omitBlankFields", turbo_frame: "titles", turbo_action: "advance" } do |form| %>
-  <div class="title-filters__search">
-    <%= form.label :q, "Search titles", class: "visually-hidden" %>
-    <%= form.search_field :q, value: filters[:q], placeholder: "Search by name, publisher, developer or genre",
-          autocomplete: "off", data: { action: "input->autosubmit#submitLater" } %>
+  <%# Matching titles drop down beneath the box as you type (TitleSearchesController); Enter filters the shelves. %>
+  <div class="title-filters__search title-search__control"
+       data-controller="title-search" data-title-search-url-value="<%= helpers.title_searches_path %>"
+       data-action="keydown->title-search#navigate focusin->title-search#open focusout->title-search#closeOnBlur turbo:frame-load->title-search#loaded">
+    <%= form.label :q, "Search titles", for: "title-filters-q", class: "visually-hidden" %>
+    <%= form.search_field :q, id: "title-filters-q", value: filters[:q], placeholder: "Search by name, publisher, developer or genre",
+          autocomplete: "off", spellcheck: false,
+          aria: { controls: "title_search_results", describedby: "title-filters-q-hint" },
+          data: { title_search_target: "input", action: "input->title-search#search input->autosubmit#submitWhenCleared" } %>
+    <%= helpers.turbo_frame_tag "title_search_results", target: "_top", class: "title-search__results", data: { title_search_target: "results" } %>
+    <p id="title-filters-q-hint" class="visually-hidden">Matching titles appear as you type. Use the down arrow to move into them, or press Enter to filter the shelves.</p>
   </div>
 
   <div class="title-filters__selects">

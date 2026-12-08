@@ -1,0 +1,27 @@
+<%= turbo_frame_tag "title_search_results", target: "_top" do %>
+  <% if @query.present? %>
+    <div class="title-search__panel">
+      <% if @titles.any? %>
+        <ul class="title-search__list" aria-label="Titles matching “<%= @query %>”">
+          <% @titles.each do |title| %>
+            <li>
+              <%= link_to title, class: "title-search__result" do %>
+                <%= render BoxCoverComponent.new(title: title) %>
+                <span class="title-search__name"><%= title.name %></span>
+                <span class="title-search__meta"><%= [ title.release_year, title.platform.presence ].compact.join(" · ") %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="title-search__footer">
+          <%= link_to titles_path(@filters) do %>
+            <%= @total > @titles.size ? "See all #{number_with_delimiter(@total)} matches" : "Show them on the shelves" %>
+          <% end %>
+        </p>
+      <% else %>
+        <p class="title-search__empty">No titles match “<%= @query %>”<%= " with those filters" if @filters.except("q", "sort").any? %>.</p>
+      <% end %>
+      <p class="visually-hidden" role="status"><%= pluralize(@total, "title") %> found.</p>
+    </div>
+  <% end %>
+<% end %>

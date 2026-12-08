@@ -15,6 +15,8 @@ Rails.application.routes.draw do
   end
   # A title's page lives at /titles/2/caesar-iii. The slug is only for people reading the link:
   # titles are found by id, and TitlesController#show redirects any other slug to this one.
+  # The title index's search box asks /title_searches for the titles to suggest as you type.
+  resources :title_searches, only: :index
   get "titles/:id(/:slug)", to: "titles#show", as: :title
   resolve("Title") { |title, options| route_for(:title, title, slug: title.slug, **options) }
   # The collectors directory (index) is hidden for now; add :index back to restore it.
