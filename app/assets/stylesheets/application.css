@@ -373,6 +373,14 @@ label, legend {
 .form .checkbox input { width: auto; }
 
 /* Deleting something for good: an account on the account page or in the admin. */
+.account-export { margin-top: 3rem; }
+.account-export__list { display: grid; gap: 0.75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.account-export__list li { display: grid; grid-template-columns: 13rem 1fr; align-items: center; gap: 0.35rem 1rem; }
+.account-export__list .button { box-sizing: border-box; width: 100%; justify-content: center; text-align: center; }
+@media (max-width: 600px) { .account-export__list li { grid-template-columns: 1fr; } .account-export__list .button { width: auto; justify-self: start; min-width: 12rem; } }
+.account-export__list .field__hint { margin: 0; }
+.collection-export { margin-top: 1.5rem; text-align: right; }
+
 .danger-zone { margin-top: 3rem; padding: 1.25rem; border: 1px solid rgb(255 138 115 / 0.4); border-radius: var(--radius); background: rgb(255 138 115 / 0.04); }
 .danger-zone h2 { margin-top: 0; color: var(--ember-400); }
 
