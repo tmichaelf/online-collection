@@ -54,6 +54,7 @@ ActiveAdmin.register Title do
       item "Edit", edit_admin_title_path(title)
       item "Refresh", admin_title_metadata_refresh_path(title), title: "Refresh metadata"
       item "Find on PriceCharting", admin_title_pricecharting_link_path(title) if need == "pricecharting"
+      item "Prices", admin_title_price_refresh_path(title), method: :post, title: "Refresh prices" if PriceGuide.sources.any?
       item "View", title_path(title)
       item "Delete", admin_title_path(title), method: :delete, data: { confirm: "Delete #{title.name} and all its photos?" }
     end
