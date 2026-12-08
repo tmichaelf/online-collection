@@ -19,11 +19,19 @@ module Title::Related
       break related if related.size >= limit
       next if self[attribute].blank?
 
-      among.where(attribute => self[attribute]).where.not(id: [ *shown_elsewhere, *related.keys.map(&:id) ])
+      among.merge(sharing(attribute)).where.not(id: [ *shown_elsewhere, *related.keys.map(&:id) ])
         .order(Arel.sql("release_year IS NULL"), :release_year, :name)
         .limit(limit - related.size)
         .with_attached_front_image
         .each { |title| related[title] = reason }
     end.to_a
   end
+
+  private
+    # Titles with the same series, or crediting any of this title's developers or publishers.
+    def sharing(attribute)
+      return Title.where(attribute => self[attribute]) if attribute == :series
+
+      self.class.company_names(self[attribute]).map { |company| Title.crediting(attribute, company) }.reduce(:or)
+    end
 end

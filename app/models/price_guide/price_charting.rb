@@ -40,11 +40,31 @@ module PriceGuide::PriceCharting
       end
     end
 
-    # PC games that might be the title, closest first. Searches the name as printed on the box,
-    # then its core name without packaging words (GameMetadata::SearchTerms) if that finds none.
-    def candidates(title)
-      found = GameMetadata::SearchTerms.for(title.name).lazy.map { |term| search(term) }.find(&:any?).to_a
+    # PC games that might be the title, closest first. Searches +query+ when given (from the Find
+    # on PriceCharting page); otherwise the name as printed on the box, then its core name without
+    # packaging words (GameMetadata::SearchTerms) if that finds none.
+    def candidates(title, query: nil)
+      terms = query.present? ? [ query.squish ] : GameMetadata::SearchTerms.for(title.name)
+      found = terms.lazy.map { |term| search(term) }.find(&:any?).to_a
       found.uniq(&:id).sort_by.with_index { |product, index| [ -score(title, product), index ] }
+    end
+
+    # Searches worth offering for +title+ on the Find on PriceCharting page: the name on the box,
+    # its core name, and the core name with the edition.
+    def suggested_queries(title)
+      core = GameMetadata::SearchTerms.new(title.name).core
+      [ title.name, core, ("#{core || title.name} #{title.edition}" if title.edition.present?) ].compact_blank.uniq { |query| query.downcase }
+    end
+
+    # How alike +product+'s name is to the title's, from 0 to 100.
+    def match_percent(title, product)
+      (PriceGuide::Names.similarity(title.name, product.name) * 100).round
+    end
+
+    # The closest candidate when it is close enough to link without asking.
+    def best_match(title, candidates)
+      best = candidates.first
+      best if best && PriceGuide::Names.similarity(title.name, best.name) >= PriceGuide::Names::MATCH
     end
 
     # How well +product+ fits +title+: name similarity, nudged towards the edition on the box.
@@ -67,8 +87,7 @@ module PriceGuide::PriceCharting
     def product_for(title, candidates: nil)
       return Product.new(id: title.pricecharting_id, name: title.name) if title.pricecharting_id
 
-      best = (candidates || self.candidates(title)).first
-      best if best && PriceGuide::Names.similarity(title.name, best.name) >= PriceGuide::Names::MATCH
+      best_match(title, candidates || self.candidates(title))
     end
 
     # The guide values for +title+, linking it to its PriceCharting product the first time one
@@ -80,17 +99,26 @@ module PriceGuide::PriceCharting
     end
 
     def quotes(product)
-      data = PriceGuide::Scrappa.get("/pricecharting/product", id: product.id)
-      prices = data.dig("product", "prices").to_h
-
-      prices.filter_map do |key, price|
-        condition = CONDITIONS[key.to_s.downcase.delete("-_")]
-        amount = price.is_a?(Hash) ? price["amount"] : price
-        next unless condition && amount.to_f.positive?
-
-        currency = price.is_a?(Hash) ? price["currency"].presence || "USD" : "USD"
-        PriceGuide::Quote.new(condition:, amount_cents: (BigDecimal(amount.to_s) * 100).round, currency:, url: product.url)
-      end.uniq(&:condition)
+      details(product).last
     end
+
+    # The product as PriceCharting names it now, and its values: [ product, quotes ].
+    def details(product)
+      data = PriceGuide::Scrappa.get("/pricecharting/product", id: product.id)
+      named = product.with(name: data.dig("product", "name").presence || product.name.presence || product.id.split("/").last.tr("-", " ").titleize)
+      [ named, quotes_from(product, data.dig("product", "prices").to_h) ]
+    end
+
+    private
+      def quotes_from(product, prices)
+        prices.filter_map do |key, price|
+          condition = CONDITIONS[key.to_s.downcase.delete("-_")]
+          amount = price.is_a?(Hash) ? price["amount"] : price
+          next unless condition && amount.to_f.positive?
+
+          currency = price.is_a?(Hash) ? price["currency"].presence || "USD" : "USD"
+          PriceGuide::Quote.new(condition:, amount_cents: (BigDecimal(amount.to_s) * 100).round, currency:, url: product.url)
+        end.uniq(&:condition)
+      end
   end
 end

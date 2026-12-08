@@ -14,8 +14,8 @@ class TitleFactsComponent < ApplicationComponent
 
     def facts
       {
-        "Publisher" => filter_link(title.publisher, publisher: title.publisher),
-        "Developer" => title.developer,
+        "Publisher".pluralize(title.publishers.size.clamp(1, 2)) => publisher_links,
+        "Developer".pluralize(title.developers.size.clamp(1, 2)) => title.developers.join(", ").presence,
         "Released" => released,
         "Series" => title.series,
         "Genre" => filter_link(title.genre, genre: title.genre),
@@ -40,6 +40,12 @@ class TitleFactsComponent < ApplicationComponent
       elsif title.release_year
         filter_link(title.release_year, decade: title.release_year / 10 * 10)
       end
+    end
+
+    # Each publisher links to the archive filtered by it.
+    def publisher_links
+      links = title.publishers.map { |publisher| filter_link(publisher, publisher:) }
+      safe_join(links, ", ") if links.any?
     end
 
     def filter_link(text, **filter)

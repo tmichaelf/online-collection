@@ -7,6 +7,7 @@ module GameMetadata
   class NotFound < Error; end
 
   CACHE_TTL = 12.hours
+  CACHE_VERSION = 2 # bump when GameMetadata::Game gains fields, so cached matches are fetched again
   MAX_MATCHES = 15
   ENOUGH_MATCHES = 5
 
@@ -36,6 +37,17 @@ module GameMetadata
       distinct(matches).first(MAX_MATCHES)
     end
 
+    # IGDB's games for +query+ that have a box cover, for pages that show covers beside other
+    # sources' results (Find on PriceCharting). Empty without IGDB keys, or when IGDB doesn't answer.
+    def covers(query)
+      return [] unless Igdb.available? && query.to_s.squish.length >= 2
+
+      cached(Igdb, :search, query.squish.downcase) { Igdb.search(query.squish) }.select(&:cover_url)
+    rescue Error => error
+      Rails.logger.warn("[GameMetadata] IGDB cover search failed: #{error.message}")
+      []
+    end
+
     # Full details for a match id such as "igdb-1234" or "wikidata-Q1023316".
     def find(id)
       key, source_id = id.to_s.split("-", 2)
@@ -59,7 +71,7 @@ module GameMetadata
       end
 
       def cached(source, *key, &)
-        Rails.cache.fetch([ "game_metadata", source.key, *key ], expires_in: CACHE_TTL, &)
+        Rails.cache.fetch([ "game_metadata", CACHE_VERSION, source.key, *key ], expires_in: CACHE_TTL, &)
       end
   end
 end

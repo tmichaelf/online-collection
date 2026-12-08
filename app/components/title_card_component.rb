@@ -24,6 +24,6 @@ class TitleCardComponent < ApplicationComponent
     end
 
     def byline
-      [ title.publisher, title.release_year ].compact_blank.join(" · ")
+      [ title.publishers.first, title.release_year ].compact_blank.join(" · ")
     end
 end
