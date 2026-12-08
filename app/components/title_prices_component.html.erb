@@ -1,0 +1,46 @@
+<div class="title-prices">
+  <ul class="title-prices__cards" role="list">
+    <% cards.each do |card| %>
+      <li class="price-card<%= " price-card--copy" if copy?(card) %>">
+        <div class="price-card__header">
+          <h3 class="price-card__condition"><%= card.label %></h3>
+          <% if copy?(card) %><span class="price-card__copy">Your copy</span><% end %>
+        </div>
+
+        <p class="price-card__typical"><%= headline(card) %></p>
+        <p class="price-card__range"><%= range_note(card) %></p>
+
+        <% if card.spread? %>
+          <div class="price-card__scale" aria-hidden="true">
+            <% card.prices.each do |price| %>
+              <span class="price-card__mark price-card__mark--<%= price.source %>" style="--at: <%= card.position(price.amount_cents) %>%" title="<%= price.source_label %> <%= money(price.amount_cents) %>"></span>
+            <% end %>
+            <% if card.prices.size > 2 %><span class="price-card__typical-mark" style="--at: <%= card.position(card.typical) %>%"></span><% end %>
+          </div>
+        <% end %>
+
+        <dl class="price-card__sources">
+          <% card.prices.each do |price| %>
+            <div class="price-card__source">
+              <dt>
+                <span class="price-card__swatch price-card__swatch--<%= price.source %>" aria-hidden="true"></span>
+                <span class="price-card__name">
+                  <%= price.url ? link_to(price.source_label, price.url, rel: "noopener external", target: "_blank") : price.source_label %>
+                  <span class="price-card__basis"><%= basis(price) %></span>
+                </span>
+              </dt>
+              <dd><%= money(price.amount_cents) %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </li>
+    <% end %>
+  </ul>
+
+  <p class="title-prices__footnote">
+    <% sources.each do |source, url, checked_at| %>
+      <span class="title-prices__checked"><%= TitlePrice.source_label(source) %> checked <%= checked(checked_at) %></span>
+    <% end %>
+    <span class="title-prices__note">US dollars. A guide to what copies sell for, not an offer.</span>
+  </p>
+</div>

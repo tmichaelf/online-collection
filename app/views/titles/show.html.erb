@@ -12,7 +12,7 @@
 <%
   admin_notes = AdminNotesComponent.new(title: @title, user: current_user)
   collector_notes = CollectorNotesComponent.new(title: @title)
-  prices = TitlePricesComponent.new(title: @title)
+  prices = TitlePricesComponent.new(title: @title, copy_condition: @collection_item&.condition)
   scan_record = ScanRecordComponent.new(title: @title)
   holdings = TitleHoldingsComponent.new(title: @title)
   wants = TitleWantsComponent.new(title: @title)
