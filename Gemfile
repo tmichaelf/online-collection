@@ -78,3 +78,6 @@ gem "devise", "~> 5.0"
 # Sign in with Steam (OpenID 2.0). The CSRF gem makes OmniAuth's request phase POST-only with Rails' token.
 gem "omniauth-steam", "~> 1.0"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
+
+# Collection exports (CollectionExport). No longer a default gem since Ruby 3.4.
+gem "csv", "~> 3.3"

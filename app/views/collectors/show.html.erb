@@ -9,6 +9,10 @@
   <% end %>
 </div>
 
+<% if current_user == @collector && @collection_items.any? %>
+  <p class="collection-export"><%= link_to "Download as CSV", export_path("titles", format: :csv), class: "button-link", download: "" %></p>
+<% end %>
+
 <% if @collection_items.empty? %>
   <p class="empty">Nothing in this collection yet.</p>
 <% end %>

@@ -50,6 +50,29 @@
 </section>
 <% end %>
 
+<section class="account-export" id="export">
+  <h2>Export your collection</h2>
+  <p>Download what you keep as CSV files, to keep a copy or open in a spreadsheet.</p>
+  <ul class="account-export__list">
+    <li>
+      <%= link_to "Big box games", export_path("titles", format: :csv), class: "button", download: "" %>
+      <span class="field__hint"><%= pluralize resource.collection_items.count, "title" %>, with condition, your notes and market value</span>
+    </li>
+    <li>
+      <%= link_to "Computers", export_path("computers", format: :csv), class: "button button--ghost", download: "" %>
+      <span class="field__hint"><%= pluralize resource.computers.count, "computer" %>, with their spec sheets</span>
+    </li>
+    <li>
+      <%= link_to "Magazines", export_path("magazines", format: :csv), class: "button button--ghost", download: "" %>
+      <span class="field__hint"><%= pluralize resource.history_time_copies.count, "History Time issue" %></span>
+    </li>
+    <li>
+      <%= link_to "Wantlist", export_path("wantlist", format: :csv), class: "button button--ghost", download: "" %>
+      <span class="field__hint"><%= pluralize resource.wants.count, "title" %> you're looking for</span>
+    </li>
+  </ul>
+</section>
+
 <section class="danger-zone">
   <h2>Delete account</h2>
   <p>This deletes your account and your collection of <%= pluralize resource.collection_items.count, "title" %>, with your notes. Titles stay in the archive.</p>

@@ -17,6 +17,10 @@ Rails.application.routes.draw do
   # titles are found by id, and TitlesController#show redirects any other slug to this one.
   get "titles/:id(/:slug)", to: "titles#show", as: :title
   resolve("Title") { |title, options| route_for(:title, title, slug: title.slug, **options) }
+  # The signed-in collector's own collection as CSV files to download: /exports/titles.csv for their
+  # big box games, and computers, magazines and wantlist the same way.
+  # The kinds match CollectionExport::KINDS.
+  resources :exports, only: :show, constraints: { id: /titles|computers|magazines|wantlist/, format: "csv" }
   # The collectors directory (index) is hidden for now; add :index back to restore it.
   # Each collector's wantlist is public like their collection: /collectors/:username/wantlist.
   # So are the computers they own: /collectors/:username/computers and /collectors/:username/computers/3,

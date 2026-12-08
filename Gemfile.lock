@@ -531,6 +531,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   capybara
+  csv (~> 3.3)
   debug
   devise (~> 5.0)
   factory_bot_rails
