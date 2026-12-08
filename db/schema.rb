@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_010001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -141,6 +141,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_020000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "title_prices", force: :cascade do |t|
+    t.bigint "title_id", null: false
+    t.string "source", null: false
+    t.string "condition", null: false
+    t.integer "amount_cents", null: false
+    t.string "currency", default: "USD", null: false
+    t.string "url"
+    t.integer "sample_size"
+    t.datetime "checked_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["title_id", "source", "condition"], name: "index_title_prices_on_title_id_and_source_and_condition", unique: true
+    t.index ["title_id"], name: "index_title_prices_on_title_id"
+  end
+
   create_table "titles", force: :cascade do |t|
     t.string "name", null: false
     t.string "publisher"
@@ -177,6 +192,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_020000) do
     t.integer "critic_review_count"
     t.integer "steam_app_id"
     t.bigint "base_title_id"
+    t.string "pricecharting_id"
     t.index ["base_title_id"], name: "index_titles_on_base_title_id"
     t.index ["genre"], name: "index_titles_on_genre"
     t.index ["name"], name: "index_titles_on_name"
@@ -223,6 +239,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_020000) do
   add_foreign_key "history_time_copies", "history_time_issues", column: "issue_id"
   add_foreign_key "history_time_copies", "users"
   add_foreign_key "history_time_issues", "history_time_publications", column: "publication_id"
+  add_foreign_key "title_prices", "titles"
   add_foreign_key "titles", "titles", column: "base_title_id", on_delete: :nullify
   add_foreign_key "wants", "titles"
   add_foreign_key "wants", "users"

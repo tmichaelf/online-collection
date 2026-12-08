@@ -9,6 +9,7 @@
       [ "title-about", "About the game" ],
       [ "title-this-copy", "This copy" ],
       [ "title-references", "References" ],
+      [ "title-market-value", "Market value" ],
       [ "bulk-face-upload-heading", "Add photos in bulk" ],
       [ "title-box-photos", "Box photos" ],
       [ "title-side-cover", "Opening cover" ],
@@ -191,6 +192,33 @@
       <%= form.text_field :steam_app_id, value: title.steam_url, placeholder: "https://store.steampowered.com/app/…" %>
       <p class="field__hint">Paste the store link or just the app number. Leave blank if the game isn't sold on Steam. <%= link_to "Find on Steam", admin_title_steam_link_path(title) if title.persisted? %></p>
     </div>
+    <div class="field field--wide">
+      <%= form.label :pricecharting_id, "PriceCharting page" %>
+      <%= form.text_field :pricecharting_id, value: title.pricecharting_url, placeholder: "https://www.pricecharting.com/game/pc-games/…" %>
+      <p class="field__hint">Filled in by the first price refresh that finds a single PC game with this name. Paste the link yourself when it can't tell.</p>
+    </div>
+  </fieldset>
+
+  <fieldset class="title-form__details" id="title-market-value">
+    <legend>Market value</legend>
+    <p class="field__hint">Your own estimate of what a copy sells for, in US dollars, with a link to where it came from such as a sold listing. Leave a condition blank to skip it, or clear one to remove it. Values from price guides are filled in by <code>bin/rails titles:refresh_prices</code>.</p>
+
+    <%= form.fields_for :prices, title.manual_prices_for_form do |price_form| %>
+      <div class="field title-form__price">
+        <%= price_form.hidden_field :condition %>
+        <%= price_form.label :amount, "#{price_form.object.condition_label} ($)" %>
+        <%= price_form.text_field :amount, value: (price_form.object.amount && format("%.2f", price_form.object.amount)), inputmode: "decimal", placeholder: "Amount, such as 45" %>
+        <%= price_form.label :url, "Source link for #{price_form.object.condition_label.downcase}", class: "visually-hidden" %>
+        <%= price_form.url_field :url, placeholder: "Source link (optional)" %>
+      </div>
+    <% end %>
+
+    <% if (fetched = title.prices.reject(&:manual?).select(&:persisted?)).any? %>
+      <p class="field__hint">
+        From price guides:
+        <%= fetched.map { |price| "#{price.source_label} #{price.condition_label.downcase} #{number_to_currency(price.amount)}" }.to_sentence %>.
+      </p>
+    <% end %>
   </fieldset>
 
   <%= render Admin::BulkFaceUploadComponent.new %>
