@@ -15,7 +15,10 @@ class Admin::PricechartingResultsComponent < ApplicationComponent
 
   attr_reader :title, :query, :candidates
 
-  def failed? = @failed
+  def failed? = @failed.present?
+
+  # Scrappa's reason, when it gave one.
+  def failure_reason = (@failed if @failed.is_a?(String))
 
   def best
     @best ||= PriceGuide::PriceCharting.best_match(title, candidates)

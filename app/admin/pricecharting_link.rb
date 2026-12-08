@@ -25,7 +25,7 @@ ActiveAdmin.register_page "PriceCharting Link" do
     rescue PriceGuide::Error => error
       Rails.logger.warn("[PriceChartingLink] #{@title.name}: #{error.message}")
       @candidates = []
-      @failed = true
+      @failed = error.message
     end
 
     def create

@@ -89,9 +89,21 @@ RSpec.describe "Admin Find on PriceCharting", type: :request do
     get admin_title_pricecharting_search_path(title, q: "u"), headers: { "Turbo-Frame" => "pricecharting_results" }
     expect(response.body).to include("Type at least two letters")
 
-    stub_request(:get, %r{scrappa\.co/api/pricecharting/search}).to_return(status: 500)
+    stub_request(:get, %r{scrappa\.co/api/pricecharting/search}).to_return_json(status: 503,
+      body: { success: false, error: { code: "PARSER_DRIFT", message: "The PriceCharting response could not be read.", retryable: false } })
+    stub_request(:get, %r{scrappa\.co/api/pricecharting/product}).to_return(status: 404)
     get admin_title_pricecharting_search_path(title, q: "ultima"), headers: { "Turbo-Frame" => "pricecharting_results" }
-    expect(response.body).to include("Couldn't reach PriceCharting just now")
+    expect(response.body).to include("Couldn't search PriceCharting just now", "The PriceCharting response could not be read. (PARSER_DRIFT)")
+  end
+
+  it "finds the game's page by name when PriceCharting's search fails" do
+    stub_request(:get, %r{scrappa\.co/api/pricecharting/search}).to_return_json(status: 503, body: { success: false, error: { code: "PARSER_DRIFT" } })
+    stub_request(:get, %r{scrappa\.co/api/pricecharting/product}).to_return(status: 404)
+    stub_scrappa("/pricecharting/product", { product: { name: "Caesar III", prices: { cib: { amount: 30 } } } }, query: { "id" => "pc-games/caesar-iii" })
+
+    get admin_title_pricecharting_search_path(title, q: "Caesar III"), headers: { "Turbo-Frame" => "pricecharting_results" }
+
+    expect(response.body).to include("1 PC game for “Caesar III”", "Caesar III", "pricecharting.com/game/pc-games/caesar-iii")
   end
 
   it "previews a game's prices, and names the linked game" do

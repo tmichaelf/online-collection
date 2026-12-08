@@ -92,6 +92,28 @@ RSpec.describe PriceGuide::PriceCharting do
     expect(described_class.match_percent(title, named)).to be_between(0, 100)
   end
 
+  context "when Scrappa's search can't read PriceCharting" do
+    before do
+      stub_request(:get, %r{scrappa\.co/api/pricecharting/search}).to_return_json(status: 503, body: { success: false, error: { code: "PARSER_DRIFT" } })
+      stub_request(:get, %r{scrappa\.co/api/pricecharting/product}).to_return(status: 404)
+    end
+
+    it "looks up the game's page by its name instead, with and without The" do
+      caesar = create(:title, name: "Caesar III")
+      stub_scrappa("/pricecharting/product", { product: { name: "Caesar III", prices: { cib: { amount: 30 } } } }, query: { "id" => "pc-games/caesar-iii" })
+      expect(described_class.quotes_for(caesar).map(&:amount_cents)).to eq([ 3000 ])
+      expect(caesar.reload.pricecharting_id).to eq("pc-games/caesar-iii")
+
+      oblivion = create(:title, name: "The Elder Scrolls IV: Oblivion")
+      stub_scrappa("/pricecharting/product", { product: { prices: { used: { amount: 8 } } } }, query: { "id" => "pc-games/elder-scrolls-iv-oblivion" })
+      expect(described_class.candidates(oblivion).map(&:id)).to eq([ "pc-games/elder-scrolls-iv-oblivion" ])
+    end
+
+    it "passes on the search's error when no page has the name either" do
+      expect { described_class.candidates(title) }.to raise_error(PriceGuide::Error, /PARSER_DRIFT/)
+    end
+  end
+
   it "says when Scrappa refuses" do
     stub_request(:get, %r{scrappa\.co/api/pricecharting/search}).to_return(status: 401)
     expect { described_class.quotes_for(title) }.to raise_error(PriceGuide::Error)

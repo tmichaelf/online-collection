@@ -10,6 +10,7 @@ module PriceGuide::PriceCharting
   WEBSITE = "https://www.pricecharting.com/game/"
   PC_GAMES = "pc-games/"
   RESULTS_PER_SEARCH = 50
+  MAX_GUESSES = 3
 
   # PriceCharting's condition names, and the TitlePrice condition each is.
   CONDITIONS = {
@@ -43,10 +44,31 @@ module PriceGuide::PriceCharting
     # PC games that might be the title, closest first. Searches +query+ when given (from the Find
     # on PriceCharting page); otherwise the name as printed on the box, then its core name without
     # packaging words (GameMetadata::SearchTerms) if that finds none.
+    #
+    # Scrappa's search sometimes can't read PriceCharting's results for a name while its product
+    # lookups still work, so when the search fails, the pages PriceCharting would have for those
+    # names are tried directly (see guesses). The search's error is raised only when no page is
+    # found either, or at once when Scrappa refused the key.
     def candidates(title, query: nil)
       terms = query.present? ? [ query.squish ] : GameMetadata::SearchTerms.for(title.name)
-      found = terms.lazy.map { |term| search(term) }.find(&:any?).to_a
+      found = begin
+        terms.lazy.map { |term| search(term) }.find(&:any?).to_a
+      rescue PriceGuide::Unauthorized
+        raise
+      rescue PriceGuide::Error => error
+        Rails.logger.warn("[PriceCharting] search for #{terms.first.inspect} failed, trying its page by name: #{error.message}")
+        guesses(terms).presence || raise(error)
+      end
+
       found.uniq(&:id).sort_by.with_index { |product, index| [ -score(title, product), index ] }
+    end
+
+    # PriceCharting names a game's page after it ("Ultima VII: The Black Gate" is
+    # pc-games/ultima-vii-the-black-gate), so these are the pages that exist among those for
+    # +terms+, with and without a leading "The". Each page tried spends a Scrappa credit.
+    def guesses(terms)
+      slugs = terms.flat_map { |term| [ term.parameterize, term.parameterize.delete_prefix("the-") ] }.compact_blank.uniq.first(MAX_GUESSES)
+      slugs.filter_map { |slug| page("#{PC_GAMES}#{slug}") }
     end
 
     # Searches worth offering for +title+ on the Find on PriceCharting page: the name on the box,
@@ -110,6 +132,17 @@ module PriceGuide::PriceCharting
     end
 
     private
+      # The game at +id+ when PriceCharting has a page for it: one Scrappa names or prices.
+      def page(id)
+        data = PriceGuide::Scrappa.get("/pricecharting/product", id:)
+        product = data.is_a?(Hash) ? data["product"] : nil
+        return unless product.is_a?(Hash) && (product["name"].present? || quotes_from(Product.new(id:, name: nil), product["prices"].to_h).any?)
+
+        Product.new(id:, name: product["name"].presence || id.delete_prefix(PC_GAMES).tr("-", " ").titleize)
+      rescue PriceGuide::Error
+        nil
+      end
+
       def quotes_from(product, prices)
         prices.filter_map do |key, price|
           condition = CONDITIONS[key.to_s.downcase.delete("-_")]

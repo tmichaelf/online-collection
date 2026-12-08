@@ -15,7 +15,7 @@ class Admin::Titles::PricechartingSearchesController < Admin::BaseController
     render_results candidates
   rescue PriceGuide::Error => error
     Rails.logger.warn("[PriceChartingSearch] #{@query}: #{error.message}")
-    render_results [], failed: true
+    render_results [], failed: error.message
   end
 
   private

@@ -22,12 +22,13 @@ class Title::PriceRefresh
     end
   end
 
-  attr_reader :title, :results
+  attr_reader :title, :results, :errors
 
   def initialize(title, sources: PriceGuide.sources)
     @title = title
     @sources = sources
     @results = {}
+    @errors = {}
   end
 
   # Asks each source, keeping each one's earlier prices when it fails. Returns true when any
@@ -44,6 +45,7 @@ class Title::PriceRefresh
     rescue PriceGuide::Error => error
       Rails.logger.warn("[PriceRefresh] #{title.name} from #{source.name}: #{error.message}")
       @results[source.name] = :failed
+      @errors[source.name] = error.message
     end
 
     title.prices.reset
@@ -52,7 +54,10 @@ class Title::PriceRefresh
 
   # "PriceCharting: prices updated and Mercari sales: no recent prices for this game".
   def summary
-    results.map { |source, result| "#{TitlePrice.source_label(source)}: #{RESULT_MESSAGES.fetch(result)}" }.to_sentence
+    results.map do |source, result|
+      reason = " (#{errors[source]})" if errors[source]
+      "#{TitlePrice.source_label(source)}: #{RESULT_MESSAGES.fetch(result)}#{reason}"
+    end.to_sentence
   end
 
   # Whether PriceCharting found no game close enough, so the admin should pick one.
