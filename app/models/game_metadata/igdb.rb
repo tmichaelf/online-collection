@@ -16,8 +16,11 @@ module GameMetadata::Igdb
   # no platforms listed at all, so those are kept too.
   PLATFORM_IDS = [ 13, 6, 14, 3, 16, 15, 63 ].freeze
 
-  SEARCH_FIELDS = "name, first_release_date, platforms.name, involved_companies.company.name, involved_companies.publisher"
-  DETAIL_FIELDS = "name, summary, url, first_release_date, genres.name, platforms.name, collections.name, franchises.name, " \
+  # Box covers are served from IGDB's image CDN by image id; cover_small_2x is 180x256, sharp at thumbnail size.
+  COVER_URL = "https://images.igdb.com/igdb/image/upload/t_cover_small_2x/%s.jpg"
+
+  SEARCH_FIELDS = "name, cover.image_id, first_release_date, platforms.name, involved_companies.company.name, involved_companies.publisher, involved_companies.developer"
+  DETAIL_FIELDS = "name, cover.image_id, summary, url, first_release_date, genres.name, platforms.name, collections.name, franchises.name, " \
     "websites.url, involved_companies.company.name, involved_companies.developer, involved_companies.publisher, " \
     "storyline, alternative_names.name, themes.name, game_modes.name, player_perspectives.name, game_engines.name, " \
     "aggregated_rating, aggregated_rating_count"
@@ -63,8 +66,8 @@ module GameMetadata::Igdb
     private
       def details(game)
         build game,
-          publisher: companies(game, "publisher").first,
-          developer: companies(game, "developer").first,
+          publisher: companies(game, "publisher").join(Title::Companies::SEPARATOR).presence,
+          developer: companies(game, "developer").join(Title::Companies::SEPARATOR).presence,
           genre: game.fetch("genres", []).first&.fetch("name")&.sub(/\s*\(.*\)\z/, ""),
           platform: GameMetadata::Platforms.pick(platform_names(game)),
           description: game["summary"],
@@ -115,7 +118,13 @@ module GameMetadata::Igdb
       end
 
       def build(game, **details)
-        GameMetadata::Game.new(id: "#{key}-#{game.fetch("id")}", source: label, name: game.fetch("name"), release_year: release_year(game), **details)
+        GameMetadata::Game.new(id: "#{key}-#{game.fetch("id")}", source: label, name: game.fetch("name"), release_year: release_year(game),
+          cover_url: cover_url(game), **details)
+      end
+
+      def cover_url(game)
+        image_id = game.dig("cover", "image_id").to_s
+        format(COVER_URL, image_id) if image_id.match?(/\A\w+\z/)
       end
 
       def release_year(game)
@@ -123,7 +132,7 @@ module GameMetadata::Igdb
       end
 
       def companies(game, role)
-        game.fetch("involved_companies", []).select { |credit| credit[role] }.filter_map { |credit| credit.dig("company", "name") }
+        game.fetch("involved_companies", []).select { |credit| credit[role] }.filter_map { |credit| credit.dig("company", "name")&.squish }.uniq
       end
 
       def names(game, field)
@@ -138,8 +147,14 @@ module GameMetadata::Igdb
         game.fetch("platforms", []).filter_map { |platform| platform["name"] }
       end
 
+      # "Published by LucasArts · Developed by LucasArts · MS-DOS", naming every credited company.
       def hint_for(game)
-        [ companies(game, "publisher").first, GameMetadata::Platforms.pick(platform_names(game)) ].compact.join(" · ").presence
+        publishers, developers = companies(game, "publisher"), companies(game, "developer")
+        [
+          ("Published by #{publishers.to_sentence}" if publishers.any?),
+          ("Developed by #{developers.to_sentence}" if developers.any?),
+          GameMetadata::Platforms.pick(platform_names(game))
+        ].compact.join(" · ").presence
       end
   end
 end

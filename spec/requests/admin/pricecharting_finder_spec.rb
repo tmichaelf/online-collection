@@ -34,6 +34,42 @@ RSpec.describe "Admin Find on PriceCharting", type: :request do
     expect(best.at_css("a.pc-result__preview-link")["href"]).to eq(admin_title_pricecharting_preview_path(title, id: "pc-games/ultima-vii-the-black-gate-big-box"))
   end
 
+  it "shows IGDB box covers beside games IGDB knows, once IGDB keys are set" do
+    stub_scrappa("/pricecharting/search", { items: [
+      product("ultima-vii-the-black-gate-big-box", "Ultima VII: The Black Gate [Big Box]"),
+      product("ultima-underworld", "Ultima Underworld: The Stygian Abyss")
+    ] })
+
+    get admin_title_pricecharting_link_path(title)
+    expect(response.body).not_to include("pc-result__cover")
+
+    with_igdb_keys
+    stub_igdb_token
+    stub_igdb_games body_including: "search", games: [
+      { id: 1, name: "Ultima VII: The Black Gate", cover: { image_id: "co2u7" } },
+      { id: 2, name: "Ultima VII: Part Two - Serpent Isle", cover: { image_id: "co2u8" } }
+    ]
+
+    get admin_title_pricecharting_link_path(title)
+
+    page = Nokogiri::HTML(response.body)
+    expect(page.css(".pc-result__cover").size).to eq(2)
+    expect(page.at_css(".pc-result--best .pc-result__cover img")["src"]).to eq("https://images.igdb.com/igdb/image/upload/t_cover_small_2x/co2u7.jpg")
+    expect(page.css(".pc-result__cover img").size).to eq(1)
+  end
+
+  it "still lists the games when IGDB doesn't answer" do
+    stub_scrappa("/pricecharting/search", { items: [ product("ultima-vii-the-black-gate", "Ultima VII: The Black Gate") ] })
+    with_igdb_keys
+    stub_igdb_token
+    stub_request(:post, "#{GameMetadata::Igdb::API_URL}/games").to_timeout
+
+    get admin_title_pricecharting_link_path(title)
+
+    expect(response.body).to include("Ultima VII: The Black Gate")
+    expect(response.body).not_to include("pc-result__cover")
+  end
+
   it "searches as you type into the results frame, and back on the page without the frame" do
     stub_scrappa("/pricecharting/search", { items: [ product("ultima-vii-the-forge-of-virtue", "Ultima VII: The Forge of Virtue") ] }, query: hash_including("query" => "forge of virtue"))
 

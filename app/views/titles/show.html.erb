@@ -51,7 +51,7 @@
       </div>
     </div>
     <h1><%= @title.name %></h1>
-    <% if (byline = [ @title.developer.presence && "by #{@title.developer}", @title.release_year, @title.platform ].compact_blank).any? %>
+    <% if (byline = [ @title.developers.any? && "by #{@title.developers.to_sentence}", @title.release_year, @title.platform ].compact_blank).any? %>
       <p class="title-detail__byline"><%= byline.join(" · ") %></p>
     <% end %>
     <% if @title.base_title %>

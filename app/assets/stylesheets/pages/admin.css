@@ -109,6 +109,8 @@
 .pc-result--best { border-color: var(--holo-300); box-shadow: 0 0 18px -8px var(--holo-glow); }
 .pc-result--linked { border-color: var(--color-border-bronze); }
 .pc-result__main { display: grid; gap: 0.4rem; flex: 1 1 22rem; min-width: 0; }
+.pc-result__cover { flex: 0 0 60px; width: 60px; height: 85px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 2px; background: var(--stone-850); }
+.pc-result__cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pc-result__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.5rem; }
 .pc-result__link { font-weight: 600; }
 .pc-result__variant { padding: 0.05rem 0.45rem; border: 1px solid var(--color-border); border-radius: 2px; font-size: 0.75rem; color: var(--color-muted); }

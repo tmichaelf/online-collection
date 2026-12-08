@@ -30,7 +30,7 @@ module Title::Searchable
         .reorder(Arel.sql(sanitize_sql_array([ "titles.name ILIKE ? DESC", "#{sanitize_sql_like(query)}%" ])), :name)
     }
 
-    scope :published_by, ->(publisher) { publisher.present? ? where(publisher: publisher) : all }
+    scope :published_by, ->(publisher) { publisher.present? ? crediting(:publisher, publisher) : all }
     scope :in_genre, ->(genre) { genre.present? ? where(genre: genre) : all }
     scope :on_platform, ->(platform) { platform.present? ? where(platform: platform) : all }
     scope :released_in_decade, ->(decade) {
@@ -68,7 +68,7 @@ module Title::Searchable
 
     def filter_options
       {
-        publishers: distinct_values(:publisher),
+        publishers: where.not(publisher: [ nil, "" ]).distinct.pluck(:publisher).flat_map { |text| company_names(text) }.uniq.sort_by(&:downcase),
         genres: distinct_values(:genre),
         platforms: distinct_values(:platform),
         decades: where.not(release_year: nil).distinct.pluck(Arel.sql("(release_year / 10) * 10")).sort

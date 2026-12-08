@@ -25,6 +25,24 @@ RSpec.describe "Admin game lookups", type: :request do
       expect(response.body).to include(%(role="option"), "Doom", "1993 video game", %(data-url="#{admin_game_lookup_path("wikidata-Q513867", format: :json)}"), "From Wikidata")
     end
 
+    it "shows IGDB box covers beside the matches that have one" do
+      tentacle = GameMetadata::Game.new(id: "igdb-1043", source: "IGDB", name: "Day of the Tentacle",
+        cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_small_2x/co1abc.jpg")
+      allow(GameMetadata).to receive(:search).with("Day").and_return([ tentacle, doom ])
+
+      get admin_game_lookups_path(q: "Day")
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.css(".title-lookup__option--covers").size).to eq(2)
+      expect(page.css(".title-lookup__cover img").map { |img| img["src"] }).to eq([ tentacle.cover_url ])
+    end
+
+    it "leaves the cover column out when no match has a cover" do
+      allow(GameMetadata).to receive(:search).with("Doom").and_return([ doom ])
+      get admin_game_lookups_path(q: "Doom")
+      expect(response.body).not_to include("title-lookup__cover")
+    end
+
     it "says when nothing matches" do
       allow(GameMetadata).to receive(:search).and_return([])
       get admin_game_lookups_path(q: "Zzyzx")

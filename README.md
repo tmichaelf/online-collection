@@ -60,7 +60,7 @@ Image processing uses libvips. On macOS, `brew install vips` brings in TIFF and 
 On **Admin → Titles → New title**, typing in the Name field searches game databases. Pick a game from the list and the form fills in its publisher, developer, release year, genre, platform and description, ready for you to check before saving.
 
 - **Wikidata** works out of the box with no account or keys.
-- **IGDB** has fuller details for old PC games (separate publisher and developer credits, cleaner genres, longer summaries) and is searched first once its keys are set. It's free:
+- **IGDB** has fuller details for old PC games (every publisher and developer it credits, cleaner genres, longer summaries) and box cover thumbnails, which show beside the name search and the Find on PriceCharting results. It's searched first once its keys are set, and it's free:
   1. Sign in at [dev.twitch.tv/console](https://dev.twitch.tv/console) (turn on two-factor authentication if it asks).
   2. Register an application: any name, OAuth redirect URL `http://localhost`, category **Application Integration**, client type **Confidential**.
   3. Open the app, copy the **Client ID**, and press **New Secret** to get a client secret.

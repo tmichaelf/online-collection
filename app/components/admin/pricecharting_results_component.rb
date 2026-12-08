@@ -40,5 +40,21 @@ class Admin::PricechartingResultsComponent < ApplicationComponent
     [ product.name.sub(/\s*\[[^\]]*\]\s*/, " ").squish, variant.presence ]
   end
 
+  # IGDB's box cover for the game, when IGDB keys are set and IGDB has a game with a close enough
+  # name among its matches for the query (or the title's own name).
+  def cover_url(product)
+    name, = name_parts(product)
+    game = covers.max_by { |candidate| PriceGuide::Names.similarity(name, candidate.name) }
+    game.cover_url if game && PriceGuide::Names.similarity(name, game.name) >= PriceGuide::Names::MATCH
+  end
+
+  def covers?
+    covers.any?
+  end
+
+  def covers
+    @covers ||= candidates.empty? ? [] : [ query, title.name ].compact_blank.uniq.flat_map { |term| GameMetadata.covers(term) }.uniq(&:id)
+  end
+
   def preview_frame(product) = "pricecharting_preview_#{product.id.parameterize}"
 end

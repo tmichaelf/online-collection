@@ -9,10 +9,17 @@
     <%= pluralize(candidates.size, "PC game") %> for “<%= query %>”, closest to <strong><%= title.name %></strong> first.
     <% if best %>The highlighted one is close enough to link on its own.<% end %>
   </p>
-  <ol class="pc-results" role="list">
+  <ol class="pc-results<%= " pc-results--covers" if covers? %>" role="list">
     <% candidates.each do |product| %>
       <% name, variant = name_parts(product) %>
       <li class="pc-result<%= " pc-result--best" if product == best %><%= " pc-result--linked" if linked?(product) %>">
+        <% if covers? %>
+          <div class="pc-result__cover">
+            <% if (cover = cover_url(product)) %>
+              <%= image_tag cover, alt: "", loading: "lazy", decoding: "async", width: 60, height: 85, title: "Box cover from IGDB" %>
+            <% end %>
+          </div>
+        <% end %>
         <div class="pc-result__main">
           <div class="pc-result__name">
             <%= link_to name, product.url, target: "_blank", rel: "noopener", class: "pc-result__link" %>

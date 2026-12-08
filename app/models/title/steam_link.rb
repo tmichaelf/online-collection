@@ -61,7 +61,7 @@ class Title::SteamLink
 
   private
     def by_same_company?(app)
-      ours = [ title.publisher, title.developer ].compact_blank.map { |name| self.class.comparable(name) }
+      ours = [ *title.publishers, *title.developers ].map { |name| self.class.comparable(name) }
       app.companies.map { |name| self.class.comparable(name) }.any? { |theirs| ours.any? { |our| theirs.include?(our) || our.include?(theirs) } }
     end
 end

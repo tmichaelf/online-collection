@@ -3,10 +3,16 @@
 <% elsif @games.empty? %>
   <li class="title-lookup__message" role="presentation">No games found for “<%= @query %>”. Keep the name as typed and fill in the rest by hand.</li>
 <% else %>
+  <% covers = @games.any?(&:cover_url) %>
   <% @games.each do |game| %>
-    <li id="<%= "title-lookup-#{game.id}" %>" class="title-lookup__option" role="option" aria-selected="false"
+    <li id="<%= "title-lookup-#{game.id}" %>" class="title-lookup__option<%= " title-lookup__option--covers" if covers %>" role="option" aria-selected="false"
         data-title-lookup-target="option" data-name="<%= game.name %>" data-url="<%= admin_game_lookup_path(game.id, format: :json) %>"
         data-action="mousedown->title-lookup#keepFocus click->title-lookup#pick">
+      <% if covers %>
+        <span class="title-lookup__cover">
+          <% if game.cover_url %><%= image_tag game.cover_url, alt: "", loading: "lazy", decoding: "async", width: 45, height: 64 %><% end %>
+        </span>
+      <% end %>
       <span class="title-lookup__name"><%= game.name %></span>
       <% if game.release_year %><span class="title-lookup__year"><%= game.release_year %></span><% end %>
       <% if game.hint %><span class="title-lookup__hint"><%= game.hint %></span><% end %>

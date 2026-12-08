@@ -14,18 +14,22 @@ RSpec.describe GameMetadata::Igdb do
       stub_igdb_token
     end
 
-    it "searches computer releases and summarises each match" do
+    it "searches computer releases and summarises each match with its cover and every credited company" do
       search = stub_igdb_games body_including: 'search "Day of the Tentacle";', games: [
-        { id: 1043, name: "Day of the Tentacle", first_release_date: 740_966_400,
+        { id: 1043, name: "Day of the Tentacle", first_release_date: 740_966_400, cover: { id: 9, image_id: "co1abc" },
           platforms: [ { id: 6, name: "PC (Microsoft Windows)" }, { id: 13, name: "DOS" } ],
-          involved_companies: [ { company: { name: "LucasArts" }, publisher: true }, { company: { name: "Double Fine" }, publisher: false } ] }
+          involved_companies: [
+            { company: { name: "LucasArts" }, publisher: true, developer: true }, { company: { name: "Activision" }, publisher: true },
+            { company: { name: "Double Fine" }, publisher: false, developer: false }
+          ] }
       ]
 
       matches = described_class.search(%(Day of the "Tentacle"))
 
       expect(search).to have_been_requested
       expect(WebMock).to have_requested(:post, "#{described_class::API_URL}/games").with { |request| request.body.include?("where platforms = (13,6,14,3,16,15,63) | platforms = null;") }
-      expect(matches.sole).to have_attributes(id: "igdb-1043", source: "IGDB", name: "Day of the Tentacle", release_year: 1993, hint: "LucasArts · MS-DOS")
+      expect(matches.sole).to have_attributes(id: "igdb-1043", source: "IGDB", name: "Day of the Tentacle", release_year: 1993, hint: "Published by LucasArts and Activision · Developed by LucasArts · MS-DOS",
+        cover_url: "https://images.igdb.com/igdb/image/upload/t_cover_small_2x/co1abc.jpg")
     end
 
     it "finds a game by its igdb.com link" do
@@ -52,14 +56,15 @@ RSpec.describe GameMetadata::Igdb do
             { url: "https://store.steampowered.com/app/388210/Day_of_the_Tentacle_Remastered/" } ],
           involved_companies: [
             { company: { name: "LucasArts" }, developer: true, publisher: false },
-            { company: { name: "LucasArts Entertainment" }, developer: false, publisher: true }
+            { company: { name: "LucasArts Entertainment" }, developer: false, publisher: true },
+            { company: { name: "Aspyr" }, developer: true, publisher: true }
           ] }
       ]
 
       game = described_class.find("1043")
 
       expect(game.title_attributes).to eq(
-        name: "Day of the Tentacle", publisher: "LucasArts Entertainment", developer: "LucasArts",
+        name: "Day of the Tentacle", publisher: "LucasArts Entertainment, Aspyr", developer: "LucasArts, Aspyr",
         release_year: 1993, released_on: "1993-06-25", series: "Maniac Mansion",
         genre: "Point-and-click", platform: "MS-DOS", description: "Bernard and friends travel through time.",
         storyline: "Purple Tentacle wants to take over the world.", alternative_names: "DOTT\nManiac Mansion II",
