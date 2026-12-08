@@ -23,7 +23,8 @@
     <%= yield :modules %>
   </head>
 
-  <body>
+  <%# A page can widen the layout with content_for :body_class, e.g. "page--wide". %>
+  <body class="<%= yield :body_class %>">
     <%= render "layouts/site_header" %>
 
     <main class="container">

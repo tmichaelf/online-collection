@@ -1,4 +1,6 @@
 <% content_for :title, @title.name %>
+<%# Wider than other pages, so the viewer, details and sections all get more room. %>
+<% content_for :body_class, "page--wide" %>
 <% if user_signed_in? %>
   <% content_for :modules do %>
     <%# The rich text editor for the collector's notes, only needed by signed-in collectors. %>
