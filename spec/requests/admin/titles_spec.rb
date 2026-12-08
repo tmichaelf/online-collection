@@ -121,6 +121,37 @@ RSpec.describe "Admin titles", type: :request do
       expect(title.attached_faces).to eq(%w[ front back ])
     end
 
+    it "saves hand-typed market values and shows them on the title page" do
+      title = create(:title, name: "Ultima VII")
+      get edit_admin_title_path(title)
+      expect(response.body).to include("Market value", "Complete in box ($)")
+
+      patch admin_title_path(title), params: { title: { prices_attributes: {
+        "0" => { condition: "complete", amount: "65", url: "https://www.ebay.com/itm/123" },
+        "1" => { condition: "sealed", amount: "" }
+      } } }
+      expect(response).to redirect_to(edit_admin_title_path(title))
+      expect(title.prices.sole).to have_attributes(source: "manual", condition: "complete", amount_cents: 6500)
+
+      get polymorphic_path(title)
+      expect(response.body).to include("Market value", "Archive estimate", "$65")
+    end
+
+    it "refreshes a title's prices from its edit page" do
+      with_scrappa_key
+      title = create(:title, name: "Ultima VII", pricecharting_id: "pc-games/ultima-vii")
+      stub_scrappa("/pricecharting/product", { product: { prices: { cib: { amount: 70, currency: "USD" } } } })
+      stub_scrappa("/mercari/search", { items: [] })
+
+      get edit_admin_title_path(title)
+      expect(response.body).to include("Refresh prices", "https://www.pricecharting.com/game/pc-games/ultima-vii")
+
+      post admin_title_price_refresh_path(title)
+      expect(response).to redirect_to(edit_admin_title_path(title, anchor: "title-market-value"))
+      expect(flash[:notice]).to eq("PriceCharting: prices updated and Mercari sales: no matching game found")
+      expect(title.prices.sole).to have_attributes(source: "pricecharting", amount_cents: 7000)
+    end
+
     it "adds photos of the inside of the front cover" do
       title = create(:title, front_image: front)
       patch admin_title_path(title), params: { title: { inner_left_image: fixture_file_upload("front.png", "image/png"), inner_right_image: fixture_file_upload("front.png", "image/png") } }

@@ -12,6 +12,7 @@
 <%
   admin_notes = AdminNotesComponent.new(title: @title, user: current_user)
   collector_notes = CollectorNotesComponent.new(title: @title)
+  prices = TitlePricesComponent.new(title: @title)
   scan_record = ScanRecordComponent.new(title: @title)
   holdings = TitleHoldingsComponent.new(title: @title)
   wants = TitleWantsComponent.new(title: @title)
@@ -27,6 +28,7 @@
       ([ "section-collector-notes", "Collector notes" ] if collector_notes.render?),
       ([ "section-in-the-box", "In the box" ] if @title.box_contents.present?),
       ([ "section-system-requirements", "System requirements" ] if @title.system_requirements.present?),
+      ([ "section-market-value", "Market value" ] if prices.render?),
       ([ "section-scan-record", "Scan record" ] if scan_record.render?),
       ([ "section-held-in-collections", "Held in collections" ] if holdings.render?),
       ([ "section-wanted-by", "Wanted by" ] if wants.render?),
@@ -93,6 +95,10 @@
 
     <%= render ArchiveSectionComponent.new(heading: "In the box", lines: @title.box_contents) %>
     <%= render ArchiveSectionComponent.new(heading: "System requirements", lines: @title.system_requirements) %>
+
+    <%= render ArchiveSectionComponent.new(heading: "Market value", modifier: "wide") do %>
+      <%= render prices %>
+    <% end %>
 
     <%= render ArchiveSectionComponent.new(heading: "Scan record", modifier: "wide") do %>
       <%= render scan_record %>

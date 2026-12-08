@@ -88,6 +88,26 @@ bin/rails titles:refresh_metadata
 
 It never overwrites anything, and lists the titles it couldn't match for certain so you can refresh those by hand.
 
+## Market value
+
+Each title page has a **Market value** section listing what the game sells for in each condition (sealed, complete in box, loose, box only), one row per source, with when it was last checked.
+
+- **Archive estimate**: values you type on the admin title form under **Market value**, each with an optional link to where it came from.
+- **PriceCharting** guide values and the median of recent **Mercari** sales, both read through [Scrappa](https://scrappa.co). They need its API key; run `bin/rails credentials:edit` and add:
+
+  ```yaml
+  scrappa:
+    key: your-scrappa-key
+  ```
+
+  or set `SCRAPPA_API_KEY`. Then press **Refresh prices** on a title's edit page, or refresh every title at once (each title spends about two Scrappa credits, and answers are cached for a day):
+
+  ```sh
+  bin/rails titles:refresh_prices
+  ```
+
+  The first refresh links each title to the single PriceCharting PC game with its name. When it can't tell, paste the game's pricecharting.com link into **PriceCharting page** under References. Mercari has no "complete in box" field, so its sales are sorted by the words in each listing's title (sealed, box only, disks only, and so on).
+
 ## Project tasks
 
 Planned work lives in [`backlog/`](backlog/) as plain Markdown files, one per task, tracked with [Backlog.md](https://github.com/MrLesk/Backlog.md) (free and open source). Tasks are committed with the code, so they show up in diffs and pull requests and can be edited in any text editor.

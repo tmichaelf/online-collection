@@ -1,0 +1,68 @@
+/* TitlePricesComponent: what the title sells for, by source and condition. */
+.title-prices__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.title-prices__summary-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.title-prices__summary-value {
+  font-family: var(--font-engraved);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+.title-prices__summary-sources { font-size: 0.85rem; color: var(--color-muted); }
+
+.title-prices__scroll { overflow-x: auto; }
+.title-prices { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.title-prices th,
+.title-prices td {
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.title-prices tbody tr:last-child > * { border-bottom: 0; }
+.title-prices thead th {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.title-prices tbody th { font-family: var(--font-engraved); font-weight: 600; letter-spacing: 0.04em; }
+.title-prices .title-prices__amount { text-align: right; font-variant-numeric: tabular-nums; }
+.title-prices__none { color: var(--color-muted); }
+.title-prices__samples {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+.title-prices__checked { padding-left: 0.75rem; font-size: 0.85rem; color: var(--color-muted); }
+.title-prices__note { margin: 0.85rem 0 0; font-size: 0.8rem; color: var(--color-muted); }
+
+/* On phones each source becomes a small card: its name, then one line per condition. */
+@media (max-width: 40rem) {
+  .title-prices thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .title-prices, .title-prices tbody, .title-prices tr { display: block; }
+  .title-prices tr { padding: 0.75rem 0; border-bottom: 1px solid var(--color-border); }
+  .title-prices tbody tr:last-child { border-bottom: 0; }
+  .title-prices th, .title-prices td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; border-bottom: 0; }
+  .title-prices tbody th { display: block; padding-bottom: 0.4rem; }
+  .title-prices td::before { content: attr(data-label); color: var(--color-muted); font-size: 0.85rem; }
+  .title-prices td:has(.title-prices__none) { display: none; }
+  .title-prices__checked { padding-left: 0; }
+}
