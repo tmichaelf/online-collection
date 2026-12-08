@@ -1,9 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Accessible tabs whose panels are addressable by URL fragment (#details, #box-photos).
-// The first tab shows unless the URL names another; arrow, Home and End keys move between tabs.
+// The first tab (or the panel named by data-tabs-default-value) shows unless the URL names
+// another; arrow, Home and End keys move between tabs.
 export default class extends Controller {
   static targets = [ "tab", "panel" ]
+  static values = { default: String }
 
   connect() {
     this.showFromHash()
@@ -52,6 +54,6 @@ export default class extends Controller {
   }
 
   get #defaultId() {
-    return this.#panelIds[0]
+    return this.#panelIds.includes(this.defaultValue) ? this.defaultValue : this.#panelIds[0]
   }
 }

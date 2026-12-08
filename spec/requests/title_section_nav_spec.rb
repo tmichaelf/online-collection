@@ -41,7 +41,7 @@ RSpec.describe "Title section nav", type: :request do
 
     get edit_admin_title_path(create(:title))
     expect(section_nav_links).to eq([ "Admin notes", "Details", "About the game", "This copy", "References",
-      "Add photos in bulk", "Box photos", "Opening cover", "Flip-up cover", "Box size", "Delete title" ])
+      "Photos", "Box size", "Delete title" ])
 
     get new_admin_title_path
     expect(section_nav_links).not_to include("Delete title")

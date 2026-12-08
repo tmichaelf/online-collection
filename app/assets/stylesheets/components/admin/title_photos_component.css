@@ -1,0 +1,70 @@
+/* Admin::TitlePhotosComponent: one Photos section on the title form, with an engraved tab
+   for the box sides and each kind of opening cover. */
+.title-form fieldset.title-photos { grid-template-columns: minmax(0, 1fr); }
+.title-photos__tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--color-border-bronze);
+}
+.title-photos__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  font-family: var(--font-engraved);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--color-muted);
+  transition: color 0.2s, box-shadow 0.2s;
+}
+.title-photos__tab:hover, .title-photos__tab:focus-visible { color: var(--holo-200); }
+.title-photos__tab[aria-selected="true"] {
+  color: var(--bronze-200);
+  border-color: var(--color-border-bronze);
+  background: var(--stone-850);
+  box-shadow: inset 0 2px 0 var(--holo-300), 0 -6px 16px -10px var(--holo-glow);
+}
+.title-photos__count {
+  min-width: 1.4rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--stone-600);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  text-align: center;
+}
+.title-photos__panel { display: grid; gap: 1rem; }
+.title-photos__panel[hidden] { display: none; }
+.title-photos__panel > .field__hint { margin: 0; }
+
+/* Phones: the three tabs share the width, each label above its count. */
+@media (max-width: 600px) {
+  .title-photos__tabs { gap: 0; }
+  .title-photos__tab {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    padding: 0.5rem 0.35rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-photos__tab { transition: none; }
+}
