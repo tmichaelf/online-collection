@@ -20,6 +20,15 @@ RSpec.describe HistoryTime::Issue do
     expect(shelves.last.last).to eq([ second, first ])
   end
 
+  it "puts issue 0 first, on the shelf with issues 1 to 12" do
+    ancient_history = create(:history_time_publication, name: "Ancient History")
+    issues = [ 0, 1, 12, 13 ].map { |number| create(:history_time_issue, publication: ancient_history, issue_number: number) }
+
+    expect(ancient_history.issues.oldest_first).to eq(issues)
+    expect(described_class.shelve(ancient_history.issues.newest_first).map(&:first)).to eq([ "Issue 13", "Issues 0–12" ])
+    expect(issues.second.previous_issue).to eq(issues.first)
+  end
+
   it "knows the issues either side" do
     expect(later_volume.previous_issue).to eq(second)
     expect(later_volume.next_issue).to eq(plain)

@@ -37,6 +37,17 @@ RSpec.describe HistoryTime::ShopProduct do
     expect(attributes[:feature_articles]).to eq([ "Mark McCaffery, “The vigiles”" ])
   end
 
+  it "reads the free sample the shop says is issue 0 as issue 0" do
+    attributes = described_class.new(products["Ancient History Magazine sample issue (PDF)"], publication: ancient_history, issue_zero: true).attributes
+
+    expect(attributes).to include(name: "Ancient History 0", number: "0", volume: nil, issue_number: 0, slug: "0",
+                                  upcoming: false, summary: "Ancient History Magazine issue 0 - free sample!")
+    expect(attributes[:feature_articles]).to eq([
+      "Josho Brouwers, 'Museum Pieces: A Greek in Egypt'.",
+      "Jona Lendering, 'The Find: Alexander, Philip, Ptolemy, or Nearchus'."
+    ])
+  end
+
   it "leaves out products that aren't numbered issues" do
     expect(described_class.new(products["Ancient Warfare sample issue (PDF)"], publication: ancient_warfare)).not_to be_issue
   end

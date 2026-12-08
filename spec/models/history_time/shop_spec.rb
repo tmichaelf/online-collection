@@ -13,7 +13,7 @@ RSpec.describe HistoryTime::Shop do
     shop = described_class.new(delay: 0.5)
     allow(shop).to receive(:sleep)
 
-    expect(shop.each_product.count).to eq(6)
+    expect(shop.each_product.count).to eq(7)
     expect(shop).to have_received(:sleep).at_least(:twice)
     expect(a_request(:get, /products\.json/).with(headers: { "User-Agent" => /BigBoxArchive/ })).to have_been_made.twice
   end

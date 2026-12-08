@@ -3,15 +3,17 @@
 # summary, theme and article lists from the product description.
 #
 # Products of the publication's type that aren't numbered issues, such as a sample issue or a
-# bundle of every issue, aren't issues? and are left out of the archive.
+# bundle of every issue, aren't issues? and are left out of the archive. The exception is a free
+# sample that is really the magazine's issue 0 (issue_zero: true), such as Ancient History's.
 class HistoryTime::ShopProduct
-  def initialize(product, publication:)
+  def initialize(product, publication:, issue_zero: false)
     @product = product
     @publication = publication
+    @issue_zero = issue_zero
   end
 
   def issue?
-    title_match.present?
+    @issue_zero || title_match.present?
   end
 
   def attributes
@@ -25,7 +27,7 @@ class HistoryTime::ShopProduct
       summary: description.summary,
       theme_articles: description.theme_articles,
       feature_articles: description.feature_articles,
-      upcoming: title_match[:upcoming].present?,
+      upcoming: !@issue_zero && title_match[:upcoming].present?,
       listed_at: @product["published_at"],
       shop_product_id: @product.fetch("id"),
       shop_url: "#{HistoryTime::Shop::BASE_URL}/products/#{@product.fetch("handle")}",
@@ -49,11 +51,11 @@ class HistoryTime::ShopProduct
     end
 
     def volume
-      HistoryTime::RomanNumeral.parse(title_match[:volume]) if title_match[:volume]
+      HistoryTime::RomanNumeral.parse(title_match[:volume]) if !@issue_zero && title_match[:volume]
     end
 
     def issue_number
-      (title_match[:issue] || title_match[:plain]).to_i
+      @issue_zero ? 0 : (title_match[:issue] || title_match[:plain]).to_i
     end
 
     def description
@@ -72,9 +74,10 @@ class HistoryTime::ShopProduct
         read_article_lists
       end
 
+      # Leaves out the shop's notes to buyers ("Note: you can add this to your cart...").
       def summary
         nodes = @fragment.children.take_while { |node| node.xpath("self::ul | self::ol | .//strong | .//ul | .//ol").empty? }
-        nodes.map(&:text).join(" ").squish.presence
+        nodes.map { |node| node.text.squish }.reject { |text| text.match?(/\Anote\b/i) }.join(" ").squish.presence
       end
 
       def theme

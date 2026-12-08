@@ -17,8 +17,9 @@ RSpec.describe HistoryTime::ShopImport do
     expect(HistoryTime::Publication.in_order.pluck(:name)).to eq([ "Ancient History", "Ancient Warfare", "Medieval Warfare", "Medieval World" ])
     expect(results).to contain_exactly(
       [ :added, "Ancient Warfare XVII.6" ], [ :added, "Ancient Warfare 101" ], [ :added, "Ancient History 62" ],
-      [ :added, "Ancient History 1" ], [ :skipped, "Ancient Warfare sample issue (PDF)" ]
+      [ :added, "Ancient History 1" ], [ :added, "Ancient History 0" ], [ :skipped, "Ancient Warfare sample issue (PDF)" ]
     )
+    expect(HistoryTime::Publication.find_by!(slug: "ancient-history").issues.oldest_first.pluck(:number)).to eq(%w[0 1 62])
 
     issue = HistoryTime::Publication.find_by!(slug: "ancient-warfare").issues.find_by!(slug: "xvii-6")
     expect(issue.cover).to be_attached
@@ -30,7 +31,7 @@ RSpec.describe HistoryTime::ShopImport do
     run_import
     WebMock.reset_executed_requests!
 
-    expect(run_import.map(&:first).tally).to eq(unchanged: 4, skipped: 1)
+    expect(run_import.map(&:first).tally).to eq(unchanged: 5, skipped: 1)
     expect(a_request(:get, %r{cdn\.shopify\.com/s/files/})).not_to have_been_made
   end
 
@@ -47,7 +48,7 @@ RSpec.describe HistoryTime::ShopImport do
   it "can skip the covers" do
     run_import(covers: false)
 
-    expect(HistoryTime::Issue.count).to eq(4)
+    expect(HistoryTime::Issue.count).to eq(5)
     expect(ActiveStorage::Attachment.count).to eq(0)
   end
 
@@ -55,6 +56,6 @@ RSpec.describe HistoryTime::ShopImport do
     stub_request(:get, %r{\Ahttps://cdn\.shopify\.com/s/files/}).to_return(status: 503)
 
     expect(run_import.map(&:first)).to include(:failed)
-    expect(HistoryTime::Issue.count).to eq(4)
+    expect(HistoryTime::Issue.count).to eq(5)
   end
 end

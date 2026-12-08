@@ -12,7 +12,7 @@ RSpec.describe "history_time rake tasks" do
 
     Rake::Task["history_time:import"].reenable
     expect { Rake::Task["history_time:import"].invoke }.to output(
-      /Added     Ancient Warfare XVII\.6\n.*Skipped   Ancient Warfare sample issue \(PDF\): not a numbered issue\n.*4 added, 0 updated, 0 unchanged, 1 skipped, 0 failed\./m
+      /Added     Ancient Warfare XVII\.6\n.*Skipped   Ancient Warfare sample issue \(PDF\): not a numbered issue\n.*5 added, 0 updated, 0 unchanged, 1 skipped, 0 failed\./m
     ).to_stdout
   end
 end
