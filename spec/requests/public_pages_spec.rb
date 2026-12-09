@@ -10,6 +10,11 @@ RSpec.describe "Public pages", type: :request do
     expect(response.body).to include("Wing Commander")
   end
 
+  it "opens the home page with Michael's letter" do
+    get root_path
+    expect(response.body).to include("A note from the curator", "Some things are worth keeping.", "-Fretts")
+  end
+
   it "shows any collector's page without signing in" do
     get collector_path(demo)
     expect(response).to have_http_status(:ok)

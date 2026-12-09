@@ -6,6 +6,8 @@
   <%= link_to "Browse all titles", titles_path, class: "button" %>
 </section>
 
+<%= render CuratorLetterComponent.new %>
+
 <% if @demo_collector %>
   <section>
     <h2><%= link_to "#{@demo_collector.username}'s collection", collector_path(@demo_collector) %></h2>

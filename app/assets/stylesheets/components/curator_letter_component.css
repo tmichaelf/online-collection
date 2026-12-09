@@ -1,0 +1,68 @@
+/*
+ * The curator's letter on the home page: a narrow column of serif text on a stone panel,
+ * framed by bronze rules, like a dedication plate set into the wall of the hall.
+ */
+.curator-letter {
+  position: relative;
+  max-width: 42rem;
+  margin: 0 auto 3.5rem;
+  padding: 2.5rem clamp(1.25rem, 5vw, 3.25rem) 2.25rem;
+  border: 1px solid var(--color-border-bronze);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, var(--holo-glow-soft), transparent 70%),
+    linear-gradient(180deg, var(--stone-850), var(--stone-900));
+  box-shadow: 0 0 0 5px rgb(6 8 11 / 0.8), 0 0 0 6px rgb(168 132 79 / 0.18), var(--shadow-panel);
+  color: var(--color-text);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+
+.curator-letter p { margin: 0 0 1.15em; text-wrap: pretty; }
+
+.curator-letter__eyebrow {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  margin: 0 0 1.75rem;
+  color: var(--bronze-300);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.curator-letter__eyebrow::before, .curator-letter__eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--bronze-500));
+}
+.curator-letter__eyebrow::after { background: linear-gradient(270deg, transparent, var(--bronze-500)); }
+
+.curator-letter__opening {
+  color: var(--bronze-200);
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.curator-letter__closing {
+  margin-top: 1.75em !important;
+  color: var(--bronze-200);
+  font-style: italic;
+}
+
+.curator-letter__signature {
+  margin: 0 !important;
+  text-align: right;
+  color: var(--holo-300);
+  font-family: var(--font-engraved);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 14px var(--holo-glow);
+}
+
+@media (max-width: 640px) {
+  .curator-letter { padding: 2rem 1.15rem 1.75rem; font-size: 1rem; line-height: 1.7; }
+  .curator-letter__opening { font-size: 1.15rem; }
+}
