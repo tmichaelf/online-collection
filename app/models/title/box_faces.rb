@@ -64,6 +64,10 @@ module Title::BoxFaces
     # photos of a flip-up one.
     scope :with_flip_cover, -> { where(id: side_flip_cover_title_ids).or(where(id: up_flip_cover_title_ids)) }
     scope :with_flip_up_cover, -> { where(id: up_flip_cover_title_ids) }
+    # Titles with a photo of the given face, such as with_face_photo("left") for the spine wall.
+    scope :with_face_photo, ->(face) {
+      where(id: ActiveStorage::Attachment.where(record_type: base_class.name, name: face_attribute(face).to_s).select(:record_id))
+    }
   end
 
   class_methods do

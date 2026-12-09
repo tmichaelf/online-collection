@@ -1,6 +1,11 @@
 <% content_for :title, "Titles" %>
 
-<h1>Titles</h1>
+<div class="page-header title-index__header">
+  <h1>Titles</h1>
+  <div class="page-header__actions">
+    <%= link_to "Spine wall", titles_spines_path, class: "button-link" %>
+  </div>
+</div>
 
 <%= render TitleFiltersComponent.new(filters: @filters, options: @filter_options) %>
 

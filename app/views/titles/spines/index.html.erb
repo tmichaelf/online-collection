@@ -1,0 +1,18 @@
+<% content_for :title, "Spine wall" %>
+<% content_for :body_class, "page--wide" %>
+
+<div class="page-header">
+  <h1>Spine wall</h1>
+  <div class="page-header__actions">
+    <%= link_to "Back to the shelves", titles_path, class: "button-link" %>
+  </div>
+</div>
+
+<p class="spine-wall-intro muted">
+  Every box in the archive turned edge on, by name. <%= pluralize @titles.size, "spine" %>.
+  <% if @unphotographed_count.positive? %>
+    <%= pluralize @unphotographed_count, "title" %> still <%= @unphotographed_count == 1 ? "needs its" : "need their" %> left side photographed.
+  <% end %>
+</p>
+
+<%= render SpineWallComponent.new(titles: @titles, hidden_title_ids: @hidden_title_ids) %>

@@ -1,0 +1,69 @@
+/*
+ * SpineWallComponent: every box turned edge on, its left side photo standing on a bronze plank.
+ * The spines pack tight and wrap into rows. Each spine draws its own stretch of plank, far wider
+ * than itself, and the wall clips them to its edges so every row reads as one continuous shelf.
+ * A measured box stands at its real height (--spine-scale); others at the typical height.
+ */
+.spine-wall {
+  --spine-height: 11rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.6rem 3px;
+  margin: 0;
+  padding: 1rem 0.75rem 0.75rem;
+  list-style: none;
+  overflow-x: clip;
+}
+
+.spine-wall__spine { position: relative; flex: none; margin: 0; }
+
+/* The plank: a bronze top edge, a darker front face and a shadow cast below. */
+.spine-wall__spine::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -100vw;
+  right: -100vw;
+  height: 8px;
+  background:
+    linear-gradient(180deg, var(--bronze-200) 0, var(--bronze-300) 2px, var(--bronze-400) 3px, var(--bronze-500) 4px, var(--bronze-700) 5px, #3d2d18 100%);
+  box-shadow: 0 10px 14px -6px rgb(0 0 0 / 0.95), 0 -2px 16px -4px rgb(201 163 106 / 0.25);
+  pointer-events: none;
+}
+
+.spine-wall__link { display: block; position: relative; z-index: 1; border-radius: 1px; }
+.spine-wall__link:focus-visible { outline: none; }
+
+.spine-wall__image {
+  display: block;
+  width: auto;
+  min-width: 0.75rem;
+  height: calc(var(--spine-height) * var(--spine-scale, 1));
+  max-width: none;
+  border-radius: 1px;
+  background: var(--stone-900);
+  filter: drop-shadow(0 6px 5px rgb(0 0 0 / 0.75));
+  transition: transform 0.25s ease, filter 0.25s;
+}
+
+/* Hovering pulls a box a little off the shelf and lights it. */
+.spine-wall__link:hover .spine-wall__image, .spine-wall__link:focus-visible .spine-wall__image {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.8)) drop-shadow(0 0 14px var(--holo-glow));
+}
+.spine-wall__link:focus-visible .spine-wall__image { box-shadow: var(--focus-ring); }
+
+/* Superadmins see titles visitors can't, dimmed. */
+.spine-wall__spine--hidden .spine-wall__image { opacity: 0.45; }
+
+.spine-wall-intro { margin: -1.25rem 0 1.5rem; }
+
+@media (max-width: 480px) {
+  .spine-wall { --spine-height: 7.5rem; gap: 1.2rem 2px; padding: 0.75rem 0.25rem 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine-wall__image { transition: none; }
+  .spine-wall__link:hover .spine-wall__image, .spine-wall__link:focus-visible .spine-wall__image { transform: none; }
+}
