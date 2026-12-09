@@ -1,1 +1,22 @@
-# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
+# Big box collection is a public archive: every crawler is welcome to read and index the
+# titles, box scans, collectors, wantlists, computers and the History Time magazine wing.
+# Only the parts that are private, per-account or not pages at all are kept out.
+# See https://www.robotstxt.org/robotstxt.html
+
+User-agent: *
+Allow: /
+
+# The admin area (ActiveAdmin and its helpers)
+Disallow: /admin
+
+# Sign in, sign up, password resets, account settings and Sign in with Steam
+Disallow: /users
+
+# A signed-in collector's own CSV downloads
+Disallow: /exports
+
+# The title index's typeahead suggestions (a fragment, not a page)
+Disallow: /title_searches
+
+# The health check
+Disallow: /up
