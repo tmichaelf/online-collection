@@ -1,0 +1,13 @@
+<%# The title form's admin notes, in ActiveAdmin's sidebar beside the form. The sidebar is outside
+    the <form>, so the editor's hidden input points at it with form="title-form" and saves with it. %>
+<section class="admin-notes-panel" id="admin-notes" aria-labelledby="admin-notes-title">
+  <h3 class="filters-form-title" id="admin-notes-title">Admin notes</h3>
+  <p class="field__hint">Only superadmins see these, here and on the title page. Use them for what still needs doing, like "Rescan bottom" or "This needs metadata".</p>
+
+  <%= fields model: resource, scope: :title do |notes| %>
+    <%= notes.label :admin_notes, "Notes", class: "visually-hidden" %>
+    <%= notes.rich_text_area :admin_notes, form: "title-form" %>
+  <% end %>
+
+  <button type="submit" form="title-form" class="button admin-notes-panel__save">Save</button>
+</section>

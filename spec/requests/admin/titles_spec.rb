@@ -56,7 +56,12 @@ RSpec.describe "Admin titles", type: :request do
       expect(title.reload.admin_notes.body.to_html).to include("<strong>Rescan bottom</strong>")
 
       get edit_admin_title_path(title)
-      expect(response.body).to include("Admin notes", "trix-editor")
+      page = Nokogiri::HTML(response.body)
+      notes = page.at_css("aside.admin-sidebar #admin-notes")
+      expect(notes).to be_present
+      expect(notes.at_css("trix-editor")).to be_present
+      expect(notes.at_css("input[type=hidden][name='title[admin_notes]']")["form"]).to eq("title-form")
+      expect(page.at_css("form#title-form [name='title[admin_notes]']")).to be_nil
 
       get admin_titles_path
       expect(response.body).to include("Rescan bottom, this needs metadata")

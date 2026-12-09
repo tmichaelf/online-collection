@@ -40,7 +40,7 @@ RSpec.describe "Title section nav", type: :request do
     sign_in create(:user, :superadmin)
 
     get edit_admin_title_path(create(:title))
-    expect(section_nav_links).to eq([ "Admin notes", "Details", "About the game", "This copy", "References", "Market value",
+    expect(section_nav_links).to eq([ "Details", "About the game", "This copy", "References", "Market value",
       "Photos", "Box size", "Delete title" ])
 
     get new_admin_title_path
