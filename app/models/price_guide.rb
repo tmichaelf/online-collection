@@ -11,6 +11,7 @@
 # A source without its keys is skipped.
 module PriceGuide
   class Error < StandardError; end
+  class Unauthorized < Error; end
 
   # One value from a source: what a copy in +condition+ (a TitlePrice condition) goes for.
   Quote = Data.define(:condition, :amount_cents, :currency, :url, :sample_size) do

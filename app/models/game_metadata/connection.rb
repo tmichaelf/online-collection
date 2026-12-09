@@ -4,6 +4,18 @@ require "net/http"
 class GameMetadata::Connection
   class Unauthorized < GameMetadata::Error; end
 
+  # Any other answer that isn't a success, with its status and body, for callers whose API
+  # explains its errors in the body (Scrappa).
+  class HTTPError < GameMetadata::Error
+    attr_reader :status, :body
+
+    def initialize(message, status:, body:)
+      super(message)
+      @status = status
+      @body = body
+    end
+  end
+
   NETWORK_ERRORS = [ Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, IOError, Net::ProtocolError ].freeze
 
   def initialize(user_agent: self.class.user_agent, open_timeout: 3, read_timeout: 6)
@@ -46,7 +58,7 @@ class GameMetadata::Connection
       when Net::HTTPSuccess then JSON.parse(response.body)
       when Net::HTTPUnauthorized then raise Unauthorized, "#{uri.host} refused the credentials"
       when Net::HTTPNotFound then raise GameMetadata::NotFound, "#{uri.host} has no #{uri.path}"
-      else raise GameMetadata::Error, "#{uri.host} answered #{response.code}"
+      else raise HTTPError.new("#{uri.host} answered #{response.code}", status: response.code.to_i, body: response.body.to_s)
       end
     rescue *NETWORK_ERRORS, JSON::ParserError => error
       raise GameMetadata::Error, "#{uri.host}: #{error.class}: #{error.message}"

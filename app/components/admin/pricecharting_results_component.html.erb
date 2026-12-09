@@ -1,5 +1,8 @@
 <% if failed? %>
-  <p class="pc-results__status">Couldn't reach PriceCharting just now. Try the search again in a moment.</p>
+  <p class="pc-results__status">
+    Couldn't search PriceCharting just now, and it has no page named after “<%= query.presence || title.name %>”. Try other words in a moment, or paste the game's link below.
+    <% if failure_reason %><br><small class="pc-results__reason"><%= failure_reason %></small><% end %>
+  </p>
 <% elsif query.blank? %>
   <p class="pc-results__status">Type at least two letters to search PriceCharting's PC games.</p>
 <% elsif candidates.empty? %>
