@@ -8,7 +8,8 @@
   </head>
 
   <%# ActiveAdmin's scripts (rails-ujs) handle links that delete and ask to confirm, so Turbo Drive stays off here. %>
-  <body class="admin" data-turbo="false">
+  <%# A page can widen the layout with content_for :body_class, e.g. "page--wide". %>
+  <body class="<%= class_names("admin", yield(:body_class)) %>" data-turbo="false">
     <%= render "layouts/site_header" %>
 
     <main class="container admin-shell">

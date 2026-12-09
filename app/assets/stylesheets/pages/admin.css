@@ -40,8 +40,28 @@
 .title-form .field__hint, .title-form .face-grid { grid-column: 1 / -1; }
 .title-form__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .title-form .form__errors { padding: 1rem; border: 1px solid rgb(255 138 115 / 0.5); border-radius: var(--radius); background: rgb(255 138 115 / 0.08); }
-/* Admin notes sit first on the form, marked in the holo-blue used for admin-only things. */
-.title-form fieldset.title-form__notes { border-left: 3px solid var(--holo-300); }
+/* Admin notes sit in the sidebar right of the title form, marked in the holo-blue used for
+   admin-only things. The sidebar is wider than the filters one and stays in view as the long
+   form scrolls. */
+@media (min-width: 901px) {
+  .admin-shell__body--with-sidebar:has(.admin-notes-sidebar) { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+  .admin-sidebar:has(.admin-notes-sidebar) {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+  }
+}
+/* On narrow screens the notes move above the form, where they used to be. */
+@media (max-width: 900px) { .admin-sidebar:has(.admin-notes-sidebar) { order: -1; } }
+.admin-sidebar > .admin-notes-sidebar { min-width: 0; border-left: 3px solid var(--holo-300); }
+.admin-notes-panel trix-toolbar .trix-button-row { flex-wrap: wrap; gap: 0.35rem; }
+.admin-notes-panel trix-toolbar .trix-button-group { margin-bottom: 0; }
+.admin-notes-panel { display: grid; min-width: 0; gap: 0.75rem; scroll-margin-top: 1.5rem; }
+.admin-notes-panel .filters-form-title { margin: 0; }
+.admin-notes-panel .field__hint { margin: 0; }
+.admin-notes-panel trix-editor { min-height: 10rem; }
+.admin-notes-panel__save { justify-self: start; }
 
 .stat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 1rem; margin: 0 0 2rem; }
 .stat-list div {

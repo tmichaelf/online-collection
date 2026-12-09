@@ -1,10 +1,11 @@
 <%# The new and edit title page. ActiveAdmin renders it for `form partial: "form"` in app/admin/titles.rb. %>
 <% title = resource %>
+<%# Wide page: section nav on the left, the form, then the admin notes sidebar on the right. %>
+<% content_for :body_class, "page--wide" %>
 <%= render Admin::TitleAddedComponent.new(title: title) if flash[:title_added] %>
 
 <div class="section-nav-layout">
 <%= render SectionNavComponent.new(label: "Jump to", links: [
-      [ "admin-notes", "Admin notes" ],
       [ "title-details", "Details" ],
       [ "title-about", "About the game" ],
       [ "title-this-copy", "This copy" ],
@@ -16,7 +17,7 @@
     ]) %>
 
 <div class="section-nav-layout__main">
-<%= form_with model: [ :admin, title ], class: "title-form" do |form| %>
+<%= form_with model: [ :admin, title ], id: "title-form", class: "title-form" do |form| %>
   <% if title.errors.any? %>
     <div class="form__errors" role="alert">
       <p><%= pluralize title.errors.count, "problem" %> stopped this title from saving:</p>
@@ -27,16 +28,6 @@
       </ul>
     </div>
   <% end %>
-
-  <fieldset class="title-form__notes" id="admin-notes">
-    <legend>Admin notes</legend>
-    <p class="field__hint">Only superadmins see these, here and on the title page. Use them for what still needs doing, like "Rescan bottom" or "This needs metadata".</p>
-
-    <div class="field field--wide">
-      <%= form.label :admin_notes, "Notes", class: "visually-hidden" %>
-      <%= form.rich_text_area :admin_notes %>
-    </div>
-  </fieldset>
 
   <fieldset class="title-form__details" id="title-details">
     <legend>Details</legend>

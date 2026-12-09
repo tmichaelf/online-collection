@@ -29,6 +29,10 @@ ActiveAdmin.register Title do
 
   sidebar "To do", only: :index, if: -> { params.dig(:q, :needing).in?(Title::NEEDS) }, partial: "admin/titles/need", priority: 0
 
+  # The title form's admin notes sit in the sidebar on the right, kept in view while the form scrolls.
+  # The editor lives outside the <form>, so it joins it through the form attribute (see the partial).
+  sidebar "Admin notes", only: %i[ new create edit update ], partial: "admin/titles/notes", class: "admin-notes-sidebar"
+
   index title: "Titles", download_links: false do
     need = params.dig(:q, :needing)
 
