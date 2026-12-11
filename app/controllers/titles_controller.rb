@@ -1,12 +1,18 @@
 class TitlesController < ApplicationController
   skip_before_action :authenticate_user!
 
+  # How many spines, picked at random, stand in the strip of the spine wall banner.
+  SPINE_PREVIEW_SIZE = 40
+
   def index
     @filters = filter_params
     @filter_options = visible_titles.filter_options
     @pagination = Pagination.new(shelved_titles, page: params[:page])
     @titles = @pagination.records.with_attached_front_image.with_cover_face_attachments
     @hidden_title_ids = hidden_from_visitors.where(id: @titles.map(&:id)).ids
+    spines = visible_titles.with_face_photo("left")
+    @spine_count = spines.count
+    @spine_preview = spines.with_attached_left_image.order(Arel.sql("RANDOM()")).limit(SPINE_PREVIEW_SIZE)
   end
 
   def show
