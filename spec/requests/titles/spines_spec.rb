@@ -32,8 +32,20 @@ RSpec.describe "Spine wall", type: :request do
     expect(response.body).to include("spine-wall__spine--hidden")
   end
 
-  it "is linked from the title index" do
+  it "is called out by a banner of spines on the title index" do
+    create(:title, name: "Ultima VII", left_image: photo)
+
     get titles_path
-    expect(response.body).to include(%(href="#{titles_spines_path}"))
+
+    expect(response.body).to include(%(class="spine-promo" aria-label="Browse the spine wall: 1 spine" href="#{titles_spines_path}"))
+    expect(response.body.scan('class="spine-promo__spine"').size).to eq(1)
+  end
+
+  it "leaves the banner off the title index until a title has a left side photo" do
+    create(:title, front_image: photo("front.png"))
+
+    get titles_path
+
+    expect(response.body).not_to include("spine-promo")
   end
 end
