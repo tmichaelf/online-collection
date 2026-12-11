@@ -17,6 +17,10 @@ Rails.application.routes.draw do
   # titles are found by id, and TitlesController#show redirects any other slug to this one.
   # The title index's search box asks /title_searches for the titles to suggest as you type.
   resources :title_searches, only: :index
+  # The spine wall at /titles/spines: every title's left side photo, shrunk and stood side by side.
+  namespace :titles do
+    resources :spines, only: :index
+  end
   get "titles/:id(/:slug)", to: "titles#show", as: :title
   resolve("Title") { |title, options| route_for(:title, title, slug: title.slug, **options) }
   # The signed-in collector's own collection as CSV files to download: /exports/titles.csv for their
