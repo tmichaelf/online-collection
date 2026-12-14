@@ -1,5 +1,7 @@
 <%= form_with url: titles_path, method: :get, class: "title-filters", role: "search",
       data: { controller: "autosubmit", action: "submit->autosubmit#omitBlankFields", turbo_frame: "titles", turbo_action: "advance" } do |form| %>
+  <%# Searching and filtering stay on the box format's shelves (BoxFormatTabsComponent). %>
+  <%= hidden_field_tag :box_format, filters["box_format"], id: nil %>
   <%# Matching titles drop down beneath the box as you type (TitleSearchesController); Enter filters the shelves. %>
   <div class="title-filters__search title-search__control"
        data-controller="title-search" data-title-search-url-value="<%= helpers.title_searches_path %>"
@@ -38,6 +40,6 @@
 
   <div class="title-filters__actions">
     <%= form.submit "Search", class: "button", data: { autosubmit_target: "button" } %>
-    <%= link_to "Clear filters", titles_path, data: { turbo_frame: "_top" } %>
+    <%= link_to "Clear filters", titles_path(filters.slice("box_format")), data: { turbo_frame: "_top" } %>
   </div>
 <% end %>

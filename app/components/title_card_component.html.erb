@@ -5,8 +5,12 @@
       <% if @hidden %>
         <span class="title-card__hidden" title="Hidden from visitors by the admin Settings page">Hidden</span>
       <% end %>
-      <% if title.expansion? %>
-        <span class="title-card__expansion">Expansion</span>
+      <% if cover_tags.any? %>
+        <span class="title-card__tags">
+          <% cover_tags.each do |label| %>
+            <span class="title-card__tag"><%= label %></span>
+          <% end %>
+        </span>
       <% end %>
       <% if flip_cover %>
         <span class="title-card__flip-cover title-card__flip-cover--<%= flip_cover %>">

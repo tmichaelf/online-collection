@@ -143,9 +143,9 @@ module Title::BoxFaces
   end
 
   # Box size in millimetres when measured, otherwise proportions derived from the
-  # front and side photos, otherwise typical big box proportions.
+  # front and side photos, otherwise the typical proportions of its box format.
   def box_dimensions
-    measured_dimensions || photographed_dimensions || DEFAULT_DIMENSIONS
+    measured_dimensions || photographed_dimensions || typical_box_dimensions
   end
 
   private
@@ -160,7 +160,7 @@ module Title::BoxFaces
       return unless front
 
       side = image_size(left_image) || image_size(right_image)
-      depth = side ? (side[:width] * front[:height].to_f / side[:height]).round : (front[:height] * DEFAULT_DIMENSIONS[:depth].to_f / DEFAULT_DIMENSIONS[:height]).round
+      depth = side ? (side[:width] * front[:height].to_f / side[:height]).round : (front[:height] * typical_box_dimensions[:depth].to_f / typical_box_dimensions[:height]).round
 
       { width: front[:width], height: front[:height], depth: depth }
     end

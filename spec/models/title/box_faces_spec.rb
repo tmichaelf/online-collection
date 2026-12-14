@@ -174,5 +174,9 @@ RSpec.describe Title::BoxFaces, type: :model do
     it "falls back to typical big box proportions" do
       expect(build(:title).box_dimensions).to eq(Title::DEFAULT_DIMENSIONS)
     end
+
+    it "falls back to typical small box proportions for a small box" do
+      expect(build(:title, :small_box).box_dimensions).to eq(width: 190, height: 235, depth: 45)
+    end
   end
 end

@@ -14,6 +14,9 @@
 <% end %>
 
 <%= turbo_frame_tag "titles", target: "_top" do %>
+  <% if @box_format_tabs %>
+    <%= render BoxFormatTabsComponent.new(current: @box_format, counts: @box_format_counts, filters: @filters) %>
+  <% end %>
   <p class="result-count" aria-live="polite"><%= pluralize @pagination.total_count, "title" %></p>
 
   <% @titles.group_by(&:release_year).each do |year, titles| %>
@@ -21,7 +24,8 @@
   <% end %>
 
   <% if @titles.empty? %>
-    <p class="empty"><%= @filters.any? ? "No titles match those filters." : "No titles yet." %></p>
+    <% kind = @box_format_tabs ? Title.box_format_label(@box_format).downcase.pluralize : "titles" %>
+    <p class="empty"><%= @filters.except("box_format").any? ? "No #{kind} match those filters." : "No #{kind} yet." %></p>
   <% end %>
 
   <%= render PaginationComponent.new(pagination: @pagination, params: @filters) %>

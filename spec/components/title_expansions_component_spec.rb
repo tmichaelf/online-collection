@@ -10,7 +10,7 @@ RSpec.describe TitleExpansionsComponent, type: :component do
 
     expect(page).to have_css("h2", text: "Expansions")
     expect(page).to have_css(".title-card", text: "The Forge of Virtue")
-    expect(page).to have_css(".title-card__expansion", text: "Expansion")
+    expect(page).to have_css(".title-card__tag", text: "Expansion")
     expect(page).not_to have_css(".title-expansions__role")
   end
 

@@ -8,7 +8,7 @@ class TitleSearchesController < ApplicationController
   skip_before_action :authenticate_user!
 
   def index
-    @filters = params.permit(:q, :publisher, :genre, :platform, :decade, :sort).compact_blank.to_h
+    @filters = params.permit(:q, :box_format, :publisher, :genre, :platform, :decade, :sort).compact_blank.to_h
     @query = @filters["q"].to_s.squish
     return redirect_to titles_path(@filters) unless turbo_frame_request?
 
