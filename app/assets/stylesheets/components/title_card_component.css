@@ -110,12 +110,19 @@
 .title-card__byline { margin: 0.25rem 0 0.5rem; color: var(--color-muted); font-size: 0.8rem; line-height: 1.4; }
 .title-card .badge { align-self: flex-start; margin-top: auto; }
 
-/* Tags an expansion's cover, so it reads apart from the base games on the same shelf. */
-.title-card__expansion {
+/* Tags an expansion's or a small box's cover, so it reads apart from the big box base games on the same shelf. */
+.title-card__tags {
   position: absolute;
   z-index: 1;
   left: 0.4rem;
   bottom: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+.title-card__tag {
   padding: 0.2rem 0.45rem;
   border: 1px solid var(--color-border-bronze);
   border-radius: var(--radius);

@@ -69,6 +69,11 @@
       <%= form.label :platform %>
       <%= form.text_field :platform, placeholder: "MS-DOS" %>
     </div>
+    <div class="field">
+      <%= form.label :box_format, "Box" %>
+      <%= form.select :box_format, Title.box_format_options, {}, aria: { describedby: "box-format-hint" } %>
+      <p class="field__hint" id="box-format-hint">Small box for the smaller boxes that replaced big boxes around 2000. The archive shelves them apart.</p>
+    </div>
     <div class="field field--wide">
       <%= form.label :base_title_id, "Expansion for" %>
       <% if title.persisted? && title.expansions.any? %>

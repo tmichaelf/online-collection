@@ -6,7 +6,11 @@ class TitlesController < ApplicationController
 
   def index
     @filters = filter_params
-    @filter_options = visible_titles.filter_options
+    @box_format = @filters["box_format"] || Title::DEFAULT_SHELVED_FORMAT
+    # Until the archive holds a small box, the index looks as it always has: no tabs.
+    @box_format_tabs = @filters.key?("box_format") || visible_titles.small_box.exists?
+    @box_format_counts = visible_titles.search(**search_arguments.except(:box_format, :sort)).box_format_counts
+    @filter_options = visible_titles.boxed_as(@box_format).filter_options
     @pagination = Pagination.new(shelved_titles, page: params[:page])
     @titles = @pagination.records.with_attached_front_image.with_cover_face_attachments
     @hidden_title_ids = hidden_from_visitors.where(id: @titles.map(&:id)).ids
@@ -44,12 +48,16 @@ class TitlesController < ApplicationController
       params[:id] == @title.id.to_s && params[:slug] == @title.slug
     end
 
+    # box_format is kept only when it names a format, so a made-up one shows the big boxes.
     def filter_params
-      params.permit(:q, :publisher, :genre, :platform, :decade, :sort).compact_blank.to_h
+      filters = params.permit(:q, :box_format, :publisher, :genre, :platform, :decade, :sort).compact_blank.to_h
+      filters.delete("box_format") unless filters["box_format"].in?(Title.box_formats.keys)
+      filters
     end
 
+    # The index shows one box format at a time: big boxes unless small boxes are asked for.
     def shelved_titles
-      visible_titles.search(**search_arguments).shelved_by_year(newest_first: @filters["sort"] == "newest")
+      visible_titles.search(**search_arguments.except(:box_format), box_format: @box_format).shelved_by_year(newest_first: @filters["sort"] == "newest")
     end
 
     def search_arguments

@@ -7,7 +7,7 @@ ActiveAdmin.register Title do
     :edition, :product_code, :media, :box_contents, :system_requirements,
     :storyline, :alternative_names, :themes, :game_modes, :player_perspectives, :engine, :designers, :composers,
     :critic_score, :critic_review_count,
-    :wikidata_id, :igdb_url, :wikipedia_url, :steam_app_id, :pricecharting_id, :base_title_id,
+    :wikidata_id, :igdb_url, :wikipedia_url, :steam_app_id, :pricecharting_id, :base_title_id, :box_format,
     :box_width_mm, :box_height_mm, :box_depth_mm,
     :admin_notes,
     *Title::SCANNED_FACES.map { |face| Title.face_attribute(face) },
@@ -16,6 +16,7 @@ ActiveAdmin.register Title do
   # The dashboard's to-do list links here with q[needing]=photos and the like.
   filter :needing, label: "Still needs", as: :select, collection: -> { Title::NEEDS.map { |need| [ Title.need_label(need), need ] } }
   filter :name_cont, label: "Name"
+  filter :box_format_eq, label: "Box", as: :select, collection: -> { Title.box_format_options }
   filter :publisher_cont, label: "Publisher"
   filter :developer_cont, label: "Developer"
   filter :platform_cont, label: "Platform"
@@ -42,6 +43,7 @@ ActiveAdmin.register Title do
     column :name, sortable: :name do |title|
       text_node link_to(title.name, edit_admin_title_path(title))
       span "Expansion for #{title.base_title.name}", class: "muted admin-table__expansion" if title.base_title
+      span "Small box", class: "muted admin-table__expansion" if title.small_box?
     end
     column :publisher
     column "Year", :release_year, sortable: :release_year

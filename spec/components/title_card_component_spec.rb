@@ -11,11 +11,26 @@ RSpec.describe TitleCardComponent, type: :component do
 
   it "tags expansions, and only expansions" do
     render_inline(described_class.new(title: title))
-    expect(page).not_to have_css(".title-card__expansion")
+    expect(page).not_to have_css(".title-card__tag")
 
     title.base_title_id = 1
     render_inline(described_class.new(title: title))
-    expect(page).to have_css(".title-card__expansion", text: "Expansion")
+    expect(page).to have_css(".title-card__tag", text: "Expansion")
+  end
+
+  it "tags small boxes, unless told the shelf is all small boxes" do
+    title.box_format = "small_box"
+    render_inline(described_class.new(title: title))
+    expect(page).to have_css(".title-card__tag", text: "Small box")
+
+    render_inline(described_class.new(title: title, show_box_format: false))
+    expect(page).not_to have_css(".title-card__tag")
+  end
+
+  it "stacks the tags of a small box expansion" do
+    title.assign_attributes(box_format: "small_box", base_title_id: 1)
+    render_inline(described_class.new(title: title))
+    expect(page.all(".title-card__tags .title-card__tag").map(&:text)).to eq([ "Expansion", "Small box" ])
   end
 
   it "shows a zero-padded archive record number" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_010001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -193,7 +193,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_010001) do
     t.integer "steam_app_id"
     t.bigint "base_title_id"
     t.string "pricecharting_id"
+    t.string "box_format", default: "big_box", null: false
     t.index ["base_title_id"], name: "index_titles_on_base_title_id"
+    t.index ["box_format"], name: "index_titles_on_box_format"
     t.index ["genre"], name: "index_titles_on_genre"
     t.index ["name"], name: "index_titles_on_name"
     t.index ["platform"], name: "index_titles_on_platform"

@@ -20,6 +20,7 @@ class TitleFactsComponent < ApplicationComponent
         "Series" => title.series,
         "Genre" => filter_link(title.genre, genre: title.genre),
         "Platform" => filter_link(title.platform, platform: title.platform),
+        "Box" => box_format_link,
         "Edition" => title.edition,
         "Media" => title.media,
         "Product code" => (tag.code(title.product_code) if title.product_code.present?),
@@ -40,6 +41,12 @@ class TitleFactsComponent < ApplicationComponent
       elsif title.release_year
         filter_link(title.release_year, decade: title.release_year / 10 * 10)
       end
+    end
+
+    # Links to the shelves of the same box format; big boxes are the index's default.
+    def box_format_link
+      filter = title.small_box? ? { box_format: title.box_format } : {}
+      link_to title.box_format_label, helpers.titles_path(filter), title: "More #{title.box_format_label.downcase.pluralize} in the archive"
     end
 
     # Each publisher links to the archive filtered by it.

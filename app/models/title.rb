@@ -1,5 +1,5 @@
 class Title < ApplicationRecord
-  include BoxFaces, Upkeep, Searchable, Companies, Related, Expansions, Visibility, Prices
+  include BoxFaces, BoxFormats, Upkeep, Searchable, Companies, Related, Expansions, Visibility, Prices
 
   has_many :collection_items, dependent: :restrict_with_error
   has_many :collectors, through: :collection_items, source: :user
@@ -27,7 +27,7 @@ class Title < ApplicationRecord
   scope :alphabetical, -> { order(:name) }
 
   # What the admin title list's filters may search on. Ransack only searches what is listed here.
-  def self.ransackable_attributes(_auth_object = nil) = %w[ name publisher developer platform genre series release_year ]
+  def self.ransackable_attributes(_auth_object = nil) = %w[ name publisher developer platform genre series release_year box_format ]
   def self.ransackable_associations(_auth_object = nil) = []
   def self.ransackable_scopes(_auth_object = nil) = %i[ needing ]
 

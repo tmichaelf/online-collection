@@ -30,6 +30,7 @@ module Title::Searchable
         .reorder(Arel.sql(sanitize_sql_array([ "titles.name ILIKE ? DESC", "#{sanitize_sql_like(query)}%" ])), :name)
     }
 
+    scope :boxed_as, ->(box_format) { box_format.to_s.in?(box_formats.keys) ? where(box_format: box_format) : all }
     scope :published_by, ->(publisher) { publisher.present? ? crediting(:publisher, publisher) : all }
     scope :in_genre, ->(genre) { genre.present? ? where(genre: genre) : all }
     scope :on_platform, ->(platform) { platform.present? ? where(platform: platform) : all }
@@ -55,9 +56,10 @@ module Title::Searchable
   end
 
   class_methods do
-    def search(query: nil, publisher: nil, genre: nil, platform: nil, decade: nil, sort: nil)
+    def search(query: nil, box_format: nil, publisher: nil, genre: nil, platform: nil, decade: nil, sort: nil)
       titles = alphabetical
         .matching(query)
+        .boxed_as(box_format)
         .published_by(publisher)
         .in_genre(genre)
         .on_platform(platform)
@@ -73,6 +75,11 @@ module Title::Searchable
         platforms: distinct_values(:platform),
         decades: where.not(release_year: nil).distinct.pluck(Arel.sql("(release_year / 10) * 10")).sort
       }
+    end
+
+    # How many titles there are of each box format, as { "big_box" => 120, "small_box" => 4 }.
+    def box_format_counts
+      box_formats.keys.index_with(0).merge(unscope(:order).group(:box_format).count)
     end
 
     private
