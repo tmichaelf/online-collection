@@ -4,7 +4,7 @@
 # app/views/layouts/active_admin.html.erb and app/views/active_admin are rewritten to use the
 # archive theme, and pages/active_admin.css styles the markup ActiveAdmin generates.
 ActiveAdmin.setup do |config|
-  config.site_title = "Big Box Archive"
+  config.site_title = "Game Box Archive"
 
   # Superadmins sign in through the app's own sessions; there is no separate admin user model.
   # Both methods live in the Authentication concern.
