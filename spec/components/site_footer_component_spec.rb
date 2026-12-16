@@ -8,7 +8,7 @@ RSpec.describe SiteFooterComponent, type: :component do
     expect(page).to have_link("History Time", href: "/history-time")
     expect(page).to have_link("Sign in", href: "/users/sign_in")
     expect(page).to have_link("Sign up", href: "/users/sign_up")
-    expect(page).to have_text("© 2026 Big Box Archive")
+    expect(page).to have_text("© 2026 Game Box Archive")
   end
 
   it "links a signed in collector's own pages instead of sign in" do

@@ -1,4 +1,4 @@
-# Big Box Archive
+# Game Box Archive
 
 A Rails 8 app for cataloguing big box PC games: a public archive of titles, each collector's own collection, and a 3D viewer built from scans of every side of the box.
 
