@@ -81,3 +81,5 @@ gem "omniauth-rails_csrf_protection", "~> 2.0"
 
 # Collection exports (CollectionExport). No longer a default gem since Ruby 3.4.
 gem "csv", "~> 3.3"
+
+gem "paper_trail", "~> 17.0"

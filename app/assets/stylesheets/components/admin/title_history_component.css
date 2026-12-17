@@ -1,0 +1,41 @@
+/* Admin::TitleHistoryComponent: a title's saved changes, newest first, each field before and after. */
+.title-history { display: grid; gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.title-history__entry {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--holo-400);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.title-history__entry--create { border-left-color: var(--bronze-400); }
+.title-history__entry--destroy { border-left-color: var(--color-danger); }
+.title-history__heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.6rem; margin: 0; }
+.title-history__event { color: var(--color-accent-strong); letter-spacing: 0.04em; }
+.title-history__entry--destroy .title-history__event { color: var(--color-danger); }
+.title-history__meta { color: var(--color-muted); font-size: 0.9rem; }
+.title-history__meta strong { color: var(--color-text); font-weight: 600; }
+.title-history__meta time { text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
+.title-history__gone { color: var(--color-muted); text-decoration: line-through; }
+.title-history__fields summary { cursor: pointer; color: var(--color-holo); font-size: 0.9rem; }
+.title-history__fields[open] summary { margin-bottom: 0.5rem; }
+.title-history__table { table-layout: fixed; }
+.title-history__table thead th:first-child { width: 11rem; }
+.title-history__table th[scope="row"] { font-family: inherit; font-size: 0.95rem; letter-spacing: 0; text-transform: none; color: var(--color-text); background: transparent; }
+.title-history__table td { vertical-align: top; }
+.title-history__from { color: var(--color-muted); }
+.title-history__to { color: var(--holo-200); }
+.title-history__value { max-height: 9rem; overflow-y: auto; white-space: pre-line; overflow-wrap: anywhere; }
+.title-history__blank { font-style: italic; color: var(--color-muted); opacity: 0.7; }
+.title-history__empty { margin: 0 0 1rem; }
+
+/* In the title form's sidebar: one line each. */
+.title-history--compact { gap: 0.6rem; margin: 0; }
+.title-history--compact .title-history__entry { display: grid; gap: 0.15rem; padding: 0; border: 0; background: none; }
+.title-history--compact .title-history__summary { overflow-wrap: anywhere; }
+.title-history--compact .title-history__meta { font-size: 0.85rem; }
+
+@media (max-width: 640px) {
+  .title-history__table thead th:first-child { width: 7rem; }
+}
