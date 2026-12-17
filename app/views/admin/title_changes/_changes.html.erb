@@ -1,0 +1,4 @@
+<%# Changes to every title (app/admin/title_changes.rb). %>
+<p class="muted">Every saved change to a title, newest first. Photos and admin notes aren't included.</p>
+<%= render Admin::TitleHistoryComponent.new(changes: Title::Change.wrap(@pagination.records), show_title: true) %>
+<%= render PaginationComponent.new(pagination: @pagination, params: {}) %>

@@ -1,0 +1,50 @@
+<% if changes.empty? %>
+  <p class="empty title-history__empty">No changes recorded yet. Changes are kept from now on, each time the title is saved.</p>
+<% elsif compact? %>
+  <ol class="title-history title-history--compact">
+    <% changes.each do |change| %>
+      <li class="title-history__entry">
+        <span class="title-history__summary"><%= summary(change) %></span>
+        <span class="title-history__meta">by <%= change.author_name %>, <%= timestamp(change) %></span>
+      </li>
+    <% end %>
+  </ol>
+<% else %>
+  <ol class="title-history">
+    <% changes.each do |change| %>
+      <li class="title-history__entry title-history__entry--<%= change.event %>" id="change-<%= change.id %>">
+        <p class="title-history__heading">
+          <strong class="title-history__event"><%= change.event_label %></strong>
+          <% if show_title? %><%= title_link(change) %><% end %>
+          <span class="title-history__meta">by <strong><%= change.author_name %></strong>, <%= timestamp(change) %></span>
+        </p>
+
+        <% if change.fields.any? %>
+          <%= tag.details(class: "title-history__fields", open: !change.created?) do %>
+            <summary><%= change.created? ? "Added with #{pluralize(change.fields.size, "field")}" : pluralize(change.fields.size, "field") + " changed" %></summary>
+            <div class="admin-table-wrap">
+              <table class="admin-table title-history__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Field</th>
+                    <% unless change.created? %><th scope="col">Before</th><% end %>
+                    <th scope="col"><%= change.created? ? "Value" : "After" %></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% change.fields.each do |field| %>
+                    <tr>
+                      <th scope="row"><%= field.label %></th>
+                      <% unless change.created? %><td class="title-history__from"><div class="title-history__value"><%= display(field.from) %></div></td><% end %>
+                      <td class="title-history__to"><div class="title-history__value"><%= display(field.to) %></div></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

@@ -34,6 +34,9 @@ ActiveAdmin.register Title do
   # The editor lives outside the <form>, so it joins it through the form attribute (see the partial).
   sidebar "Admin notes", only: %i[ new create edit update ], partial: "admin/titles/notes", class: "admin-notes-sidebar"
 
+  # The last few saved changes under the notes, with a link to the title's full history.
+  sidebar "Recent changes", only: %i[ edit update ], partial: "admin/titles/recent_changes", class: "recent-changes-sidebar"
+
   index title: "Titles", download_links: false do
     need = params.dig(:q, :needing)
 
@@ -88,6 +91,10 @@ ActiveAdmin.register Title do
 
   action_item :refresh_prices, only: :edit, if: -> { PriceGuide.sources.any? } do
     button_to "Refresh prices", admin_title_price_refresh_path(resource), class: "button button--ghost", form: { class: "button_to--inline" }
+  end
+
+  action_item :history, only: :edit do
+    link_to "History", admin_title_history_path(resource), class: "button button--ghost"
   end
 
   action_item :view, only: :edit do

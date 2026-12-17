@@ -1,5 +1,5 @@
 class Title < ApplicationRecord
-  include BoxFaces, BoxFormats, Upkeep, Searchable, Companies, Related, Expansions, Visibility, Prices
+  include BoxFaces, BoxFormats, Upkeep, Searchable, Companies, Related, Expansions, Visibility, Prices, History
 
   has_many :collection_items, dependent: :restrict_with_error
   has_many :collectors, through: :collection_items, source: :user

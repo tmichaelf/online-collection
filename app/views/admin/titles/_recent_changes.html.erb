@@ -1,0 +1,6 @@
+<%# The title form's sidebar list of its last few saved changes. The full history has each field before and after. %>
+<section class="recent-changes-panel" aria-labelledby="recent-changes-title">
+  <h3 class="filters-form-title" id="recent-changes-title">Recent changes</h3>
+  <%= render Admin::TitleHistoryComponent.new(changes: Title::Change.wrap(resource.change_log.limit(3)), compact: true) %>
+  <p><%= link_to "Full history", admin_title_history_path(resource) %></p>
+</section>

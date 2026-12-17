@@ -1,0 +1,3 @@
+<%# One title's history page (app/admin/title_history.rb). %>
+<%= render Admin::TitleHistoryComponent.new(changes: Title::Change.wrap(@pagination.records)) %>
+<%= render PaginationComponent.new(pagination: @pagination, params: {}) %>
