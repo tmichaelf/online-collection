@@ -4,6 +4,8 @@ class ApplicationController < ActionController::Base
   # pages (sign in, sign up, password reset) handle this themselves.
   before_action :authenticate_user!, unless: :devise_controller?
   before_action :configure_permitted_parameters, if: :devise_controller?
+  # Records who made each change kept by PaperTrail (a title's history), by user id.
+  before_action :set_paper_trail_whodunnit
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
