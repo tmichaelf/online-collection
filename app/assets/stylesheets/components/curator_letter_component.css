@@ -39,13 +39,6 @@
 }
 .curator-letter__eyebrow::after { background: linear-gradient(270deg, transparent, var(--bronze-500)); }
 
-.curator-letter__opening {
-  color: var(--bronze-200);
-  font-size: 1.4rem;
-  font-style: italic;
-  line-height: 1.5;
-}
-
 .curator-letter__closing {
   margin-top: 1.75em !important;
   color: var(--bronze-200);
@@ -64,5 +57,4 @@
 
 @media (max-width: 640px) {
   .curator-letter { padding: 2rem 1.15rem 1.75rem; font-size: 1rem; line-height: 1.7; }
-  .curator-letter__opening { font-size: 1.15rem; }
 }
