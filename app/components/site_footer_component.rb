@@ -3,7 +3,7 @@
 # that opens an email to Michael, and the copyright line.
 class SiteFooterComponent < ApplicationComponent
   FEATURE_REQUEST_EMAIL = "michaelferretti.new@gmail.com".freeze
-  FEATURE_REQUEST_SUBJECT = "Big Box Archive feature request".freeze
+  FEATURE_REQUEST_SUBJECT = "Game Box Archive feature request".freeze
 
   # user is the signed in visitor, or nil.
   def initialize(user:, year: Date.current.year)
