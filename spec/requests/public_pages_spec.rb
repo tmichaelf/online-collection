@@ -12,7 +12,7 @@ RSpec.describe "Public pages", type: :request do
 
   it "opens the home page with Michael's letter" do
     get root_path
-    expect(response.body).to include("A note from the curator", "Some things are worth keeping.", "-Fretts")
+    expect(response.body).to include("A note from the curator", "Some things are worth keeping.", "— Fretts")
   end
 
   it "shows any collector's page without signing in" do
