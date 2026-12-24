@@ -24,6 +24,7 @@
 }
 .scan-record__table tbody th { font-weight: 600; color: var(--bronze-200); }
 .scan-record__table abbr { text-decoration: none; cursor: help; }
+@media (max-width: 480px) { .scan-record__table th, .scan-record__table td { padding-inline: 0 0.9rem; } }
 .scan-record__missing { margin: 0.85rem 0 0; font-size: 0.875rem; }
 
 .scan-record__file { display: inline-flex; align-items: center; gap: 0.6rem; }

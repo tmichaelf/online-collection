@@ -1,5 +1,6 @@
 /* TitleWantsComponent: collectors looking for the title, as a row of engraved name tags. */
 .title-wants { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.title-wants__collector { min-width: 0; overflow-wrap: anywhere; }
 .title-wants__collector a {
   display: inline-block;
   padding: 0.25rem 0.65rem;

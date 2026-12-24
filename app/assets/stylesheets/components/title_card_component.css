@@ -8,6 +8,11 @@
   gap: 2rem 1.25rem;
 }
 @media (max-width: 480px) { .title-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.75rem; } }
+/* Labels that are fine print on a desktop screen are too small to read on a phone. */
+@media (max-width: 480px) {
+  .title-card .title-card__record, .issue-card .issue-card__owned, .issue-card .issue-card__upcoming { font-size: 0.7rem; letter-spacing: 0.12em; }
+  .title-card .title-card__tag, .title-card .title-card__hidden, .badge { font-size: 0.7rem; letter-spacing: 0.06em; }
+}
 
 .title-card {
   position: relative;

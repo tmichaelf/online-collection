@@ -36,6 +36,19 @@
   .admin-shell__body--with-sidebar { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* On phones the sidebar comes before the list, with the filters folded behind a button. */
+button.admin-sidebar__toggle { display: none; }
+@media (max-width: 900px) and (scripting: enabled) {
+  .admin-sidebar:has(.admin-sidebar__toggle) { order: -1; }
+  button.admin-sidebar__toggle { display: inline-block; justify-self: start; }
+  .admin-sidebar:has(.admin-sidebar__toggle[aria-expanded="false"]) #filters_sidebar_section { display: none; }
+}
+/* The admin tabs sit in one row that slides sideways. */
+@media (max-width: 600px) {
+  .admin-nav { flex-wrap: nowrap; justify-content: space-between; gap: 0.6rem; padding: 0.1rem 0.6rem; overflow-x: auto; scrollbar-width: none; }
+  .admin-nav a { flex: none; font-size: 0.7rem; letter-spacing: 0.02em; }
+}
+
 /* Sidebar panels: the filters form and the "search status" box. */
 .admin-sidebar { display: grid; gap: 1.25rem; min-width: 0; }
 .admin-sidebar > div,

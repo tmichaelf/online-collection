@@ -22,6 +22,34 @@
 .admin-table__actions > * { display: inline; margin-right: 0.75rem; }
 .admin-table__notes { max-width: 18rem; color: var(--color-muted); font-size: 0.875rem; }
 
+/* Phones: each row becomes a card, with the picture on the left, the name beside it, then the other
+   columns with their labels and the actions along the bottom. The headings shrink to a row of
+   the sortable ones, so the list can still be put in order. */
+@media (max-width: 600px) {
+  .data-table, .data-table tbody { display: block; }
+  .data-table thead { display: block; background: var(--stone-800); }
+  .data-table thead tr { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .data-table thead tr::before { content: "Sort"; flex: none; padding: 0.85rem 0 0.85rem 0.9rem; color: var(--color-muted); font-size: 0.8rem; }
+  .data-table th { display: none; flex: none; padding: 0; border: 0; }
+  .data-table th[data-sortable] { display: block; }
+  .data-table th[data-sortable] a { padding: 0.85rem 0.6rem; }
+
+  .data-table tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0.85rem 0.9rem 0.35rem; border-bottom: 1px solid var(--color-border); }
+  .data-table tbody tr:last-child { border-bottom: 0; }
+  .data-table td { display: block; grid-column: 2; padding: 0.1rem 0; border: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+  .data-table td:empty { display: none; }
+  .data-table td.admin-table__cover { grid-area: 1 / 1 / span 10; width: auto; margin-right: 0.9rem; }
+  .data-table td:is([data-column="name"], [data-column="username"]) { font-size: 1rem; }
+  .data-table td[data-column]:not(.admin-table__cover, [data-column="name"], [data-column="username"])::before {
+    content: attr(data-column) ": ";
+    color: var(--color-muted);
+    text-transform: capitalize;
+  }
+  .data-table td.admin-table__notes { max-width: none; }
+  .data-table td.admin-table__actions { white-space: normal; }
+  .data-table td .data-table-resource-actions { flex-wrap: wrap; gap: 0 1.25rem; }
+}
+
 .title-form { display: grid; gap: 1.5rem; }
 .title-form fieldset {
   display: grid;
@@ -64,6 +92,7 @@
 .admin-notes-panel__save { justify-self: start; }
 
 .stat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 1rem; margin: 0 0 2rem; }
+@media (max-width: 600px) { .stat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; } }
 .stat-list div {
   padding: 1rem 1.25rem;
   border: 1px solid rgb(103 189 245 / 0.28);

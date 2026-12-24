@@ -16,4 +16,12 @@ RSpec.describe TitleFiltersComponent, type: :component do
     expect(page).to have_css(%([data-controller="title-search"][data-title-search-url-value="/title_searches"] input#title-filters-q))
     expect(page).to have_css("turbo-frame#title_search_results[target='_top']", visible: :all)
   end
+
+  it "folds the selects behind a button on phones, unless one is in use" do
+    render_inline(described_class.new(filters: { "q" => "ultima" }.with_indifferent_access, options: options))
+    expect(page).to have_css("button[aria-controls='title-filters-selects'][aria-expanded='false'] + #title-filters-selects")
+
+    render_inline(described_class.new(filters: { "decade" => "1990" }.with_indifferent_access, options: options))
+    expect(page).to have_css("button[aria-controls='title-filters-selects'][aria-expanded='true']")
+  end
 end

@@ -72,11 +72,13 @@ body {
   position: relative;
   isolation: isolate;
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   display: flex;
   flex-direction: column;
   color: var(--color-text);
   line-height: 1.6;
+  overflow-wrap: break-word;
   background:
     radial-gradient(ellipse 80% 45% at 50% -5%, rgb(103 189 245 / 0.16), transparent 70%),
     radial-gradient(ellipse 60% 40% at 50% 110%, rgb(201 163 106 / 0.08), transparent 70%),
@@ -280,6 +282,9 @@ body.page--wide { --page-width: 1600px; }
 .collection-controls__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; justify-items: start; width: 100%; }
 .collection-controls__field { display: grid; gap: 0.35rem; }
 .collection-controls__field--notes { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.collection-controls__field--notes trix-toolbar .trix-button-row { flex-wrap: wrap; row-gap: 0.35rem; }
+.collection-controls__field--notes trix-toolbar .trix-button-group { margin-bottom: 0; }
+.collection-controls__field--notes trix-toolbar { margin-bottom: 0.6rem; }
 .collection-controls__field--notes trix-editor { min-height: 7.5rem; }
 
 /* Forms */
@@ -325,6 +330,7 @@ select[multiple], select[size]:not([size="1"]) { padding-right: 1rem; background
 option { background: var(--stone-900); color: var(--color-text); font-family: var(--font-body); letter-spacing: normal; }
 
 input::placeholder, textarea::placeholder { color: #808b97; }
+input:placeholder-shown { text-overflow: ellipsis; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--holo-400); }
 input[type="file"] { color: var(--color-muted); }
 input[type="file"]::file-selector-button {
@@ -386,7 +392,7 @@ label, legend {
 
 /* Definition lists read like an index card's catalogue entries. */
 
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.25rem; margin: 0 0 1.5rem; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.25rem; margin: 0 0 1.5rem; }
 .facts dt {
   font-family: var(--font-engraved);
   font-size: 0.75rem;

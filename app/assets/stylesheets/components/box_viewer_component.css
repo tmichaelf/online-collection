@@ -1,12 +1,15 @@
 /* BoxViewerComponent: the box floats above a projector pad, lit in holographic blue. */
 .box-viewer { display: grid; gap: 0.75rem; }
-.box-viewer:fullscreen { padding: 1rem; background: var(--stone-950); grid-template-rows: 1fr auto; }
+/* --expanded stands in for full screen where the browser has none for page elements, as on iPhones. */
+.box-viewer--expanded { position: fixed; inset: 0; z-index: 100; }
+html:has(.box-viewer--expanded) { overflow: hidden; }
+.box-viewer:fullscreen, .box-viewer--expanded { padding: 1rem; background: var(--stone-950); grid-template-rows: 1fr auto; }
 
 .box-viewer__stage {
   position: relative;
   aspect-ratio: 4 / 3;
+  max-height: 80svh;
   overflow: hidden;
-  touch-action: none;
   border: 1px solid rgb(103 189 245 / 0.25);
   border-radius: var(--radius);
   background:
@@ -15,7 +18,14 @@
     linear-gradient(180deg, var(--stone-950), #0a121b);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6) inset, 0 0 50px -20px var(--holo-glow), var(--shadow-panel);
 }
-.box-viewer:fullscreen .box-viewer__stage { aspect-ratio: auto; }
+.box-viewer:fullscreen .box-viewer__stage, .box-viewer--expanded .box-viewer__stage { aspect-ratio: auto; max-height: none; min-height: 0; }
+
+/* A finger swiping up or down over the box scrolls the page; sideways turns the box. In full
+   screen or while strafing there's nothing to scroll, so every direction moves the view. */
+.box-viewer__stage, .box-viewer__canvas { touch-action: pan-y; }
+.box-viewer:fullscreen :is(.box-viewer__stage, .box-viewer__canvas),
+.box-viewer--expanded :is(.box-viewer__stage, .box-viewer__canvas),
+.box-viewer__stage--strafing, .box-viewer__stage--strafing .box-viewer__canvas { touch-action: none; }
 
 /* Projector rings and a faint beam rising from them. */
 .box-viewer__stage::before {
@@ -90,6 +100,12 @@
   background: rgb(59 154 224 / 0.22);
   color: var(--holo-200);
   box-shadow: 0 0 14px var(--holo-glow) inset, 0 0 14px var(--holo-glow);
+}
+
+/* Phones: tighter buttons, so the controls take fewer rows. */
+@media (max-width: 480px) {
+  .box-viewer__toolbar { gap: 0.4rem; }
+  .box-viewer__toolbar button { padding-inline: 0.55rem; letter-spacing: 0.04em; }
 }
 
 /* A quick open/close control for boxes with a flip-open front cover, in the stage's top right corner. */

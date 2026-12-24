@@ -8,6 +8,7 @@ export default class extends Controller {
   closeOnEscape(event) {
     if (event.key !== "Escape" || !this.element.open) return
 
+    event.preventDefault() // so the site menu around it stays open on phones
     this.element.open = false
     this.toggleTarget.focus()
   }

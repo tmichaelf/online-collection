@@ -41,3 +41,4 @@
   letter-spacing: 0;
   text-align: center;
 }
+@media (max-width: 480px) { .box-format-tabs__tab { padding-inline: 0.7rem; letter-spacing: 0.04em; } }

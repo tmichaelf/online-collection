@@ -58,7 +58,7 @@
   padding: 0;
   list-style: none;
 }
-@media (max-width: 480px) { .magazine-tracker__issues { grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); } }
+@media (max-width: 480px) { .magazine-tracker__issues { grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr)); } }
 
 /* Filters hide tiles with CSS, so a tile ticked off under "Missing" steps out of the list at once. */
 .magazine-tracker--missing .tracker-issue--owned,

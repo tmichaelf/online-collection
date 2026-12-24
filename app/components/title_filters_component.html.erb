@@ -1,5 +1,5 @@
 <%= form_with url: titles_path, method: :get, class: "title-filters", role: "search",
-      data: { controller: "autosubmit", action: "submit->autosubmit#omitBlankFields", turbo_frame: "titles", turbo_action: "advance" } do |form| %>
+      data: { controller: "autosubmit disclosure", action: "submit->autosubmit#omitBlankFields", turbo_frame: "titles", turbo_action: "advance" } do |form| %>
   <%# Searching and filtering stay on the box format's shelves (BoxFormatTabsComponent). %>
   <%= hidden_field_tag :box_format, filters["box_format"], id: nil %>
   <%# Matching titles drop down beneath the box as you type (TitleSearchesController); Enter filters the shelves. %>
@@ -15,7 +15,10 @@
     <p id="title-filters-q-hint" class="visually-hidden">Matching titles appear as you type. Use the down arrow to move into them, or press Enter to filter the shelves.</p>
   </div>
 
-  <div class="title-filters__selects">
+  <%# Phones fold the selects away behind this button, unless one of them is in use. %>
+  <button type="button" class="button button--ghost title-filters__toggle" aria-expanded="<%= filtering? %>" aria-controls="title-filters-selects"
+          data-disclosure-target="toggle" data-action="disclosure#toggle">Filter and sort</button>
+  <div class="title-filters__selects" id="title-filters-selects">
     <div class="field">
       <%= form.label :publisher %>
       <%= form.select :publisher, options[:publishers], { include_blank: "Any publisher", selected: filters[:publisher] }, data: { action: "autosubmit#submit" } %>
