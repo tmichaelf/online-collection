@@ -25,10 +25,15 @@
 .want-button--wanted { border-color: var(--holo-300); color: var(--holo-200); background: rgb(59 154 224 / 0.12); }
 .want-button--wanted .want-button__icon { fill: var(--holo-300); stroke: var(--holo-200); filter: drop-shadow(0 0 4px var(--holo-glow)); }
 
-/* Wanted, the button reads "On wantlist"; hovered or focused, it says what a press does. */
+/* Wanted, the button reads "On wantlist"; hovered or focused, it says what a press does.
+   Not on touch screens, where hover sticks after a tap and would hide the new state. */
 .want-button__action { display: none; }
-.want-button--wanted:hover .want-button__label, .want-button--wanted:focus-visible .want-button__label { display: none; }
-.want-button--wanted:hover .want-button__action, .want-button--wanted:focus-visible .want-button__action { display: inline; }
+.want-button--wanted:focus-visible .want-button__label { display: none; }
+.want-button--wanted:focus-visible .want-button__action { display: inline; }
+@media (hover: hover) {
+  .want-button--wanted:hover .want-button__label { display: none; }
+  .want-button--wanted:hover .want-button__action { display: inline; }
+}
 
 /* On the wantlist page: a quiet "Remove" under each card. */
 .want-button--remove { padding: 0.25rem 0.7rem; font-size: 0.66rem; border-color: var(--color-border); background: none; color: var(--color-muted); }

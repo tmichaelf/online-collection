@@ -27,6 +27,9 @@ const BLANK_FACE_COLOR = 0x1c2733
 // A cool backlight that gives the box the archive's holographic edge without tinting the photos head-on.
 const RIM_LIGHT_COLOR = 0x7cc4ff
 
+// How wide the camera sees, in degrees.
+const FIELD_OF_VIEW = 35
+
 // How close the camera gets, relative to the home view, before the sharper photos are fetched.
 const DETAIL_ZOOM = 0.75
 
@@ -53,6 +56,9 @@ const OPEN_COVER_DISTANCE = 1.15
 // looking on from a little to the right so it still reads as a box.
 const OPEN_UP_COVER_DIRECTION = [ 0.22, 0, 1 ]
 const OPEN_UP_COVER_MARGIN = 1.3
+
+// Fills the window with the viewer in browsers without full screen for page elements.
+const EXPANDED_CLASS = "box-viewer--expanded"
 
 const STRAFE_KEYS = {
   ArrowLeft:  [ -1, 0 ],
@@ -134,13 +140,17 @@ export default class extends Controller {
   toggleFullscreen() {
     if (document.fullscreenElement) {
       document.exitFullscreen()
+    } else if (document.fullscreenEnabled) {
+      this.element.requestFullscreen()
     } else {
-      this.element.requestFullscreen?.()
+      // iPhones only allow full screen for video, so fill the window instead.
+      this.element.classList.toggle(EXPANDED_CLASS)
+      this.fullscreenChanged()
     }
   }
 
   fullscreenChanged() {
-    const fullscreen = document.fullscreenElement === this.element
+    const fullscreen = document.fullscreenElement === this.element || this.#expanded
     this.fullscreenButtonTarget.textContent = fullscreen ? "Exit full screen" : "Full screen"
     this.#resize()
     if (fullscreen) this.#loadDetail()
@@ -155,6 +165,8 @@ export default class extends Controller {
       return
     }
 
+    if (event.key === "Escape" && this.#expanded) return this.toggleFullscreen()
+
     switch (event.key) {
       case "+": case "=": this.zoomIn(); break
       case "-": case "_": this.zoomOut(); break
@@ -165,6 +177,10 @@ export default class extends Controller {
       default: return
     }
     event.preventDefault()
+  }
+
+  get #expanded() {
+    return this.element.classList.contains(EXPANDED_CLASS)
   }
 
   // Scene
@@ -207,9 +223,10 @@ export default class extends Controller {
 
     const radius = size.length() / 2
     this.homeDistance = radius * 3.2
-    this.camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100)
+    this.camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.01, 100)
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.renderer.domElement.style.touchAction = "" // OrbitControls blocks page scrolling; the stylesheet decides instead.
     this.controls.enableDamping = true
     this.controls.minDistance = radius * 1.1
     this.controls.maxDistance = radius * 8
@@ -366,10 +383,20 @@ export default class extends Controller {
 
     this.renderer.setSize(width, height, false)
     this.camera.aspect = width / height
+    this.camera.fov = this.#fieldOfView(this.camera.aspect)
     this.camera.updateProjectionMatrix()
   }
 
   // Camera
+
+  // The camera's angle is measured top to bottom, so on a screen taller than it is wide (a phone
+  // in full screen) it opens up until the box fits across as well.
+  #fieldOfView(aspect) {
+    if (aspect >= 1) return FIELD_OF_VIEW
+
+    const { degToRad, radToDeg } = this.THREE.MathUtils
+    return radToDeg(2 * Math.atan(Math.tan(degToRad(FIELD_OF_VIEW / 2)) / aspect))
+  }
 
   // How far back the camera has to sit for a width by height area to fill the view.
   #distanceToFit(width, height) {
@@ -474,6 +501,7 @@ export default class extends Controller {
   }
 
   #teardown() {
+    this.element.classList.remove(EXPANDED_CLASS)
     this.resizeObserver?.disconnect()
     this.renderer?.setAnimationLoop(null)
     this.controls?.dispose()

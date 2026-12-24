@@ -83,6 +83,16 @@
   .spine-promo__spine:nth-child(3n) { height: 6.75rem; }
   .spine-promo__spine:nth-child(7n) { height: 8rem; }
 }
+/* Phones: a shorter strip, so the titles themselves aren't pushed far down the page. */
+@media (max-width: 480px) {
+  .spine-promo { gap: 0.5rem; padding: 1rem 0 0 1rem; }
+  .spine-promo__text { padding-right: 1rem; }
+  .spine-promo__lede { margin-bottom: 0.8rem; }
+  .spine-promo__strip { min-height: 5.5rem; }
+  .spine-promo__spine { height: 5rem; }
+  .spine-promo__spine:nth-child(3n) { height: 4.5rem; }
+  .spine-promo__spine:nth-child(7n) { height: 5.25rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .spine-promo, .spine-promo__arrow, .spine-promo__spine { transition: none; }

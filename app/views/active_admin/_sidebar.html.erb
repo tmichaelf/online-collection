@@ -1,5 +1,10 @@
 <% unless skip_sidebar? || sidebar_sections_for_action.blank? %>
-  <aside class="admin-sidebar">
+  <aside class="admin-sidebar" data-controller="disclosure">
+    <% if action_name == "index" %>
+      <%# Shown on small screens, where the filters fold away so the list isn't pushed far down. %>
+      <button type="button" class="button button--ghost admin-sidebar__toggle" aria-expanded="false" aria-controls="filters_sidebar_section"
+              data-disclosure-target="toggle" data-action="disclosure#toggle"><%= params[:q].present? ? "Change filters" : "Filters" %></button>
+    <% end %>
     <%= render "active_admin/shared/sidebar_sections" %>
   </aside>
 <% end %>

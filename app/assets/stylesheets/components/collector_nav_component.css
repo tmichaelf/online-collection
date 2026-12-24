@@ -15,6 +15,13 @@
   text-transform: uppercase;
   text-decoration: none;
 }
+/* Phones: one row of closer-set tabs, sliding sideways if they still don't fit. */
+@media (max-width: 480px) {
+  .collector-nav { flex-wrap: nowrap; justify-content: space-between; gap: 0.35rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .collector-nav::-webkit-scrollbar { display: none; }
+  .collector-nav__tab { flex: none; gap: 0.25rem; margin-bottom: 0; padding-block: 0.7rem; font-size: 0.7rem; letter-spacing: 0; }
+  .collector-nav__count { font-size: 0.65rem; letter-spacing: 0; }
+}
 .collector-nav__tab:hover { color: var(--holo-200); }
 .collector-nav__tab--current { color: var(--color-accent-strong); border-bottom-color: var(--bronze-300); }
 .collector-nav__count { font-size: 0.7rem; color: var(--color-muted); letter-spacing: 0.08em; }

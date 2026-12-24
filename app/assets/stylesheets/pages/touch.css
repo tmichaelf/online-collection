@@ -1,0 +1,39 @@
+/* Touch screens: controls a fingertip can hit, and text big enough that iOS doesn't zoom the
+   page when a field is tapped (it does below 16px). Loaded last so it wins over the components. */
+@media (pointer: coarse) {
+  input:not([type="submit"], [type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
+  select,
+  textarea,
+  trix-editor { font-size: max(1rem, 16px); }
+
+  .button, input[type="submit"], button.button { min-height: 2.75rem; }
+  a.button { display: inline-flex; align-items: center; }
+  .button-link, .title-filters__actions a, .filters-form-clear { display: inline-block; padding-block: 0.6rem; }
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+  .checkbox { min-height: 2.75rem; }
+  input[type="file"]::file-selector-button { padding-block: 0.65rem; }
+
+  .want-button, .copy-button__button, .title-detail__admin-link, .computer-detail__edit,
+  .account-menu__toggle, .pagination a, .magazine-tracker__filter, .title-references__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .title-references__link { white-space: pre; }
+  .title-wants__collector a { padding-block: 0.6rem; }
+  .tracker-issue__tile { min-height: 2.75rem; }
+  .scan-record__download { width: 2.75rem; height: 2.75rem; }
+
+  .box-viewer__toolbar button { min-width: 2.75rem; min-height: 2.75rem; }
+  .box-viewer__cover-icon { width: 2.75rem; height: 2.75rem; }
+
+  .site-footer__group ul { gap: 0; }
+  .site-footer__group a { display: block; padding-block: 0.55rem; }
+  .site-footer__email a { display: inline-block; padding-block: 0.4rem; }
+
+  .history-time__tracker-link a, .history-time__all-link, .issue-detail__pager a, .todo-list__label,
+  .title-holdings__item a { display: inline-block; padding-block: 0.6rem; }
+
+  .admin-nav a { padding-block: 0.7rem; }
+  .data-table-resource-actions a, .face-upload__remove { display: inline-block; padding-block: 0.6rem; }
+}

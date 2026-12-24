@@ -6,7 +6,7 @@
          data-box-viewer-flip-cover-value="<%= flip_cover %>"
          data-action="fullscreenchange->box-viewer#fullscreenChanged keydown->box-viewer#keydown">
   <div class="box-viewer__stage" data-box-viewer-target="stage" tabindex="0"
-       aria-label="Drag to rotate, scroll or pinch to zoom. Right-drag, shift-drag, two-finger drag or the arrow keys strafe.<%= " O opens the front cover." if flip_cover? %>">
+       aria-label="Drag to rotate (sideways on a touch screen), scroll or pinch to zoom. Right-drag, shift-drag, two-finger drag or the arrow keys strafe.<%= " O opens the front cover." if flip_cover? %>">
     <%= render BoxCoverComponent.new(title: title, variant: :display) %>
     <p class="box-viewer__status" data-box-viewer-target="status" hidden></p>
     <% if flip_cover? %>

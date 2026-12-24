@@ -1,0 +1,45 @@
+/* The site header on phones: the links fold away behind a Menu button. Without JavaScript
+   (or in a browser too old to say) the links stay out and wrap, as they do on wider screens. */
+.site-header__toggle { display: none; }
+
+@media (max-width: 760px) and (scripting: enabled) {
+  .site-header { flex-wrap: wrap; padding-block: 0.5rem; }
+  .site-header__toggle {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-border-bronze);
+    border-radius: var(--radius);
+    background: rgb(11 15 20 / 0.6);
+    color: var(--bronze-200);
+    font-family: var(--font-engraved);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .site-header__toggle[aria-expanded="true"] { border-color: var(--holo-400); color: var(--holo-200); }
+  .site-header__toggle[aria-expanded="false"] + .site-header__nav { display: none; }
+
+  .site-header__nav {
+    flex: 1 0 100%;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    padding-bottom: 0.5rem;
+  }
+  .site-header__nav > a { padding: 0.8rem 0.25rem; border-top: 1px solid var(--color-border); }
+}
+
+/* The smallest phones need a slightly smaller name to keep it on one line with the button. */
+@media (max-width: 400px) {
+  .site-header { column-gap: 0.75rem; }
+  .site-header__brand { gap: 0.45rem; font-size: 1rem; letter-spacing: 0.08em; }
+}
+@media (max-width: 360px) {
+  .site-header__toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

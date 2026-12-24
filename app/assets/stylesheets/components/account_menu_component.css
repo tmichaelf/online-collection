@@ -87,6 +87,13 @@
   .site-header__nav .account-menu__item { padding-block: 0.75rem; }
 }
 
+/* Inside the folded site menu the account links open in place, as part of the list. */
+@media (max-width: 760px) and (scripting: enabled) {
+  .account-menu { padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
+  .account-menu__list { position: static; margin-top: 0.5rem; box-shadow: none; }
+  .site-header__nav .account-menu__item { padding-block: 0.8rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .account-menu__toggle, .account-menu__caret { transition: none; }
 }

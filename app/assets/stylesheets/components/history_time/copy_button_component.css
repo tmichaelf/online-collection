@@ -28,7 +28,12 @@
 .copy-button__button--owned .copy-button__icon { stroke: var(--holo-200); filter: drop-shadow(0 0 4px var(--holo-glow)); }
 .copy-button__button--owned .copy-button__icon path { opacity: 1; stroke-width: 1.8; }
 
-/* Owned, the button reads "In my magazines"; hovered or focused, it says what a press does. */
+/* Owned, the button reads "In my magazines"; hovered or focused, it says what a press does.
+   Not on touch screens, where hover sticks after a tap and would hide the new state. */
 .copy-button__action { display: none; }
-.copy-button__button--owned:hover .copy-button__label, .copy-button__button--owned:focus-visible .copy-button__label { display: none; }
-.copy-button__button--owned:hover .copy-button__action, .copy-button__button--owned:focus-visible .copy-button__action { display: inline; }
+.copy-button__button--owned:focus-visible .copy-button__label { display: none; }
+.copy-button__button--owned:focus-visible .copy-button__action { display: inline; }
+@media (hover: hover) {
+  .copy-button__button--owned:hover .copy-button__label { display: none; }
+  .copy-button__button--owned:hover .copy-button__action { display: inline; }
+}

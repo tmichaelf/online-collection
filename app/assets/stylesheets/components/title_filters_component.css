@@ -34,6 +34,33 @@
 .title-filters select { width: 100%; min-width: 0; }
 .title-filters__actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 
+/* Phones: the selects wait behind a "Filter and sort" button beside Clear filters, so the shelves
+   start higher up. The Search button goes too, since the filters submit themselves. */
+button.title-filters__toggle { display: none; }
+@media (max-width: 600px) and (scripting: enabled) {
+  .title-filters { grid-template-columns: auto minmax(0, 1fr); padding: 1rem; }
+  .title-filters__search, .title-filters__selects { grid-column: 1 / -1; }
+  button.title-filters__toggle { display: inline-flex; align-items: center; justify-self: start; }
+  .title-filters__toggle::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    margin: -0.2rem 0 0 0.7rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .title-filters__toggle[aria-expanded="true"]::after { margin-top: 0.2rem; transform: rotate(225deg); }
+  .title-filters__toggle[aria-expanded="false"] + .title-filters__selects { display: none; }
+  .title-filters__selects { order: 1; }
+  .title-filters__actions { justify-content: flex-end; }
+  .title-filters__actions input[type="submit"][hidden] { display: none; }
+}
+@media (max-width: 360px) and (scripting: enabled) {
+  .title-filters__toggle, .title-filters__actions { grid-column: 1 / -1; }
+  .title-filters__actions { justify-content: flex-start; }
+}
+
 .result-count {
   margin: 0 0 1.25rem;
   font-family: var(--font-engraved);
