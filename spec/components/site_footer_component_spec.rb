@@ -22,7 +22,7 @@ RSpec.describe SiteFooterComponent, type: :component do
   it "asks for feature requests by email" do
     render_with_user(nil)
 
-    href = "mailto:michaelferretti.new@gmail.com?subject=Big%20Box%20Archive%20feature%20request"
+    href = "mailto:michaelferretti.new@gmail.com?subject=Game%20Box%20Archive%20feature%20request"
     expect(page).to have_css(".site-footer__cta h2", text: "Request a feature")
     expect(page).to have_link("Email a feature request", href: href)
     expect(page).to have_link("michaelferretti.new@gmail.com", href: href)

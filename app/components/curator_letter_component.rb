@@ -2,13 +2,14 @@
 # his, kept word for word, so edit it here rather than rewording it in the template.
 class CuratorLetterComponent < ApplicationComponent
   PARAGRAPHS = [
-    "I remember when PC games came in gloriously oversized cardboard boxes, accompanied by thick manuals, foldout maps, reference cards, and the occasional handwritten note from the developers. There was something wonderful about bringing a new world home, unpacking it, and having something tangible to show for it long after the computer had been turned off.",
-    "As a software engineer, I have an enormous appreciation for how far technology has come. We have gained a great deal, but I would be blind not to recognize how much we have lost along the way. Ownership, permanence, and something of the craftsmanship that once surrounded the distribution of software.",
-    "This website exists primarily as a love letter to those days. To the artists, writers, and engineers who filled those cardboard boxes with entire worlds, and to an era of computing that I miss dearly."
+    "I miss the days when you could get a surprising amount of enjoyment out of a PC game before you’d even installed it.",
+    "There was the ritual of reading the back of the box half a dozen times on the ride home, poring over a wonderfully thick manual, and unfolding a map that was invariably a little larger than the desk you had to put it on. There were reference cards, cloth maps, little trinkets, and occasionally even a handwritten note from the developers. Somebody, somewhere, had given a great deal of thought to what it would feel like to open that box.",
+    "As a software engineer, I have an enormous appreciation for how far we’ve come. But I’d be blind to ignore how much we’ve lost along the way. I miss buying a piece of software once and owning it. I miss the permanence of a physical collection and the craftsmanship that went into even the most incidental things tucked inside those boxes.",
+    "This little corner of the internet is my love letter to the big box era of PC gaming, to the artists, writers, and engineers who managed to fit entire worlds into gloriously oversized cardboard boxes, and to anyone who still has a hard time walking past one in a secondhand shop."
   ].freeze
 
   CLOSING = "Some things are worth keeping.".freeze
-  SIGNATURE = "-Fretts".freeze
+  SIGNATURE = "— Fretts".freeze
 
   private
     def paragraphs = PARAGRAPHS
